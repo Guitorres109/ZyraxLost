@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZyraxLost API · Documentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --ink:#16213a;
+  --ink-soft:#2c3a5c;
+  --paper:#f6f3ea;
+  --paper-card:#ffffff;
+  --tag:#e2a33d;
+  --tag-dark:#a86d1a;
+  --line:#e4ded0;
+  --muted:#6b7280;
+  --get:#1f8a5f;
+  --get-bg:#e5f5ec;
+  --post:#2f5fd6;
+  --post-bg:#e8eefb;
+  --put:#c07a10;
+  --put-bg:#fbf0dd;
+  --delete:#c53838;
+  --delete-bg:#fbe9e9;
+  --radius:12px;
+  --sidebar-w:280px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  font-family:'Inter', system-ui, sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+}
+
+a{ color:inherit; text-decoration:none; }
+
+code, pre, .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; }
+
+/* ---------- layout shell ---------- */
+
+.shell{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  min-height:100vh;
+}
+
+/* ---------- sidebar ---------- */
+
+.sidebar{
+  background:var(--ink);
+  color:#e7e9f2;
+  padding:28px 22px 40px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+
+.brand svg{ flex-shrink:0; }
+
+.brand-name{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  font-size:19px;
+  letter-spacing:-0.01em;
+}
+
+.brand-sub{
+  font-size:12px;
+  color:#8b93ad;
+  margin:2px 0 26px 2px;
+}
+
+.search-box{
+  position:relative;
+  margin-bottom:22px;
+}
+
+.search-box input{
+  width:100%;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);
+  color:#fff;
+  padding:9px 12px 9px 34px;
+  border-radius:8px;
+  font-size:13px;
+  font-family:inherit;
+}
+
+.search-box input::placeholder{ color:#7c84a0; }
+
+.search-box input:focus{
+  outline:none;
+  border-color:var(--tag);
+  background:rgba(255,255,255,.1);
+}
+
+.search-box svg{
+  position:absolute;
+  left:11px;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:.6;
+}
+
+.nav-group{ margin-bottom:22px; }
+
+.nav-group-title{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#77809c;
+  font-weight:600;
+  margin-bottom:8px;
+  padding:0 4px;
+}
+
+.nav-link{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 8px;
+  border-radius:7px;
+  font-size:13.5px;
+  color:#c7cbdd;
+  margin-bottom:1px;
+  transition:background .15s, color .15s;
+}
+
+.nav-link:hover{ background:rgba(255,255,255,.06); color:#fff; }
+
+.nav-link.active{ background:rgba(226,163,61,.16); color:#f3c877; }
+
+.nav-badge{
+  font-size:9px;
+  font-weight:700;
+  padding:2px 5px;
+  border-radius:4px;
+  letter-spacing:.03em;
+  flex-shrink:0;
+  min-width:36px;
+  text-align:center;
+}
+
+.nb-get{ background:rgba(31,138,95,.25); color:#7fe0b3; }
+.nb-post{ background:rgba(47,95,214,.25); color:#9db8f5; }
+.nb-put{ background:rgba(192,122,16,.25); color:#f2c675; }
+.nb-delete{ background:rgba(197,56,56,.25); color:#f29f9f; }
+
+.nav-empty{
+  font-size:12.5px;
+  color:#6b7390;
+  padding:6px 8px;
+  display:none;
+}
+
+/* ---------- main content ---------- */
+
+main{ min-width:0; }
+
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:rgba(246,243,234,.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+  padding:14px 44px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.topbar .baseurl{
+  font-size:12.5px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.topbar .baseurl code{
+  background:var(--ink);
+  color:#f3c877;
+  padding:4px 9px;
+  border-radius:6px;
+  font-size:12px;
+}
+
+.auth-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--tag-dark);
+  background:#fbf0dd;
+  border:1px solid #ecd6a8;
+  padding:4px 10px;
+  border-radius:20px;
+  font-weight:500;
+}
+
+.content{
+  max-width:880px;
+  padding:56px 44px 120px;
+}
+
+.hero{ margin-bottom:52px; }
+
+.hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--tag-dark);
+  background:#fbf0dd;
+  padding:5px 11px;
+  border-radius:20px;
+  margin-bottom:18px;
+}
+
+.hero h1{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:40px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+  margin-bottom:14px;
+}
+
+.hero p{
+  font-size:16px;
+  color:var(--muted);
+  max-width:56ch;
+}
+
+.stack{
+  display:flex;
+  gap:10px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
+
+.stack-chip{
+  font-size:12.5px;
+  font-family:'IBM Plex Mono', monospace;
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:7px;
+  color:var(--ink-soft);
+}
+
+section.doc-section{
+  margin-bottom:56px;
+  scroll-margin-top:90px;
+}
+
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:8px;
+  padding-bottom:14px;
+  border-bottom:2px dashed var(--line);
+}
+
+.section-head h2{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:23px;
+  font-weight:600;
+  letter-spacing:-0.01em;
+}
+
+.section-tagnum{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  color:var(--tag-dark);
+  background:#fbf0dd;
+  border:1px solid #ecd6a8;
+  padding:2px 8px;
+  border-radius:5px;
+}
+
+.section-desc{
+  color:var(--muted);
+  font-size:14.5px;
+  margin:14px 0 6px;
+}
+
+/* ---------- endpoint cards ---------- */
+
+.endpoint{
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  margin-top:16px;
+}
+
+.endpoint-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.method{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  font-weight:600;
+  padding:5px 11px;
+  border-radius:6px;
+  letter-spacing:.02em;
+}
+
+.method.get{ background:var(--get-bg); color:var(--get); }
+.method.post{ background:var(--post-bg); color:var(--post); }
+.method.put{ background:var(--put-bg); color:var(--put); }
+.method.delete{ background:var(--delete-bg); color:var(--delete); }
+
+.endpoint-path{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:14.5px;
+  font-weight:500;
+}
+
+.endpoint p.desc{
+  margin-top:10px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+.field-note{
+  display:inline-block;
+  font-size:11.5px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  padding:2px 8px;
+  border-radius:5px;
+  color:var(--ink-soft);
+  margin-top:8px;
+  font-family:'IBM Plex Mono', monospace;
+}
+
+.code-block{
+  position:relative;
+  margin-top:12px;
+}
+
+pre{
+  background:var(--ink);
+  color:#e7e9f2;
+  padding:16px 18px;
+  border-radius:9px;
+  overflow:auto;
+  font-size:12.8px;
+  line-height:1.65;
+}
+
+.copy-btn{
+  position:absolute;
+  top:9px;
+  right:9px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);
+  color:#c7cbdd;
+  font-size:11px;
+  font-family:'Inter', sans-serif;
+  padding:5px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:background .15s;
+}
+
+.copy-btn:hover{ background:rgba(255,255,255,.16); }
+
+.copy-btn.copied{ color:#7fe0b3; }
+
+.fields-list{
+  list-style:none;
+  margin-top:10px;
+  display:grid;
+  gap:5px;
+}
+
+.fields-list li{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  padding:2px 0;
+}
+
+.fields-list li b{ color:var(--tag-dark); font-weight:600; }
+
+/* ---------- tables ---------- */
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:14px;
+  background:var(--paper-card);
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+
+th{
+  background:var(--ink);
+  color:#e7e9f2;
+  font-size:12.5px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  font-weight:600;
+  text-align:left;
+  padding:11px 16px;
+}
+
+td{
+  padding:12px 16px;
+  border-top:1px solid var(--line);
+  font-size:13.5px;
+}
+
+td code{
+  font-size:12.5px;
+  background:var(--paper);
+  padding:2px 6px;
+  border-radius:4px;
+}
+
+tr td:first-child{ font-family:'IBM Plex Mono', monospace; font-weight:500; }
+
+.status-row.s2 td:first-child{ color:var(--get); }
+.status-row.s4 td:first-child{ color:var(--put); }
+.status-row.s5 td:first-child{ color:var(--delete); }
+
+.threshold-note{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#fbf0dd;
+  border:1px solid #ecd6a8;
+  border-radius:9px;
+  padding:12px 16px;
+  margin:16px 0;
+  font-size:13.5px;
+  color:var(--tag-dark);
+}
+
+.threshold-note b{ font-family:'IBM Plex Mono', monospace; }
+
+footer{
+  text-align:center;
+  padding:36px 20px 50px;
+  color:var(--muted);
+  font-size:13px;
+  border-top:1px solid var(--line);
+}
+
+/* ---------- mobile ---------- */
+
+.menu-toggle{
+  display:none;
+  background:var(--ink);
+  color:#fff;
+  border:none;
+  width:38px;
+  height:38px;
+  border-radius:8px;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+@media (max-width:900px){
+  .shell{ grid-template-columns:1fr; }
+  .sidebar{
+    position:fixed;
+    left:0; top:0;
+    width:min(280px,80vw);
+    transform:translateX(-100%);
+    transition:transform .25s ease;
+    z-index:20;
+  }
+  .sidebar.open{ transform:translateX(0); }
+  .menu-toggle{ display:flex; }
+  .topbar{ padding:14px 20px; }
+  .content{ padding:36px 20px 90px; }
+  .hero h1{ font-size:30px; }
+  .overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,20,35,.4);
+    z-index:15;
+  }
+  .overlay.show{ display:block; }
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="shell">
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <path d="M15 3H21C22.1 3 23 3.9 23 5V11L12 22L4 14L15 3Z" stroke="#e2a33d" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="18.5" cy="7.5" r="1.6" stroke="#e2a33d" stroke-width="1.5"/>
+    </svg>
+    <span class="brand-name">ZyraxLost</span>
+  </div>
+  <p class="brand-sub">Documentação da API REST</p>
+
+  <div class="search-box">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c7cbdd" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input type="text" id="navSearch" placeholder="Buscar endpoint...">
+  </div>
+
+  <nav id="navRoot">
+    <div class="nav-group" data-group="intro">
+      <div class="nav-group-title">Início</div>
+      <a class="nav-link" data-search="base url" href="#base-url">Base URL</a>
+      <a class="nav-link" data-search="autenticacao autenticação token jwt" href="#auth">Autenticação</a>
+    </div>
+
+    <div class="nav-group" data-group="usuarios">
+      <div class="nav-group-title">Usuários</div>
+      <a class="nav-link" data-search="get usuarios listar" href="#usuarios"><span class="nav-badge nb-get">GET</span>/usuarios</a>
+      <a class="nav-link" data-search="get usuarios id buscar" href="#usuarios"><span class="nav-badge nb-get">GET</span>/usuarios/:id</a>
+      <a class="nav-link" data-search="post usuarios criar" href="#usuarios"><span class="nav-badge nb-post">POST</span>/usuarios</a>
+      <a class="nav-link" data-search="put usuarios atualizar" href="#usuarios"><span class="nav-badge nb-put">PUT</span>/usuarios/:id</a>
+      <a class="nav-link" data-search="delete usuarios remover" href="#usuarios"><span class="nav-badge nb-delete">DEL</span>/usuarios/:id</a>
+    </div>
+
+    <div class="nav-group" data-group="perdidos">
+      <div class="nav-group-title">Itens perdidos</div>
+      <a class="nav-link" data-search="get itens perdidos listar" href="#perdidos"><span class="nav-badge nb-get">GET</span>/itens-perdidos</a>
+      <a class="nav-link" data-search="post itens perdidos cadastrar" href="#perdidos"><span class="nav-badge nb-post">POST</span>/itens-perdidos</a>
+      <a class="nav-link" data-search="put itens perdidos editar" href="#perdidos"><span class="nav-badge nb-put">PUT</span>/itens-perdidos/:id</a>
+      <a class="nav-link" data-search="delete itens perdidos excluir" href="#perdidos"><span class="nav-badge nb-delete">DEL</span>/itens-perdidos/:id</a>
+    </div>
+
+    <div class="nav-group" data-group="encontrados">
+      <div class="nav-group-title">Itens encontrados</div>
+      <a class="nav-link" data-search="get itens encontrados listar" href="#encontrados"><span class="nav-badge nb-get">GET</span>/itens-encontrados</a>
+      <a class="nav-link" data-search="post itens encontrados cadastrar" href="#encontrados"><span class="nav-badge nb-post">POST</span>/itens-encontrados</a>
+      <a class="nav-link" data-search="put itens encontrados editar" href="#encontrados"><span class="nav-badge nb-put">PUT</span>/itens-encontrados/:id</a>
+      <a class="nav-link" data-search="delete itens encontrados excluir" href="#encontrados"><span class="nav-badge nb-delete">DEL</span>/itens-encontrados/:id</a>
+    </div>
+
+    <div class="nav-group" data-group="devolvidos">
+      <div class="nav-group-title">Itens devolvidos</div>
+      <a class="nav-link" data-search="get itens devolvidos listar historico" href="#devolvidos"><span class="nav-badge nb-get">GET</span>/itens-devolvidos</a>
+      <a class="nav-link" data-search="post itens devolvidos registrar devolucao" href="#devolvidos"><span class="nav-badge nb-post">POST</span>/itens-devolvidos</a>
+    </div>
+
+    <div class="nav-group" data-group="similaridade">
+      <div class="nav-group-title">Correspondências</div>
+      <a class="nav-link" data-search="get similaridades comparar match" href="#similaridade"><span class="nav-badge nb-get">GET</span>/similaridades</a>
+      <a class="nav-link" data-search="get qrcode gerar png" href="#qrcode"><span class="nav-badge nb-get">GET</span>/qrcode</a>
+    </div>
+
+    <div class="nav-group" data-group="ref">
+      <div class="nav-group-title">Referência</div>
+      <a class="nav-link" data-search="banco de dados tabelas sqlite" href="#banco">Banco de dados</a>
+      <a class="nav-link" data-search="codigos http status" href="#http">Códigos HTTP</a>
+    </div>
+
+    <p class="nav-empty" id="navEmpty">Nenhum endpoint encontrado.</p>
+  </nav>
+
+</aside>
+
+<main>
+
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="baseurl">Base URL <code>http://localhost:3000/api</code></div>
+    <div class="auth-pill">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      Bearer token
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="hero">
+      <span class="hero-eyebrow">Documentação · v1</span>
+      <h1>ZyraxLost API</h1>
+      <p>API REST para cadastro, cruzamento e devolução de itens perdidos e encontrados, com sugestão automática de correspondências por similaridade.</p>
+      <div class="stack">
+        <span class="stack-chip">Node.js</span>
+        <span class="stack-chip">Express</span>
+        <span class="stack-chip">SQLite</span>
+        <span class="stack-chip">JWT</span>
+      </div>
+    </div>
+
+    <section class="doc-section" id="base-url">
+      <div class="section-head"><h2>Base URL</h2></div>
+      <p class="section-desc">Todas as rotas descritas abaixo partem do seguinte prefixo:</p>
+      <div class="code-block">
+        <pre><code>http://localhost:3000/api</code></pre>
+        <button class="copy-btn" data-copy="http://localhost:3000/api">Copiar</button>
+      </div>
+    </section>
+
+    <section class="doc-section" id="auth">
+      <div class="section-head"><h2>Autenticação</h2></div>
+      <p class="section-desc">Rotas protegidas exigem um token JWT enviado no cabeçalho de autorização.</p>
+      <div class="code-block">
+        <pre><code>Authorization: Bearer TOKEN</code></pre>
+        <button class="copy-btn" data-copy="Authorization: Bearer TOKEN">Copiar</button>
+      </div>
+    </section>
+
+    <section class="doc-section" id="usuarios">
+      <div class="section-head">
+        <h2>Usuários</h2>
+        <span class="section-tagnum">/usuarios</span>
+      </div>
+      <p class="section-desc">Cadastro e gerenciamento dos usuários da plataforma.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/usuarios</span></div>
+        <p class="desc">Lista todos os usuários cadastrados.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/usuarios/:id</span></div>
+        <p class="desc">Busca um usuário específico pelo ID.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><span class="endpoint-path">/usuarios</span></div>
+        <p class="desc">Cria um novo usuário.</p>
+        <div class="code-block">
+<pre><code>{
+  "nome": "João",
+  "email": "joao@email.com",
+  "senha": "123456",
+  "perfil": "administrador"
+}</code></pre>
+          <button class="copy-btn" data-copy='{
+  "nome": "João",
+  "email": "joao@email.com",
+  "senha": "123456",
+  "perfil": "administrador"
+}'>Copiar</button>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method put">PUT</span><span class="endpoint-path">/usuarios/:id</span></div>
+        <p class="desc">Atualiza os dados de um usuário existente.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method delete">DELETE</span><span class="endpoint-path">/usuarios/:id</span></div>
+        <p class="desc">Remove um usuário.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="perdidos">
+      <div class="section-head">
+        <h2>Itens perdidos</h2>
+        <span class="section-tagnum">/itens-perdidos</span>
+      </div>
+      <p class="section-desc">Cadastro dos itens que uma pessoa relata ter perdido.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/itens-perdidos</span></div>
+        <p class="desc">Lista todos os itens perdidos cadastrados.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><span class="endpoint-path">/itens-perdidos</span></div>
+        <p class="desc">Cadastra um novo item perdido.</p>
+        <span class="field-note">Content-Type: multipart/form-data</span>
+        <ul class="fields-list">
+          <li><b>pessoa_perdeu</b> — nome de quem perdeu o item</li>
+          <li><b>titulo</b> — nome curto do item</li>
+          <li><b>categoria</b> — categoria do item</li>
+          <li><b>descricao</b> — detalhes que ajudam a identificar o item</li>
+          <li><b>local</b> — onde o item foi visto pela última vez</li>
+          <li><b>data_perda</b> — data em que o item foi perdido</li>
+          <li><b>foto</b> — imagem do item (arquivo)</li>
+        </ul>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method put">PUT</span><span class="endpoint-path">/itens-perdidos/:id</span></div>
+        <p class="desc">Edita um item perdido existente.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method delete">DELETE</span><span class="endpoint-path">/itens-perdidos/:id</span></div>
+        <p class="desc">Exclui um item perdido.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="encontrados">
+      <div class="section-head">
+        <h2>Itens encontrados</h2>
+        <span class="section-tagnum">/itens-encontrados</span>
+      </div>
+      <p class="section-desc">Cadastro dos itens que uma pessoa relata ter encontrado.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/itens-encontrados</span></div>
+        <p class="desc">Lista todos os itens encontrados cadastrados.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><span class="endpoint-path">/itens-encontrados</span></div>
+        <p class="desc">Cadastra um novo item encontrado.</p>
+        <span class="field-note">Content-Type: multipart/form-data</span>
+        <ul class="fields-list">
+          <li><b>pessoa_encontrou</b> — nome de quem encontrou o item</li>
+          <li><b>titulo</b> — nome curto do item</li>
+          <li><b>categoria</b> — categoria do item</li>
+          <li><b>descricao</b> — detalhes que ajudam a identificar o item</li>
+          <li><b>local</b> — onde o item foi encontrado</li>
+          <li><b>data_encontro</b> — data em que o item foi encontrado</li>
+          <li><b>foto</b> — imagem do item (arquivo)</li>
+        </ul>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method put">PUT</span><span class="endpoint-path">/itens-encontrados/:id</span></div>
+        <p class="desc">Edita um item encontrado existente.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method delete">DELETE</span><span class="endpoint-path">/itens-encontrados/:id</span></div>
+        <p class="desc">Exclui um item encontrado.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="devolvidos">
+      <div class="section-head">
+        <h2>Itens devolvidos</h2>
+        <span class="section-tagnum">/itens-devolvidos</span>
+      </div>
+      <p class="section-desc">Histórico de devoluções, ligando um item perdido ao item encontrado correspondente.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/itens-devolvidos</span></div>
+        <p class="desc">Lista o histórico completo de devoluções.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><span class="endpoint-path">/itens-devolvidos</span></div>
+        <p class="desc">Registra a devolução de um item.</p>
+        <div class="code-block">
+<pre><code>{
+  "item_perdido_id": 1,
+  "item_encontrado_id": 3,
+  "pessoa_perdeu": "Carlos",
+  "pessoa_encontrou": "Ana",
+  "data_devolucao": "2026-08-04",
+  "observacao": "Entregue ao proprietário"
+}</code></pre>
+          <button class="copy-btn" data-copy='{
+  "item_perdido_id": 1,
+  "item_encontrado_id": 3,
+  "pessoa_perdeu": "Carlos",
+  "pessoa_encontrou": "Ana",
+  "data_devolucao": "2026-08-04",
+  "observacao": "Entregue ao proprietário"
+}'>Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="similaridade">
+      <div class="section-head">
+        <h2>Correspondências</h2>
+        <span class="section-tagnum">/similaridades</span>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/similaridades</span></div>
+        <p class="desc">Compara todos os itens perdidos ativos com todos os itens encontrados ainda não devolvidos.</p>
+        <ul class="fields-list">
+          <li>Critérios avaliados: <b>categoria</b>, <b>título</b>, <b>descrição</b>, <b>local</b> e <b>data</b></li>
+        </ul>
+        <div class="threshold-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          Resultados com similaridade acima de <b>70%</b> são considerados correspondências prováveis.
+        </div>
+        <div class="code-block">
+<pre><code>[
+  {
+    "similaridade": 87.52,
+    "titulo": 95.21,
+    "descricao": 82.10,
+    "local": 100,
+    "data": 80,
+    "itemPerdido": { "..." },
+    "itemEncontrado": { "..." }
+  }
+]</code></pre>
+          <button class="copy-btn" data-copy='[
+  {
+    "similaridade": 87.52,
+    "titulo": 95.21,
+    "descricao": 82.10,
+    "local": 100,
+    "data": 80,
+    "itemPerdido": { "..." },
+    "itemEncontrado": { "..." }
+  }
+]'>Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="qrcode">
+      <div class="section-head">
+        <h2>QR Code</h2>
+        <span class="section-tagnum">/qrcode</span>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/qrcode?url=https://...</span></div>
+        <p class="desc">Gera um QR Code em formato PNG a partir da URL informada.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="banco">
+      <div class="section-head"><h2>Banco de dados</h2></div>
+      <table>
+        <tr><th>Tabela</th><th>Descrição</th></tr>
+        <tr><td><code>usuarios</code></td><td>Cadastro dos usuários.</td></tr>
+        <tr><td><code>itens_perdidos</code></td><td>Itens cadastrados como perdidos.</td></tr>
+        <tr><td><code>itens_encontrados</code></td><td>Itens encontrados.</td></tr>
+        <tr><td><code>itens_devolvidos</code></td><td>Histórico de devoluções.</td></tr>
+      </table>
+    </section>
+
+    <section class="doc-section" id="http">
+      <div class="section-head"><h2>Códigos HTTP</h2></div>
+      <table>
+        <tr><th>Código</th><th>Descrição</th></tr>
+        <tr class="status-row s2"><td>200</td><td>Sucesso.</td></tr>
+        <tr class="status-row s2"><td>201</td><td>Criado com sucesso.</td></tr>
+        <tr class="status-row s4"><td>400</td><td>Dados inválidos.</td></tr>
+        <tr class="status-row s4"><td>401</td><td>Não autorizado.</td></tr>
+        <tr class="status-row s4"><td>404</td><td>Registro não encontrado.</td></tr>
+        <tr class="status-row s5"><td>500</td><td>Erro interno do servidor.</td></tr>
+      </table>
+    </section>
+
+  </div>
+
+  <footer>ZyraxLost API · Node.js · Express · SQLite</footer>
+
+</main>
+
+</div>
+
+<script>
+// copy buttons
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var text = btn.getAttribute('data-copy');
+    navigator.clipboard.writeText(text).then(function(){
+      var original = btn.textContent;
+      btn.textContent = 'Copiado';
+      btn.classList.add('copied');
+      setTimeout(function(){
+        btn.textContent = original;
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  });
+});
+
+// sidebar search filter
+var searchInput = document.getElementById('navSearch');
+var navEmpty = document.getElementById('navEmpty');
+searchInput.addEventListener('input', function(){
+  var q = searchInput.value.trim().toLowerCase();
+  var anyVisible = false;
+  document.querySelectorAll('.nav-group').forEach(function(group){
+    var groupHasMatch = false;
+    group.querySelectorAll('.nav-link').forEach(function(link){
+      var haystack = (link.getAttribute('data-search') + ' ' + link.textContent).toLowerCase();
+      var match = q === '' || haystack.indexOf(q) !== -1;
+      link.style.display = match ? '' : 'none';
+      if(match){ groupHasMatch = true; anyVisible = true; }
+    });
+    group.style.display = groupHasMatch ? '' : 'none';
+  });
+  navEmpty.style.display = anyVisible ? 'none' : 'block';
+});
+
+// active link highlighting on scroll
+var sections = document.querySelectorAll('.doc-section');
+var links = document.querySelectorAll('.nav-link');
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if(entry.isIntersecting){
+      var id = entry.target.getAttribute('id');
+      links.forEach(function(link){
+        var match = link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active', match);
+      });
+    }
+  });
+}, { rootMargin: '-15% 0px -70% 0px' });
+sections.forEach(function(s){ observer.observe(s); });
+
+// mobile menu
+var sidebar = document.getElementById('sidebar');
+var overlay = document.getElementById('overlay');
+document.getElementById('menuToggle').addEventListener('click', function(){
+  sidebar.classList.add('open');
+  overlay.classList.add('show');
+});
+overlay.addEventListener('click', function(){
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+});
+links.forEach(function(link){
+  link.addEventListener('click', function(){
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+});
+</script>
+
+</body>
+</html>

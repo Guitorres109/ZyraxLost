@@ -105,8 +105,6 @@ const itemDevolvido = {
 
     if (!atual) return null;
 
-    console.log(imagem)
-    console.log(atual.imagem)
     const imagemFinal = imagem ?? atual.imagem;
 
     const caminhoImagem = imagemFinal

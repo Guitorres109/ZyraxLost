@@ -187,7 +187,6 @@ router.put('/usuarios/:id', auth, async (req, res) => {
       console.error("Acesso restrito a Administradores");
     }
     const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
-    console.table({ nome, email, senha, perfil, ativo, usuarioId });
 
     const usuarioAtual = await Usuario.findById(req.params.id);
     if (!usuarioAtual) {
@@ -244,7 +243,6 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
-    console.log(req)
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -415,11 +413,9 @@ router.get('/itens-devolvidos/:id', async (req, res) => {
 
 router.post("/itens-devolvidos", async (req, res) => {
   try {
-    console.log(req.body)
     const item = await itemDevolvido.create({
       ...req.body,
     });
-    console.log(item)
 
     res.status(201).json(item);
 

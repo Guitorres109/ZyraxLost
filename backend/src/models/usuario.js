@@ -71,7 +71,6 @@ const Usuario = {
     );
 
     const novoId = info.lastInsertRowid;
-    console.log("Novo ID do usuário:", novoId);
 
     return this.findById(novoId);
   },
@@ -86,7 +85,6 @@ const Usuario = {
         [id]
       );
 
-      console.log(atual)
 
       if (!atual) return null;
 
@@ -123,8 +121,6 @@ const Usuario = {
         ativo: ativo,
       };
 
-      console.log("dados no update: ", dados);
-
       // 🔄 UPDATE SEGURO (sem undefined)
       await run(`
         UPDATE usuarios SET
@@ -153,11 +149,9 @@ const Usuario = {
 
   //Deletar usuarios
   async delete(id, usuarioId) {
-    console.log(usuarioId)
     await ready;
     const usuarioExcluido = await this.findById(id);
     const info = run('DELETE FROM usuarios WHERE id = ?', [id]);
-    console.log("Deletado com sucesso");
     return info.changes > 0;
   },
 };
