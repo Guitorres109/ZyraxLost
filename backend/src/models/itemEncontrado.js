@@ -1,0 +1,157 @@
+const { ready, query, run, get } = require('../database/sqlite');
+const Usuario = require('./usuario');
+const { deleteImage } = require("../middlewares/upload");
+
+// =====================
+// FORMATAR
+// =====================
+async function formatar(row) {
+  if (!row) return null;
+
+  return {
+    _id: row.id,
+    id: row.id,
+    pessoa_encontrou: row.pessoa_encontrou,
+    titulo: row.titulo,
+    categoria: row.categoria,
+    descricao:  row.descricao,
+    local: row.local,
+    data_encontro: row.data_encontro,
+    foto: row.foto,
+    createdAt: row.created_at,
+  };
+}
+
+
+// =====================
+// MODEL NOTÍCIAS
+// =====================
+const itemEncontrado = {
+
+  // ---------------------
+  // LISTAR TODAS
+  // ---------------------
+  async findAll() {
+    await ready;
+
+    const rows = query(
+      'SELECT * FROM itens_encontrados WHERE devolvido = 0'
+    );
+
+    return Promise.all(rows.map(formatar));
+  },
+
+
+  // ---------------------
+  // BUSCAR POR ID
+  // ---------------------
+  async findById(id) {
+    await ready;
+
+    const row = get(
+      'SELECT * FROM itens_encontrados WHERE id = ?',
+      [id]
+    );
+
+    return formatar(row);
+  },
+
+
+  // ---------------------
+  // CREATE
+  // ---------------------
+  async create({ pessoa_encontrou, titulo, categoria = '', descricao = '', local, data_encontro, foto }) {
+    await ready;
+
+    const fotoFinal = foto || 'noticias/default.svg';
+
+    const info = run(
+      `INSERT INTO itens_encontrados
+      (pessoa_encontrou, titulo, categoria, descricao, local, data_encontro, foto)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        pessoa_encontrou,
+        titulo,
+        categoria.trim(),
+        descricao.trim(),
+        local,
+        data_encontro,
+        fotoFinal,
+      ]
+    );
+
+    const id = info.lastInsertRowid;
+
+    return this.findById(id);
+  },
+
+
+  // ---------------------
+  // UPDATE
+  // ---------------------
+  async update(id, { titulo, previa, conteudo, imagem, usuarioId }) {
+    await ready;
+
+    const atual = get(
+      "SELECT * FROM noticias WHERE id = ?",
+      [id]
+    );
+
+    if (!atual) return null;
+
+    console.log(imagem)
+    console.log(atual.imagem)
+    const imagemFinal = imagem ?? atual.imagem;
+
+    const caminhoImagem = imagemFinal
+      ? imagemFinal.startsWith("noticias/")
+        ? imagemFinal
+        : `noticias/${imagemFinal}`
+      : null;
+
+    if(imagem){
+      if (imagem && atual.imagem && atual.imagem !== "noticias/default.svg") {
+        deleteImage(atual.imagem);
+      }
+    }
+
+    const info = run(
+      `UPDATE noticias SET
+        titulo = ?,
+        previa = ?,
+        conteudo = ?,
+        imagem = ?,
+        updated_at = datetime('now')
+      WHERE id = ?`,
+      [
+        titulo ?? atual.titulo,
+        previa ?? atual.previa,
+        conteudo ?? atual.conteudo,
+        caminhoImagem,
+        id
+      ]
+    );
+
+    return this.findById(id);
+  },
+
+
+  // ---------------------
+  // DELETE
+  // ---------------------
+  async delete(id) {
+    await ready;
+
+    const itemEncontrado = await this.findById(id)
+    if (!itemEncontrado) return false
+
+    run(
+      'DELETE FROM itens_encontrados WHERE id = ?',
+      [id]
+    );
+
+    return true;
+  }
+};
+
+module.exports = itemEncontrado;  

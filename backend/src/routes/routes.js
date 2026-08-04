@@ -21,6 +21,9 @@ const limiter = rateLimit({
 
 const Usuario  = require('../models/usuario');
 const itemPerdido  = require('../models/itemPerdido');
+const itemEncontrado  = require('../models/itemEncontrado');
+const itemDevolvido  = require('../models/itemDevolvido');
+const Similaridade = require('../services/similaridadeService')
 
 
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
@@ -100,6 +103,14 @@ router.get('/qrcode', async (req, res) => {
     console.error("Erro QR Code:", err);
     res.status(500).json({ error: 'Erro ao gerar QR Code' });
     }
+});
+
+router.get("/similaridades", async (req, res) => {
+
+  const resultados = await Similaridade.buscarSemelhantes();
+
+  res.json(resultados);
+
 });
 
 // ===========================================
@@ -233,6 +244,7 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
+    console.log(req)
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -250,7 +262,7 @@ router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single(
   }
 });
 
-router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.single("imagem"), async (req, res) => {
+router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -290,6 +302,174 @@ router.delete("/itens-perdidos/:id", auth, async (req, res) => {
     }
     deleteImage(itemPerdido.foto);
     await itemPerdido.delete(req.params.id, req.usuario.id);
+    res.json({ mensagem: "Item deletado com sucesso" });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// ===========================================
+// Itens Encontrados
+// ===========================================
+
+router.get('/itens-encontrados', async (req, res) => {
+  try{
+    res.json(await itemEncontrado.findAll())
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.get('/itens-encontrados/:id', async (req, res) => {
+  try{
+    const item = await itemEncontrado.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: 'Item não encontrado' });
+    }
+    res.json(item);
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+  try {
+    const item = await itemEncontrado.create({
+      ...req.body,
+      foto: req.file
+        ? `itens-itens-encontrados/${req.file.filename}`
+        : "itens-encontrados/default.svg",
+    });
+
+    res.status(201).json(item);
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      erro: e.message,
+    });
+  }
+});
+
+router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+    try {
+      const clean = (v) => (v === undefined ? null : v);
+      const dados = {
+        pessoa_encontrou: clean(req.body.pessoa_encontrou),
+        titulo: clean(req.body.titulo),
+        categoria: clean(req.body.categoria),
+        descricao: clean(req.body.descricao),
+        local: clean(req.body.local),
+        data_encontro: clean(req.body.data_encontro),
+        foto: req.file ? req.file.filename : null,
+      };
+
+
+      const updated = await itemEncontrado.update(req.params.id, dados);
+      const item = await itemEncontrado.findById(req.params.id);
+
+      if (!item) {
+        return res.status(404).json({ erro: "Item não encontrado" });
+        console.error("Item não encontrado")
+      }
+      return res.json(updated);
+    } catch (e) {
+      return res.status(500).json({
+        erro: e.message,
+      });
+      console.error("erro:", e)
+    }
+  }
+);
+
+
+router.delete("/itens-encontrados/:id", auth, async (req, res) => {
+  try {
+    const item = await itemEncontrado.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: "Item não encontrado" });
+    }
+    deleteImage(itemEncontrado.foto);
+    await itemEncontrado.delete(req.params.id, req.usuario.id);
+    res.json({ mensagem: "Item deletado com sucesso" });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// ===========================================
+// Itens Devolvidos
+// ===========================================
+
+router.get('/itens-devolvidos', async (req, res) => {
+  try{
+    res.json(await itemDevolvido.findAll())
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.get('/itens-devolvidos/:id', async (req, res) => {
+  try{
+    const item = await itemDevolvido.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: 'Item não encontrado' });
+    }
+    res.json(item);
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.post("/itens-devolvidos", async (req, res) => {
+  try {
+    console.log(req.body)
+    const item = await itemDevolvido.create({
+      ...req.body,
+    });
+    console.log(item)
+
+    res.status(201).json(item);
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      erro: e.message,
+    });
+  }
+});
+
+router.put( "/itens-devolvidos/:id", async (req, res) => {
+    try {
+      const clean = (v) => (v === undefined ? null : v);
+      const dados = {
+        pessoa_encontrou: clean(req.body.pessoa_encontrou),
+        titulo: clean(req.body.titulo),
+        categoria: clean(req.body.categoria),
+        descricao: clean(req.body.descricao),
+        local: clean(req.body.local),
+        data_encontro: clean(req.body.data_encontro),
+        foto: req.file ? req.file.filename : null,
+      };
+
+
+      const updated = await itemEncontrado.update(req.params.id, dados);
+      const item = await itemEncontrado.findById(req.params.id);
+
+      if (!item) {
+        return res.status(404).json({ erro: "Item não encontrado" });
+        console.error("Item não encontrado")
+      }
+      return res.json(updated);
+    } catch (e) {
+      return res.status(500).json({
+        erro: e.message,
+      });
+      console.error("erro:", e)
+    }
+  }
+);
+
+
+router.delete("/itens-devolvidos/:id", auth, async (req, res) => {
+  try {
+    const item = await itemDevolvido.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: "Item não encontrado" });
+    }
+    await itemDevolvido.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
     res.status(500).json({ erro: e.message });

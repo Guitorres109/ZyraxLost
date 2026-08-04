@@ -1,0 +1,163 @@
+const { ready, query, run, get } = require('../database/sqlite');
+const Usuario = require('./usuario');
+const { deleteImage } = require("../middlewares/upload");
+
+// =====================
+// FORMATAR
+// =====================
+async function formatar(row) {
+  if (!row) return null;
+
+  return {
+    _id: row.id,
+    id: row.id,
+    item_perdido_id: row.item_perdido_id,
+    item_encontrado_id: row.item_encontrado_id,
+    pessoa_perdeu: row.pessoa_perdeu,
+    pessoa_encontrou: row.pessoa_encontrou,
+    data_devolucao: row.data_devolucao,
+    observacao: row.observacao,
+    createdAt: row.created_at,
+  };
+}
+
+
+// =====================
+// MODEL NOTÍCIAS
+// =====================
+const itemDevolvido = {
+
+  // ---------------------
+  // LISTAR TODAS
+  // ---------------------
+  async findAll() {
+    await ready;
+
+    const rows = query(
+      'SELECT * FROM itens_devolvidos ORDER BY data_devolucao DESC'
+    );
+
+    return Promise.all(rows.map(formatar));
+  },
+
+
+  // ---------------------
+  // BUSCAR POR ID
+  // ---------------------
+  async findById(id) {
+    await ready;
+
+    const row = get(
+      'SELECT * FROM itens_devolvidos WHERE id = ?',
+      [id]
+    );
+
+    return formatar(row);
+  },
+
+
+  // ---------------------
+  // CREATE
+  // ---------------------
+  async create({ item_perdido_id, item_encontrado_id, pessoa_perdeu, pessoa_encontrou, data_devolucao, observacao }) {
+    await ready;
+
+    const info = run(
+      `INSERT INTO itens_devolvidos
+      (item_perdido_id, item_encontrado_id, pessoa_perdeu, pessoa_encontrou, data_devolucao, observacao)
+      VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        item_perdido_id,
+        item_encontrado_id,
+        pessoa_perdeu,
+        pessoa_encontrou,
+        data_devolucao,
+        observacao
+      ]
+    );
+
+    run(
+      `UPDATE itens_perdidos SET encontrado = ? WHERE id = ? `,
+      [1 , item_perdido_id]
+    )
+
+    run(
+      `UPDATE itens_encontrados SET devolvido = ? WHERE id = ? `,
+      [1 , item_perdido_id]
+    )
+
+    const id = info.lastInsertRowid;
+
+    return this.findById(id);
+  },
+
+
+  // ---------------------
+  // UPDATE
+  // ---------------------
+  async update(id, { titulo, previa, conteudo, imagem, usuarioId }) {
+    await ready;
+
+    const atual = get(
+      "SELECT * FROM noticias WHERE id = ?",
+      [id]
+    );
+
+    if (!atual) return null;
+
+    console.log(imagem)
+    console.log(atual.imagem)
+    const imagemFinal = imagem ?? atual.imagem;
+
+    const caminhoImagem = imagemFinal
+      ? imagemFinal.startsWith("noticias/")
+        ? imagemFinal
+        : `noticias/${imagemFinal}`
+      : null;
+
+    if(imagem){
+      if (imagem && atual.imagem && atual.imagem !== "noticias/default.svg") {
+        deleteImage(atual.imagem);
+      }
+    }
+
+    const info = run(
+      `UPDATE noticias SET
+        titulo = ?,
+        previa = ?,
+        conteudo = ?,
+        imagem = ?,
+        updated_at = datetime('now')
+      WHERE id = ?`,
+      [
+        titulo ?? atual.titulo,
+        previa ?? atual.previa,
+        conteudo ?? atual.conteudo,
+        caminhoImagem,
+        id
+      ]
+    );
+
+    return this.findById(id);
+  },
+
+
+  // ---------------------
+  // DELETE
+  // ---------------------
+  async delete(id) {
+    await ready;
+
+    const itemDevolvido = await this.findById(id)
+    if (!itemDevolvido) return false
+
+    run(
+      'DELETE FROM itens_devolvidos WHERE id = ?',
+      [id]
+    );
+
+    return true;
+  }
+};
+
+module.exports = itemDevolvido;  

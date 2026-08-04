@@ -35,7 +35,7 @@ const itemPerdido = {
     await ready;
 
     const rows = query(
-      'SELECT * FROM itens_perdidos ORDER BY data_perda DESC'
+      'SELECT * FROM itens_perdidos WHERE encontrado = 0'
     );
 
     return Promise.all(rows.map(formatar));
@@ -64,6 +64,7 @@ const itemPerdido = {
     await ready;
 
     const fotoFinal = foto || 'noticias/default.svg';
+    console.table({pessoa_perdeu, titulo, categoria, descricao, local,  })
 
     const info = run(
       `INSERT INTO itens_perdidos
