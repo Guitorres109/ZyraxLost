@@ -76,10 +76,10 @@ ready.then(() => {
   // ROTAS
   // =========================
   app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "src/pages/index.html"));
+    res.sendFile(path.join(__dirname, "./public/index.html"));
   });
   app.get("/docs", (req, res) => {
-    res.sendFile(path.join(__dirname, "src/pages/docs.html"));
+    res.sendFile(path.join(__dirname, "./public/docs.html"));
   });
 
   app.get("/api/verificar", (req, res) => {
@@ -104,6 +104,9 @@ app.use(
 
 // Static separado
 app.use("/api/uploads", express.static(uploadsPath));
+
+app.use(express.static("public"));
+
 
   // =========================
   // FUNÇÃO GLOBAL DE NOTIFICAÇÃO

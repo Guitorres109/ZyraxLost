@@ -250,7 +250,7 @@ footer{
     <a href="#como-funciona">Como funciona</a>
     <a href="#recursos">Recursos</a>
     <a href="#numeros">Números</a>
-    <a class="btn-docs" href="http://localhost:3000/docs">Ver documentação →</a>
+    <a class="btn-docs" href="/docs">Ver documentação →</a>
   </div>
 </div>
 
@@ -260,7 +260,7 @@ footer{
     <h1>Todo item perdido tem <em>alguém à espera</em> dele.</h1>
     <p>ZyraxLost cruza relatos de itens perdidos e encontrados automaticamente, calcula a similaridade entre eles e organiza a devolução — tudo por uma única API.</p>
     <div class="hero-ctas">
-      <a class="btn-primary" href="#">Ver documentação</a>
+      <a class="btn-primary" href="/docs">Ver documentação</a>
       <a class="btn-secondary" href="#como-funciona">Como funciona</a>
     </div>
   </div>
@@ -401,7 +401,7 @@ footer{
       </div>
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
         <span class="baseurl-chip">http://localhost:3000/api</span>
-        <a class="btn-primary" href="http://localhost:3000/docs">Ver documentação →</a>
+        <a class="btn-primary" href="/docs">Ver documentação →</a>
       </div>
     </div>
   </section>
@@ -410,24 +410,7 @@ footer{
 
 <footer>ZyraxLost API · Node.js · Express · SQLite</footer>
 
-<script>
-(function(){
-  var el = document.getElementById('scoreNum');
-  var target = 87.52;
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced){ el.textContent = target.toFixed(2); return; }
-  var start = null;
-  var duration = 1400;
-  function step(ts){
-    if(!start) start = ts;
-    var progress = Math.min((ts - start) / duration, 1);
-    var eased = 1 - Math.pow(1 - progress, 3);
-    el.textContent = (eased * target).toFixed(2);
-    if(progress < 1){ requestAnimationFrame(step); }
-  }
-  requestAnimationFrame(step);
-})();
-</script>
+<script src="./js/script.js"></script>
 
 </body>
 </html>
