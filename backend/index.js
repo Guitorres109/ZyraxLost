@@ -76,10 +76,10 @@ ready.then(() => {
   // ROTAS
   // =========================
   app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "src/pages/api.html"));
-  });
-  app.get("/api", (req, res) => {
     res.sendFile(path.join(__dirname, "src/pages/index.html"));
+  });
+  app.get("/docs", (req, res) => {
+    res.sendFile(path.join(__dirname, "src/pages/docs.html"));
   });
 
   app.get("/api/verificar", (req, res) => {
