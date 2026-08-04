@@ -64,7 +64,7 @@ const itemPerdido = {
     await ready;
 
     const fotoFinal = foto || 'noticias/default.svg';
-    console.table({pessoa_perdeu, titulo, categoria, descricao, local,  })
+    console.table({pessoa_perdeu, titulo, categoria, descricao, local, data_perda, foto  })
 
     const info = run(
       `INSERT INTO itens_perdidos
