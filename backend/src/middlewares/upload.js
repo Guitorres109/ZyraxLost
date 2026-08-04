@@ -13,6 +13,7 @@ function slugify(text) {
 
 const storage = multer.diskStorage({
   destination(req, file, cb) {
+    console.log(file)
     // Pasta definida na rota
     const folder = req.uploadFolder || "geral";
 
@@ -22,16 +23,15 @@ const storage = multer.diskStorage({
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
-
+    
     cb(null, uploadDir);
   },
 
   filename(req, file, cb) {
+
     const nome =
-      req.body.nome ||
-      req.body.titulo ||
-      req.body.nomeCompleto ||
-      req.body.descricao ||
+      req.body.titulo
+      req.body.pessoa_perdeu ||
       "arquivo";
 
     const nomeArquivo =

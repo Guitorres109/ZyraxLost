@@ -73,21 +73,6 @@ const Usuario = {
     const novoId = info.lastInsertRowid;
     console.log("Novo ID do usuário:", novoId);
 
-    run(
-      `
-      INSERT INTO atividades
-      (usuarioId, atividade, area, areaItem)
-      VALUES (?, ?, ?, ?)
-      `,
-      [
-        usuarioId,
-        "Criou",
-        "usuarios",
-        nome
-      ]
-    );
-    console.log("Atividade registrada para o usuário:", usuarioId);
-
     return this.findById(novoId);
   },
 
@@ -162,10 +147,6 @@ const Usuario = {
       // 📝 ATIVIDADE
       const nomeFinal = dados.nome.trim();
 
-      run(
-        'INSERT INTO atividades (usuarioId, atividade, area, areaItem) VALUES (?, ?, ?, ?)',
-        [usuarioId, 'Editou', 'usuarios', dados.nome]
-      );
 
       return await this.findById(id);
     },
@@ -177,10 +158,6 @@ const Usuario = {
     const usuarioExcluido = await this.findById(id);
     const info = run('DELETE FROM usuarios WHERE id = ?', [id]);
     console.log("Deletado com sucesso");
-    run(
-      'INSERT INTO atividades (usuarioId, atividade, area, areaItem) VALUES (?, ?, ?, ?)',
-      [usuarioId, 'Deletou', 'usuarios', usuarioExcluido.nome]
-    );
     return info.changes > 0;
   },
 };

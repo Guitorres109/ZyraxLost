@@ -6,8 +6,7 @@ const { Op } = require('sequelize');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-
-
+const QRCode = require('qrcode');
 
 
 const rateLimit = require("express-rate-limit");
@@ -20,9 +19,282 @@ const limiter = rateLimit({
   }
 });
 
+const Usuario  = require('../models/usuario');
+const itemPerdido  = require('../models/itemPerdido');
+
 
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 
+router.post('/auth/login', limiter, async (req, res) => {
+  try {
+    const { email, senha } = req.body;
+
+    if (!email || !senha) {
+      return res.status(400).json({ erro: 'E-mail e senha são obrigatórios' });
+    }
+
+    const usuario = await Usuario.findByEmail(email);
+
+    if (!usuario) {
+      return res.status(401).json({ erro: 'Credenciais inválidas' });
+    }
+
+    if (usuario.ativo === 0) {
+      return res.status(400).json({ erro: 'Este usuário está inativo' });
+    }
+
+    const ok = await Usuario.verificarSenha(senha, usuario.senha);
+
+    if (!ok) {
+      return res.status(401).json({ erro: 'Credenciais inválidas' });
+    }
+
+    const token = jwt.sign(
+      { id: usuario.id, perfil: usuario.perfil },
+      process.env.JWT_SECRET,
+      { expiresIn: '8h' }
+    );
+
+    function formatIp(ip) {
+      if (ip.startsWith("::ffff:")) return ip.split(":").pop();
+      return ip;
+    }
+
+    return res.json({
+      token,
+      usuario: {
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        perfil: usuario.perfil,
+        foto: usuario.foto
+      }
+    });
+
+  } catch (e) {
+    return res.status(500).json({ erro: e.message });
+  }
+});
+
+router.get('/auth/me', auth, (req, res) => {
+  res.json(req.usuario);
+});
+
+router.get('/qrcode', async (req, res) => {
+  try {
+    const link = req.query.url;
+
+    if (!link) {
+      return res.status(400).json({ error: 'URL não informada' });
+    }
+
+    const qrBuffer = await QRCode.toBuffer(link);
+
+    res.writeHead(200, {
+      'Content-Type': 'image/png'
+    });
+
+    res.end(qrBuffer);
+
+  } catch (err) {
+    console.error("Erro QR Code:", err);
+    res.status(500).json({ error: 'Erro ao gerar QR Code' });
+    }
+});
+
+// ===========================================
+// Usuarios
+// ===========================================
+
+router.get('/usuarios', auth, async (req, res) => {
+  try {
+    if (req.usuario?.perfil !== 'Administrador')
+      return res.status(403).json({ erro: 'Acesso restrito' });
+
+    res.json(await Usuario.findAll());
+
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+router.get('/usuarios/:id', auth, async (req, res) => {
+  try {
+    if (req.usuario?.perfil !== 'Administrador')
+      return res.status(403).json({ erro: 'Acesso restrito' });
+
+    const usuario = await Usuario.findById(req.params.id);
+    if (!usuario) {
+      return res.status(404).json({ erro: 'Usuário não encontrado' });
+    }
+
+    res.json(usuario);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+router.post("/usuarios", auth, async (req, res) => {
+  try {
+    if (req.usuario.perfil !== "Administrador") {
+      return res.status(403).json({ erro: "Acesso restrito a Administradores" });
+    }
+
+    const { nome, email, senha, perfil, usuarioId } = req.body;
+
+    if (!nome || !email || !senha) {
+      return res.status(400).json({
+        erro: "Nome, email e senha são obrigatórios"
+      });
+    }
+
+    const novoUsuario = await Usuario.create({
+      nome,
+      email,
+      senha,
+      perfil,
+      usuarioId
+    });
+
+    global.sync("usuarios");
+
+    return res.status(201).json(novoUsuario);
+
+  } catch (e) {
+    if (e.message?.includes("UNIQUE")) {
+      return res.status(400).json({ erro: "E-mail já cadastrado" });
+    }
+    console.error("Erro ao criar usuário:", e);
+    return res.status(500).json({ erro: e.message });
+  }
+});
+
+router.put('/usuarios/:id', auth, async (req, res) => {
+  try {
+    if (req.usuario.perfil !== 'Administrador') {
+      return res.status(403).json({ erro: 'Acesso restrito a Administradores' });
+      console.error("Acesso restrito a Administradores");
+    }
+    const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
+    console.table({ nome, email, senha, perfil, ativo, usuarioId });
+
+    const usuarioAtual = await Usuario.findById(req.params.id);
+    if (!usuarioAtual) {
+      return res.status(404).json({ erro: 'Usuário não encontrado' });
+    }
+
+    const u = await Usuario.update(req.params.id, {
+      nome,
+      email,
+      senha,
+      perfil,
+      ativo,
+      usuarioId
+    });
+    global.sync('usuarios'); // 🔥
+    res.json(u);
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+router.delete('/usuarios/:id', auth, async (req, res) => {
+  try {
+    if (req.usuario.perfil !== 'Administrador')
+      return res.status(403).json({ erro: 'Acesso restrito a Administradores' });
+    const ok = await Usuario.delete(req.params.id, req.usuario.id);
+    if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
+    global.sync('usuarios'); // 🔥
+    res.json({ mensagem: 'Usuário deletado' });
+  } catch (e) { res.status(500).json({ erro: e.message }); }
+});
+
+// ===========================================
+// Itens Perdidos
+// ===========================================
+
+router.get('/itens-perdidos', async (req, res) => {
+  try{
+    res.json(await itemPerdido.findAll())
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.get('/itens-perdidos/:id', async (req, res) => {
+  try{
+    const item = await itemPerdido.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: 'Item não encontrado' });
+    }
+    res.json(item);
+  } catch(e){res.status(500).json({ erro: e.message });}
+})
+
+router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
+  try {
+    const item = await itemPerdido.create({
+      ...req.body,
+      foto: req.file
+        ? `itens-perdidos/${req.file.filename}`
+        : "itens-perdidos/default.svg",
+    });
+
+    res.status(201).json(item);
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      erro: e.message,
+    });
+  }
+});
+
+router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.single("imagem"), async (req, res) => {
+    try {
+      const clean = (v) => (v === undefined ? null : v);
+      const dados = {
+        pessoa_perdeu: clean(req.body.pessoa_perdeu),
+        titulo: clean(req.body.titulo),
+        categoria: clean(req.body.categoria),
+        descricao: clean(req.body.descricao),
+        local: clean(req.body.local),
+        data_perda: clean(req.body.data_perda),
+        foto: req.file ? req.file.filename : null,
+      };
+
+
+      const updated = await itemPerdido.update(req.params.id, dados);
+      const item = await itemPerdido.findById(req.params.id);
+
+      if (!item) {
+        return res.status(404).json({ erro: "Item não encontrado" });
+        console.error("Item não encontrado")
+      }
+      return res.json(updated);
+    } catch (e) {
+      return res.status(500).json({
+        erro: e.message,
+      });
+      console.error("erro:", e)
+    }
+  }
+);
+
+
+router.delete("/itens-perdidos/:id", auth, async (req, res) => {
+  try {
+    const item = await itemPerdido.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: "Item não encontrado" });
+    }
+    deleteImage(itemPerdido.foto);
+    await itemPerdido.delete(req.params.id, req.usuario.id);
+    res.json({ mensagem: "Item deletado com sucesso" });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
 
 
 module.exports = router;

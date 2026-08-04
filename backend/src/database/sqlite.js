@@ -45,13 +45,12 @@ const ready = (async () => {
       pessoa_perdeu TEXT NOT NULL,
       titulo      TEXT    NOT NULL,  
       categoria   TEXT    NOT NULL,
-      descrição     TEXT    NOT NULL,
+      descricao     TEXT    NOT NULL,
       local        TEXT,
       data_perda    TEXT,
       foto  TEXT,
       status TEXT DEFAULT 'ATIVO',
-      created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
-    )
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now')))
   `);
 
   // produtos
@@ -66,13 +65,12 @@ const ready = (async () => {
       data_encontro     TEXT,
       foto          TEXT,
       status TEXT DEFAULT 'ATIVO',
-      created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
-    )
+      created_at   TEXT    NOT NULL DEFAULT (datetime('now')))
   `);
 
   // ordens
   db.run(`
-    CREATE TABLE itens_devolvidos (
+    CREATE TABLE IF NOT EXISTS itens_devolvidos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
 
         item_perdido_id INTEGER NOT NULL,
@@ -91,7 +89,7 @@ const ready = (async () => {
         REFERENCES itens_perdidos(id),
 
         FOREIGN KEY(item_encontrado_id)
-        REFERENCES itens_encontrados(id),
+        REFERENCES itens_encontrados(id)
 
     );
   `);
