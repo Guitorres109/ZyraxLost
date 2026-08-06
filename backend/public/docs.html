@@ -580,6 +580,7 @@ footer{
       <div class="nav-group-title">Correspondências</div>
       <a class="nav-link" data-search="get similaridades comparar match" href="#similaridade"><span class="nav-badge nb-get">GET</span>/similaridades</a>
       <a class="nav-link" data-search="get qrcode gerar png" href="#qrcode"><span class="nav-badge nb-get">GET</span>/qrcode</a>
+      <a class="nav-link" data-search="post backup criar" href="#backup"><span class="nav-badge nb-post">POST</span>/backup</a>
     </div>
 
     <div class="nav-group" data-group="ref">
@@ -837,6 +838,30 @@ footer{
   }
 ]'>Copiar</button>
         </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="qrcode">
+      <div class="section-head">
+        <h2>QR Code</h2>
+        <span class="section-tagnum">/qrcode</span>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><span class="endpoint-path">/qrcode?url=https://...</span></div>
+        <p class="desc">Gera um QR Code em formato PNG a partir da URL informada.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="qrcode">
+      <div class="section-head">
+        <h2>Backup</h2>
+        <span class="section-tagnum">/backup</span>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><span class="endpoint-path">/backup</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <p class="desc">Cria um backup do banco de dados.</p>
       </div>
     </section>
 

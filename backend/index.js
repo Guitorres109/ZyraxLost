@@ -11,8 +11,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const { ready } = require('./src/database/sqlite');
 const routes = require('./src/routes/routes');
+const backup = require('./src/services/backupService');
 let IP = null;
 const fs = require("fs");
+
+backup.iniciarBackupAutomatico();
 
 app.use(cors());
 app.use(helmet());

@@ -24,6 +24,7 @@ const itemPerdido  = require('../models/itemPerdido');
 const itemEncontrado  = require('../models/itemEncontrado');
 const itemDevolvido  = require('../models/itemDevolvido');
 const Similaridade = require('../services/similaridadeService')
+const backup = require('../services/backupService');
 
 
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
@@ -75,7 +76,8 @@ router.post('/auth/login', limiter, async (req, res) => {
     });
 
   } catch (e) {
-    return res.status(500).json({ erro: e.message });
+    console.log("Erro no login:", e);
+    return res.status(500).json({ erro: 'Erro ao efetuar o login' });
   }
 });
 
@@ -113,6 +115,19 @@ router.get("/similaridades", async (req, res) => {
 
 });
 
+router.post('/backup', auth, (req, res) => {
+  try{
+    backup.criarBackup();
+    res.json({
+        ok: true,
+        mensagem: 'Backup criado com sucesso.'
+    });
+  }catch(e){
+    console.error("Erro ao criar backup:", e);
+    res.status(500).json({ erro: 'Erro ao criar backup' });
+  }
+});
+
 // ===========================================
 // Usuarios
 // ===========================================
@@ -125,7 +140,8 @@ router.get('/usuarios', auth, async (req, res) => {
     res.json(await Usuario.findAll());
 
   } catch (e) {
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao fornecer os dados:", e);
+    res.status(500).json({ erro: "erro ao fornecer os dados" });
   }
 });
 
@@ -141,7 +157,8 @@ router.get('/usuarios/:id', auth, async (req, res) => {
 
     res.json(usuario);
   } catch (e) {
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao buscar usuário:", e);
+    res.status(500).json({ erro: "erro ao buscar usuário" });
   }
 });
 
@@ -176,7 +193,7 @@ router.post("/usuarios", auth, async (req, res) => {
       return res.status(400).json({ erro: "E-mail já cadastrado" });
     }
     console.error("Erro ao criar usuário:", e);
-    return res.status(500).json({ erro: e.message });
+    return res.status(500).json({ erro: "Erro ao criar usuário" });
   }
 });
 
@@ -205,8 +222,8 @@ router.put('/usuarios/:id', auth, async (req, res) => {
     res.json(u);
 
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao atualizar usuário:", e);
+    res.status(500).json({ erro: "Erro ao atualizar usuário" });
   }
 });
 
@@ -218,7 +235,10 @@ router.delete('/usuarios/:id', auth, async (req, res) => {
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
     global.sync('usuarios'); // 🔥
     res.json({ mensagem: 'Usuário deletado' });
-  } catch (e) { res.status(500).json({ erro: e.message }); }
+  } catch (e) {
+    console.error("Erro ao deletar usuário:", e);
+    res.status(500).json({ erro: "Erro ao deletar usuário" });
+  }
 });
 
 // ===========================================
@@ -228,7 +248,9 @@ router.delete('/usuarios/:id', auth, async (req, res) => {
 router.get('/itens-perdidos', async (req, res) => {
   try{
     res.json(await itemPerdido.findAll())
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){
+    console.error("Erro ao buscar itens perdidos:", e);
+    res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
 })
 
 router.get('/itens-perdidos/:id', async (req, res) => {
@@ -238,7 +260,9 @@ router.get('/itens-perdidos/:id', async (req, res) => {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }
     res.json(item);
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){ 
+    console.error("Erro ao buscar item:", e);
+    res.status(500).json({ erro: "erro ao buscar item" });}
 })
 
 router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
@@ -253,10 +277,8 @@ router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single(
     res.status(201).json(item);
 
   } catch (e) {
-    console.error(e);
-    res.status(500).json({
-      erro: e.message,
-    });
+    console.error("Erro ao criar item perdido:", e);
+    res.status(500).json({erro: "Erro ao criar item perdido"});
   }
 });
 
@@ -284,9 +306,9 @@ router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.sin
       return res.json(updated);
     } catch (e) {
       return res.status(500).json({
-        erro: e.message,
+        erro: "Erro ao atualizar item perdido",
       });
-      console.error("erro:", e)
+      console.error("Erro ao atualizar item perdido:", e)
     }
   }
 );
@@ -302,7 +324,8 @@ router.delete("/itens-perdidos/:id", auth, async (req, res) => {
     await itemPerdido.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao deletar item perdido:", e);
+    res.status(500).json({ erro: "Erro ao deletar item perdido" });
   }
 });
 
@@ -313,7 +336,10 @@ router.delete("/itens-perdidos/:id", auth, async (req, res) => {
 router.get('/itens-encontrados', async (req, res) => {
   try{
     res.json(await itemEncontrado.findAll())
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){
+    console.error("Erro ao buscar itens encontrados:", e);
+    res.status(500).json({ erro: "Erro ao buscar itens encontrados" });
+  }
 })
 
 router.get('/itens-encontrados/:id', async (req, res) => {
@@ -323,7 +349,9 @@ router.get('/itens-encontrados/:id', async (req, res) => {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }
     res.json(item);
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){
+    console.error("Erro ao buscar item:", e);
+    res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
 router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
@@ -338,9 +366,9 @@ router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.s
     res.status(201).json(item);
 
   } catch (e) {
-    console.error(e);
+    console.error("Erro ao criar item encontrado:", e);
     res.status(500).json({
-      erro: e.message,
+      erro: "Erro ao criar item encontrado",
     });
   }
 });
@@ -369,9 +397,9 @@ router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), uplo
       return res.json(updated);
     } catch (e) {
       return res.status(500).json({
-        erro: e.message,
+        erro: "Erro ao atualizar item encontrado",
       });
-      console.error("erro:", e)
+      console.error("Erro ao atualizar item encontrado:", e)
     }
   }
 );
@@ -387,7 +415,8 @@ router.delete("/itens-encontrados/:id", auth, async (req, res) => {
     await itemEncontrado.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao deletar item encontrado:", e);
+    res.status(500).json({ erro: "Erro ao deletar item encontrado" });
   }
 });
 
@@ -398,7 +427,10 @@ router.delete("/itens-encontrados/:id", auth, async (req, res) => {
 router.get('/itens-devolvidos', async (req, res) => {
   try{
     res.json(await itemDevolvido.findAll())
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){
+    console.error("Erro ao buscar itens devolvidos:", e);
+    res.status(500).json({ erro: "Erro ao buscar itens devolvidos" });
+  }
 })
 
 router.get('/itens-devolvidos/:id', async (req, res) => {
@@ -408,7 +440,10 @@ router.get('/itens-devolvidos/:id', async (req, res) => {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }
     res.json(item);
-  } catch(e){res.status(500).json({ erro: e.message });}
+  } catch(e){
+    console.error("Erro ao buscar item devolvido:", e);
+    res.status(500).json({ erro: "Erro ao buscar item devolvido" });
+  }
 })
 
 router.post("/itens-devolvidos", async (req, res) => {
@@ -420,9 +455,9 @@ router.post("/itens-devolvidos", async (req, res) => {
     res.status(201).json(item);
 
   } catch (e) {
-    console.error(e);
+    console.error("Erro ao criar item devolvido:", e);
     res.status(500).json({
-      erro: e.message,
+      erro: "Erro ao criar item devolvido",
     });
   }
 });
@@ -451,9 +486,9 @@ router.put( "/itens-devolvidos/:id", async (req, res) => {
       return res.json(updated);
     } catch (e) {
       return res.status(500).json({
-        erro: e.message,
+        erro: "Erro ao atualizar item encontrado",
       });
-      console.error("erro:", e)
+      console.error("Erro ao atualizar item encontrado:", e)
     }
   }
 );
@@ -468,7 +503,8 @@ router.delete("/itens-devolvidos/:id", auth, async (req, res) => {
     await itemDevolvido.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    res.status(500).json({ erro: e.message });
+    console.error("Erro ao deletar item devolvido:", e);
+    res.status(500).json({ erro: "Erro ao deletar item devolvido" });
   }
 });
 
