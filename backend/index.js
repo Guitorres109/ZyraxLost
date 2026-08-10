@@ -84,6 +84,9 @@ ready.then(() => {
   app.get("/docs", (req, res) => {
     res.sendFile(path.join(__dirname, "./public/docs.html"));
   });
+  app.get("/zyrax", (req, res) => {
+    res.sendFile(path.join(__dirname, "./public/zyrax.html"));
+  });
 
   app.get("/api/verificar", (req, res) => {
     res.json({
