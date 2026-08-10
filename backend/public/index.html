@@ -53,6 +53,7 @@ code, .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; }
   display:flex; align-items:center; justify-content:space-between;
 }
 .brand{ display:flex; align-items:center; gap:10px; }
+.brand img {width: auto; height: 80px;}
 .brand svg{ flex-shrink:0; }
 .brand-name{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:18px; letter-spacing:-.01em; }
 .topbar-links{ display:flex; align-items:center; gap:22px; font-size:13.5px; color:var(--ink-soft); }
@@ -223,6 +224,11 @@ footer{
   border-top:1px solid var(--line); margin-top:20px;
 }
 
+footer img{
+  width: auto;
+  height: 300px;
+}
+
 @media (max-width:900px){
   .topbar{ padding:14px 20px; }
   .topbar-links{ display:none; }
@@ -240,11 +246,7 @@ footer{
 
 <div class="topbar">
   <div class="brand">
-    <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
-      <path d="M15 3H21C22.1 3 23 3.9 23 5V11L12 22L4 14L15 3Z" stroke="#16213a" stroke-width="1.8" stroke-linejoin="round"/>
-      <circle cx="18.5" cy="7.5" r="1.6" stroke="#16213a" stroke-width="1.5"/>
-    </svg>
-    <span class="brand-name">ZyraxLost</span>
+    <img src="./img/Zyrax-Lost-Logo.svg" alt="Zyrax Lost Logo">
   </div>
   <div class="topbar-links">
     <a href="#como-funciona">Como funciona</a>
@@ -408,7 +410,7 @@ footer{
 
 </div>
 
-<footer>ZyraxLost API · Node.js · Express · SQLite</footer>
+<footer><img src="./img/Zyrax-Lost-Logo.svg" alt=""><img src="./img/Logo-Zyrax-2.svg" alt=""></footer>
 
 <script src="./js/script.js"></script>
 

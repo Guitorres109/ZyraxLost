@@ -94,6 +94,8 @@ ready.then(() => {
 
   app.use('/api', routes);
 
+  app.use(express.static(path.join(__dirname, "public")));
+
 const uploadsPath = path.join(__dirname, "uploads");
 
 // Helmet global (não dentro do static)
@@ -107,9 +109,6 @@ app.use(
 
 // Static separado
 app.use("/api/uploads", express.static(uploadsPath));
-
-app.use(express.static("public"));
-
 
   // =========================
   // FUNÇÃO GLOBAL DE NOTIFICAÇÃO
