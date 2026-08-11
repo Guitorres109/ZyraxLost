@@ -4,7 +4,7 @@ import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
 
 const PERDIDOS_ENDPOINT = "/itens-perdidos"
-const ENCONTRADOS_ENDPOINT = "itens-encontrados"
+const ENCONTRADOS_ENDPOINT = "/itens-encontrados"
 
 function Home() {
     const [perdidos, setPerdidos] = useState([])
@@ -399,26 +399,6 @@ function PostCard({ item }) {
 
             {/* Conteúdo */}
             <div className="post-content">
-
-                <div className="post-actions">
-                    <div>
-                        <button title="Interesse">
-                            <i className="bi bi-heart"></i>
-                        </button>
-
-                        <button title="Comentar">
-                            <i className="bi bi-chat"></i>
-                        </button>
-
-                        <button title="Compartilhar">
-                            <i className="bi bi-send"></i>
-                        </button>
-                    </div>
-
-                    <button title="Salvar">
-                        <i className="bi bi-bookmark"></i>
-                    </button>
-                </div>
 
                 <div className="post-category">
                     {item.categoria || "Outros"}
