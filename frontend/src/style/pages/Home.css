@@ -660,7 +660,7 @@
     font-weight: 800;
 
     cursor: pointer;
-
+    text-decoration: none;
     transition: all 0.2s ease;
 }
 

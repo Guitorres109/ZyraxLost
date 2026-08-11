@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import "../style/pages/Login.css"
-import { api } from "../services/api"
 
 function Login() {
     const navigate = useNavigate()
@@ -25,7 +24,7 @@ function Login() {
         try {
             setCarregando(true)
 
-            const response = await api("POST","/auth/login", {
+            const response = await fetch("http://localhost:3000/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -70,16 +69,9 @@ function Login() {
             <section className="login-container">
 
                 <div className="login-brand">
-                    <div className="login-logo">
-                        <i className="fa-solid fa-layer-group"></i>
-                    </div>
 
                     <div>
-                        <span className="login-eyebrow">
-                            SISTEMA
-                        </span>
-
-                        <h1>Bem-vindo</h1>
+                        <img src="/Zyrax-Lost-Logo-2.png" alt="" />
                     </div>
                 </div>
 

@@ -3,7 +3,6 @@ import Navbar from "../components/Navbar"
 import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
-
 const PERDIDOS_ENDPOINT = "/itens-perdidos"
 const ENCONTRADOS_ENDPOINT = "/itens-encontrados"
 
@@ -455,36 +454,34 @@ function PostCard({ item }) {
                 </p>
 
                 {item.similaridade && (
-                    <div className="similarity-suggestion">
-                        <div className="similarity-icon">
-                            <i className="bi bi-stars"></i>
-                        </div>
-
-                        <div className="similarity-content">
-                            <div className="similarity-header">
-                                <strong>Possível correspondência</strong>
-
-                                <span>
-                                    {Number(item.similaridade.percentual).toFixed(0)}%
-                                </span>
+                        <div className="similarity-suggestion">
+                            <div className="similarity-icon">
+                                <i className="bi bi-stars"></i>
                             </div>
 
-                            <p>
-                                Encontramos um item que pode ser o mesmo:
-                            </p>
+                            <div className="similarity-content">
+                                <div className="similarity-header">
+                                    <strong>Possível correspondência</strong>
 
-                            <strong className="similarity-title">
-                                {item.similaridade.item?.titulo}
-                            </strong>
+                                    <span>{Number(item.similaridade.percentual).toFixed(0)}%</span>
+                                </div>
 
-                            {item.similaridade.item?.local && (
-                                <span className="similarity-location">
-                                    <i className="bi bi-geo-alt-fill"></i>
-                                    {item.similaridade.item.local}
-                                </span>
-                            )}
+                                <p>
+                                    Encontramos um item que pode ser o mesmo:
+                                </p>
+
+                                <strong className="similarity-title">
+                                    {item.similaridade.item?.titulo}
+                                </strong>
+
+                                {item.similaridade.item?.local && (
+                                    <span className="similarity-location">
+                                        <i className="bi bi-geo-alt-fill"></i>
+                                        {item.similaridade.item.local}
+                                    </span>
+                                )}
+                            </div>
                         </div>
-                    </div>
                 )}
 
                 <div className="post-info">
