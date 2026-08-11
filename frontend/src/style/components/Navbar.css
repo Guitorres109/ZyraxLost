@@ -1,3 +1,14 @@
-.navbar{
-    background-color: var(--color-primary-50);
+.navbar {
+    background-color: var(--backdrop-nav);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.btn{
+    background-color: var(--color-primary-500);
+    color: var(--color-primary-50);
 }

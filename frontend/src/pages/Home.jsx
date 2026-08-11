@@ -1,286 +1,501 @@
+import { useEffect, useMemo, useState } from "react"
 import Navbar from "../components/Navbar"
+import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
 
+const PERDIDOS_ENDPOINT = "/itens-perdidos"
+const ENCONTRADOS_ENDPOINT = "itens-encontrados"
+
 function Home() {
+    const [perdidos, setPerdidos] = useState([])
+    const [encontrados, setEncontrados] = useState([])
+
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(false)
+
+    const [search, setSearch] = useState("")
+    const [categoria, setCategoria] = useState("Todos")
+    const [tipo, setTipo] = useState("Todos")
+
+    useEffect(() => {
+        async function carregarPublicacoes() {
+            setLoading(true)
+            setError(false)
+
+            try {
+                const [perdidosData, encontradosData] = await Promise.all([
+                    api("GET", PERDIDOS_ENDPOINT),
+                    api("GET", ENCONTRADOS_ENDPOINT),
+                ])
+
+                if (!perdidosData && !encontradosData) {
+                    setError(true)
+                    return
+                }
+
+                const perdidosArray = Array.isArray(perdidosData)
+                    ? perdidosData
+                    : []
+
+                const encontradosArray = Array.isArray(encontradosData)
+                    ? encontradosData
+                    : []
+
+                setPerdidos(perdidosArray)
+                setEncontrados(encontradosArray)
+            } catch (err) {
+                console.error(err)
+                setError(true)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        carregarPublicacoes()
+    }, [])
+
+    /*
+     * Transforma os dois formatos da API em um formato único
+     * para facilitar a renderização dos cards.
+     */
+    const publicacoes = useMemo(() => {
+        const perdidosFormatados = perdidos.map((item) => ({
+            ...item,
+            tipo: "Perdido",
+            pessoa: item.pessoa_perdeu,
+            data: item.data_perda,
+        }))
+
+        const encontradosFormatados = encontrados.map((item) => ({
+            ...item,
+            tipo: "Encontrado",
+            pessoa: item.pessoa_encontrou,
+            data: item.data_encontro,
+        }))
+
+        return [...perdidosFormatados, ...encontradosFormatados].sort(
+            (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+        )
+    }, [perdidos, encontrados])
+
+    const categorias = useMemo(() => {
+        const lista = publicacoes
+            .map((item) => item.categoria)
+            .filter(Boolean)
+
+        return ["Todos", ...new Set(lista)]
+    }, [publicacoes])
+
+    const publicacoesFiltradas = useMemo(() => {
+        return publicacoes.filter((item) => {
+            const texto = search.toLowerCase().trim()
+
+            const correspondeBusca =
+                !texto ||
+                item.titulo?.toLowerCase().includes(texto) ||
+                item.descricao?.toLowerCase().includes(texto) ||
+                item.local?.toLowerCase().includes(texto) ||
+                item.pessoa?.toLowerCase().includes(texto)
+
+            const correspondeCategoria =
+                categoria === "Todos" ||
+                item.categoria?.toLowerCase() === categoria.toLowerCase()
+
+            const correspondeTipo =
+                tipo === "Todos" || item.tipo === tipo
+
+            return (
+                correspondeBusca &&
+                correspondeCategoria &&
+                correspondeTipo
+            )
+        })
+    }, [publicacoes, search, categoria, tipo])
+
     return (
         <>
             <Navbar />
 
-            <main className="home">
-                {/* Hero */}
-                <section className="hero">
-                    <div className="hero-content">
-                        <span className="hero-badge">
-                            🏫 Achados e Perdidos
+            <main className="instagram-home">
+                <div className="feed-container">
+
+                    {/* Cabeçalho */}
+                    <header className="feed-header">
+                        <div>
+                            <span className="feed-eyebrow">
+                                ACHADOS & PERDIDOS
+                            </span>
+
+                            <h1>Feed da escola</h1>
+
+                            <p>
+                                Veja os últimos objetos perdidos e encontrados
+                                pela comunidade escolar.
+                            </p>
+                        </div>
+
+                        <button className="new-post-button">
+                            <i className="bi bi-plus-lg"></i>
+                            Publicar item
+                        </button>
+                    </header>
+
+                    {/* Barra de busca */}
+                    <section className="feed-search">
+                        <div className="feed-search-input">
+                            <i className="bi bi-search"></i>
+
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
+                                placeholder="Pesquisar objeto, pessoa ou local..."
+                            />
+
+                            {search && (
+                                <button
+                                    className="clear-search"
+                                    onClick={() => setSearch("")}
+                                >
+                                    <i className="bi bi-x-lg"></i>
+                                </button>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* Filtros */}
+                    <section className="filters">
+                        <div className="type-filters">
+                            <button
+                                className={
+                                    tipo === "Todos"
+                                        ? "filter active"
+                                        : "filter"
+                                }
+                                onClick={() => setTipo("Todos")}
+                            >
+                                Todos
+                            </button>
+
+                            <button
+                                className={
+                                    tipo === "Perdido"
+                                        ? "filter lost active"
+                                        : "filter lost"
+                                }
+                                onClick={() => setTipo("Perdido")}
+                            >
+                                <i className="bi bi-search"></i>
+                                Perdidos
+                            </button>
+
+                            <button
+                                className={
+                                    tipo === "Encontrado"
+                                        ? "filter found active"
+                                        : "filter found"
+                                }
+                                onClick={() => setTipo("Encontrado")}
+                            >
+                                <i className="bi bi-check-circle"></i>
+                                Encontrados
+                            </button>
+                        </div>
+
+                        <div className="category-filters">
+                            {categorias.map((item) => (
+                                <button
+                                    key={item}
+                                    className={
+                                        categoria === item
+                                            ? "category active"
+                                            : "category"
+                                    }
+                                    onClick={() =>
+                                        setCategoria(item)
+                                    }
+                                >
+                                    {item}
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* Feed */}
+                    <section className="posts-feed">
+
+                        {loading && (
+                            <>
+                                <PostSkeleton />
+                                <PostSkeleton />
+                            </>
+                        )}
+
+                        {!loading && error && (
+                            <div className="empty-state error-state">
+                                <div className="empty-icon">
+                                    <i className="bi bi-cloud-slash"></i>
+                                </div>
+
+                                <h2>Não foi possível carregar o feed</h2>
+
+                                <p>
+                                    Verifique se a API está disponível e
+                                    tente novamente.
+                                </p>
+
+                                <button
+                                    onClick={() =>
+                                        window.location.reload()
+                                    }
+                                >
+                                    Tentar novamente
+                                </button>
+                            </div>
+                        )}
+
+                        {!loading &&
+                            !error &&
+                            publicacoesFiltradas.length === 0 && (
+                                <div className="empty-state">
+                                    <div className="empty-icon">
+                                        <i className="bi bi-search"></i>
+                                    </div>
+
+                                    <h2>Nenhum item encontrado</h2>
+
+                                    <p>
+                                        Tente pesquisar por outro termo ou
+                                        remover algum filtro.
+                                    </p>
+
+                                    <button
+                                        onClick={() => {
+                                            setSearch("")
+                                            setCategoria("Todos")
+                                            setTipo("Todos")
+                                        }}
+                                    >
+                                        Limpar filtros
+                                    </button>
+                                </div>
+                            )}
+
+                        {!loading &&
+                            !error &&
+                            publicacoesFiltradas.map((item) => (
+                                <PostCard
+                                    key={`${item.tipo}-${item.id}`}
+                                    item={item}
+                                />
+                            ))}
+                    </section>
+                </div>
+            </main>
+        </>
+    )
+}
+
+function PostCard({ item }) {
+    const [imageError, setImageError] = useState(false)
+
+    const isFound = item.tipo === "Encontrado"
+
+    const fotoUrl = item.foto
+        ? `${API_URL}/uploads/${item.foto}`
+        : null
+
+    const formatarData = (data) => {
+        if (!data) return "Data não informada"
+
+        const date = new Date(data)
+
+        if (Number.isNaN(date.getTime())) {
+            return data
+        }
+
+        return date.toLocaleDateString("pt-BR", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        })
+    }
+
+    const primeiraLetra = item.pessoa
+        ? item.pessoa.charAt(0).toUpperCase()
+        : "?"
+
+    return (
+        <article className="post-card">
+
+            {/* Cabeçalho do post */}
+            <div className="post-header">
+                <div className="user-avatar">
+                    {primeiraLetra}
+                </div>
+
+                <div className="post-user">
+                    <strong>{item.pessoa || "Usuário"}</strong>
+
+                    <span>
+                        <i className="bi bi-geo-alt-fill"></i>
+                        {item.local || "Local não informado"}
+                    </span>
+                </div>
+
+                <button className="post-menu">
+                    <i className="bi bi-three-dots"></i>
+                </button>
+            </div>
+
+            {/* Imagem */}
+            <div
+                className={
+                    isFound
+                        ? "post-image found-image"
+                        : "post-image lost-image"
+                }
+            >
+                {fotoUrl && !imageError ? (
+                    <img
+                        src={fotoUrl}
+                        alt={item.titulo}
+                        onError={() => setImageError(true)}
+                    />
+                ) : (
+                    <div className="image-placeholder">
+                        <i className="bi bi-image"></i>
+
+                        <span>
+                            {item.categoria || "Item"}
                         </span>
-
-                        <h1>
-                            Perdeu alguma coisa?
-                            <br />
-                            <span>Nós podemos ajudar.</span>
-                        </h1>
-
-                        <p>
-                            Encontre objetos perdidos dentro da escola ou
-                            registre algo que você encontrou para ajudar
-                            outro aluno.
-                        </p>
-
-                        <div className="hero-actions">
-                            <button className="btn-primary">
-                                🔎 Procurar objeto
-                            </button>
-
-                            <button className="btn-secondary">
-                                ＋ Registrar achado
-                            </button>
-                        </div>
                     </div>
+                )}
 
-                    <div className="hero-illustration">
-                        <div className="illustration-card">
-                            <div className="illustration-icon">🎒</div>
+                <span
+                    className={
+                        isFound
+                            ? "post-status found-status"
+                            : "post-status lost-status"
+                    }
+                >
+                    {isFound ? (
+                        <>
+                            <i className="bi bi-check-circle-fill"></i>
+                            Encontrado
+                        </>
+                    ) : (
+                        <>
+                            <i className="bi bi-exclamation-circle-fill"></i>
+                            Perdido
+                        </>
+                    )}
+                </span>
+            </div>
 
-                            <div>
-                                <strong>Mochila encontrada</strong>
-                                <span>Biblioteca • Hoje</span>
-                            </div>
+            {/* Conteúdo */}
+            <div className="post-content">
 
-                            <div className="found-badge">
-                                Encontrado
-                            </div>
-                        </div>
+                <div className="post-actions">
+                    <div>
+                        <button title="Interesse">
+                            <i className="bi bi-heart"></i>
+                        </button>
 
-                        <div className="illustration-card small-card">
-                            <div className="illustration-icon blue">🔑</div>
+                        <button title="Comentar">
+                            <i className="bi bi-chat"></i>
+                        </button>
 
-                            <div>
-                                <strong>Chaves</strong>
-                                <span>Pátio • Ontem</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Busca */}
-                <section className="search-section">
-                    <div className="search-header">
-                        <div>
-                            <span className="section-label">
-                                ENCONTRE SEU OBJETO
-                            </span>
-
-                            <h2>O que você está procurando?</h2>
-                        </div>
-                    </div>
-
-                    <div className="search-box">
-                        <span className="search-icon">⌕</span>
-
-                        <input
-                            type="text"
-                            placeholder="Digite o nome do objeto..."
-                        />
-
-                        <button>Buscar</button>
-                    </div>
-
-                    <div className="quick-filters">
-                        <button>Todos</button>
-                        <button>Eletrônicos</button>
-                        <button>Material escolar</button>
-                        <button>Roupas</button>
-                        <button>Acessórios</button>
-                        <button>Outros</button>
-                    </div>
-                </section>
-
-                {/* Ações */}
-                <section className="actions-section">
-                    <div className="action-card lost">
-                        <div className="action-icon">🔍</div>
-
-                        <div>
-                            <h3>Perdi um objeto</h3>
-                            <p>
-                                Consulte os objetos encontrados e veja se
-                                alguém encontrou o que você perdeu.
-                            </p>
-
-                            <button>
-                                Ver objetos encontrados →
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="action-card found">
-                        <div className="action-icon">📦</div>
-
-                        <div>
-                            <h3>Encontrei um objeto</h3>
-                            <p>
-                                Ajude um colega. Cadastre o objeto encontrado
-                                e informe onde ele foi entregue.
-                            </p>
-
-                            <button>
-                                Registrar objeto →
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Itens recentes */}
-                <section className="recent-section">
-                    <div className="section-heading">
-                        <div>
-                            <span className="section-label">
-                                ATUALIZAÇÕES
-                            </span>
-
-                            <h2>Objetos encontrados recentemente</h2>
-                        </div>
-
-                        <button className="view-all">
-                            Ver todos →
+                        <button title="Compartilhar">
+                            <i className="bi bi-send"></i>
                         </button>
                     </div>
 
-                    <div className="items-grid">
-                        <article className="item-card">
-                            <div className="item-image backpack">
-                                🎒
-                            </div>
+                    <button title="Salvar">
+                        <i className="bi bi-bookmark"></i>
+                    </button>
+                </div>
 
-                            <div className="item-info">
-                                <span className="item-category">
-                                    Material escolar
-                                </span>
+                <div className="post-category">
+                    {item.categoria || "Outros"}
+                </div>
 
-                                <h3>Mochila preta</h3>
+                <h2>{item.titulo}</h2>
 
-                                <p>
-                                    Encontrada na biblioteca
-                                </p>
+                <p className="post-description">
+                    {item.descricao}
+                </p>
 
-                                <div className="item-footer">
-                                    <span>Hoje, 09:20</span>
+                <div className="post-info">
 
-                                    <span className="status">
-                                        Encontrado
-                                    </span>
-                                </div>
-                            </div>
-                        </article>
+                    <div className="info-item">
+                        <i className="bi bi-geo-alt"></i>
 
-                        <article className="item-card">
-                            <div className="item-image keys">
-                                🔑
-                            </div>
-
-                            <div className="item-info">
-                                <span className="item-category">
-                                    Acessórios
-                                </span>
-
-                                <h3>Chaveiro com 3 chaves</h3>
-
-                                <p>
-                                    Encontrado no pátio
-                                </p>
-
-                                <div className="item-footer">
-                                    <span>Ontem, 15:40</span>
-
-                                    <span className="status">
-                                        Encontrado
-                                    </span>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article className="item-card">
-                            <div className="item-image bottle">
-                                🧴
-                            </div>
-
-                            <div className="item-info">
-                                <span className="item-category">
-                                    Outros
-                                </span>
-
-                                <h3>Garrafa azul</h3>
-
-                                <p>
-                                    Encontrada na quadra
-                                </p>
-
-                                <div className="item-footer">
-                                    <span>Ontem, 11:15</span>
-
-                                    <span className="status">
-                                        Encontrado
-                                    </span>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-                </section>
-
-                {/* Como funciona */}
-                <section className="how-section">
-                    <div className="section-heading centered">
-                        <span className="section-label">
-                            SIMPLES E RÁPIDO
-                        </span>
-
-                        <h2>Como funciona?</h2>
-
-                        <p>
-                            Recuperar seu objeto ficou muito mais fácil.
-                        </p>
-                    </div>
-
-                    <div className="steps">
-                        <div className="step">
-                            <div className="step-number">01</div>
-
-                            <div>
-                                <h3>Procure</h3>
-                                <p>
-                                    Pesquise pelo objeto que você perdeu
-                                    usando a busca ou as categorias.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="step">
-                            <div className="step-number">02</div>
-
-                            <div>
-                                <h3>Confira</h3>
-                                <p>
-                                    Veja as informações e o local onde o
-                                    objeto foi encontrado.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="step">
-                            <div className="step-number">03</div>
-
-                            <div>
-                                <h3>Recupere</h3>
-                                <p>
-                                    Entre em contato com a escola e recupere
-                                    seu objeto.
-                                </p>
-                            </div>
+                        <div>
+                            <span>Local</span>
+                            <strong>
+                                {item.local || "Não informado"}
+                            </strong>
                         </div>
                     </div>
-                </section>
-            </main>
-        </>
+
+                    <div className="info-item">
+                        <i className="bi bi-calendar3"></i>
+
+                        <div>
+                            <span>
+                                {isFound
+                                    ? "Encontrado em"
+                                    : "Perdido em"}
+                            </span>
+
+                            <strong>
+                                {formatarData(item.data)}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <button className="post-contact">
+                    {isFound
+                        ? "Esse objeto é meu"
+                        : "Encontrei este objeto"}
+                    <i className="bi bi-arrow-right"></i>
+                </button>
+
+                <time className="post-created">
+                    Publicado em {formatarData(item.createdAt)}
+                </time>
+            </div>
+        </article>
+    )
+}
+
+function PostSkeleton() {
+    return (
+        <article className="post-card skeleton-card">
+            <div className="skeleton-header">
+                <div className="skeleton skeleton-avatar"></div>
+
+                <div className="skeleton-user">
+                    <div className="skeleton skeleton-line"></div>
+                    <div className="skeleton skeleton-small"></div>
+                </div>
+            </div>
+
+            <div className="skeleton skeleton-image"></div>
+
+            <div className="skeleton-content">
+                <div className="skeleton skeleton-line"></div>
+                <div className="skeleton skeleton-title"></div>
+                <div className="skeleton skeleton-text"></div>
+                <div className="skeleton skeleton-text short"></div>
+            </div>
+        </article>
     )
 }
 

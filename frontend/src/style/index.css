@@ -6,7 +6,7 @@
   --color-primary-300: #5FA7DA;
   --color-primary-400: #3893CE;
   --color-primary-500: #2280C2; /* base */
-  --color-primary-600: #1B66A0;
+  --color-primary-600: #1b1d1f;
   --color-primary-700: #144C79;
   --color-primary-800: #0D3352;
   --color-primary-900: #06192A;
@@ -68,6 +68,7 @@
   --surface-0: #FFFFFF;
   --surface-1: var(--color-neutral-50);
   --surface-2: var(--color-neutral-100);
+  --backdrop-nav: #dfe4eb8f;
 
   /* Texto */
   --text-primary: var(--color-neutral-900);
@@ -99,6 +100,7 @@
   --radius-card: 12px;
   --shadow-sm: 0 1px 2px rgba(13, 15, 18, 0.06);
   --shadow-md: 0 4px 12px rgba(13, 15, 18, 0.08);
+
 }
 
 /* Modo escuro */
@@ -107,18 +109,18 @@
     --surface-0: var(--color-neutral-900);
     --surface-1: var(--color-neutral-800);
     --surface-2: var(--color-neutral-700);
-
+    
     --text-primary: var(--color-neutral-50);
     --text-secondary: var(--color-neutral-300);
     --text-muted: var(--color-neutral-400);
-
+    
     --border: var(--color-neutral-700);
     --border-strong: var(--color-neutral-600);
-
+    
     --btn-secondary-bg: var(--color-secondary-800);
     --btn-secondary-bg-hover: var(--color-secondary-700);
     --btn-secondary-text: var(--color-secondary-50);
-
+    
     --info-bg: var(--color-primary-800);
     --info-text: var(--color-primary-100);
     --success-bg: #0F3D24;
@@ -127,5 +129,6 @@
     --warning-text: #F5D482;
     --danger-bg: var(--color-accent-800);
     --danger-text: var(--color-accent-100);
+    --backdrop-nav: rgba(13, 15, 18, 0.65);
   }
 }
