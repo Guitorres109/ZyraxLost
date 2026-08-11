@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import Navbar from "../components/Navbar"
+import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
 
@@ -9,6 +10,7 @@ const ENCONTRADOS_ENDPOINT = "/itens-encontrados"
 function Home() {
     const [perdidos, setPerdidos] = useState([])
     const [encontrados, setEncontrados] = useState([])
+    const [similaridades, setSimilaridades] = useState([])
 
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
@@ -23,9 +25,11 @@ function Home() {
             setError(false)
 
             try {
-                const [perdidosData, encontradosData] = await Promise.all([
+                const [perdidosData, encontradosData, similaridadesData] =
+                await Promise.all([
                     api("GET", PERDIDOS_ENDPOINT),
                     api("GET", ENCONTRADOS_ENDPOINT),
+                    api("GET", "/similaridades"),
                 ])
 
                 if (!perdidosData && !encontradosData) {
@@ -41,8 +45,14 @@ function Home() {
                     ? encontradosData
                     : []
 
+                const similaridadesArray = Array.isArray(similaridadesData)
+                ? similaridadesData
+                : []
+
                 setPerdidos(perdidosArray)
                 setEncontrados(encontradosArray)
+                setSimilaridades(similaridadesArray)
+
             } catch (err) {
                 console.error(err)
                 setError(true)
@@ -73,12 +83,46 @@ function Home() {
             data: item.data_encontro,
         }))
 
-        return [...perdidosFormatados, ...encontradosFormatados].sort(
-            (a, b) =>
-                new Date(b.createdAt).getTime() -
-                new Date(a.createdAt).getTime()
-        )
-    }, [perdidos, encontrados])
+        const todas = [...perdidosFormatados, ...encontradosFormatados]
+
+        return todas
+            .map((item) => {
+                const similaridade = similaridades.find((sim) => {
+                    if (item.tipo === "Perdido") {
+                        return sim.itemPerdido?.id === item.id
+                    }
+
+                    return sim.itemEncontrado?.id === item.id
+                })
+
+                if (!similaridade) {
+                    return item
+                }
+
+                const itemSimilar =
+                    item.tipo === "Perdido"
+                        ? similaridade.itemEncontrado
+                        : similaridade.itemPerdido
+
+                return {
+                    ...item,
+
+                    similaridade: {
+                        percentual: similaridade.similaridade,
+                        titulo: similaridade.titulo,
+                        descricao: similaridade.descricao,
+                        local: similaridade.local,
+                        data: similaridade.data,
+                        item: itemSimilar,
+                    },
+                }
+            })
+            .sort(
+                (a, b) =>
+                    new Date(b.createdAt).getTime() -
+                    new Date(a.createdAt).getTime()
+            )
+    }, [perdidos, encontrados, similaridades])
 
     const categorias = useMemo(() => {
         const lista = publicacoes
@@ -410,6 +454,39 @@ function PostCard({ item }) {
                     {item.descricao}
                 </p>
 
+                {item.similaridade && (
+                    <div className="similarity-suggestion">
+                        <div className="similarity-icon">
+                            <i className="bi bi-stars"></i>
+                        </div>
+
+                        <div className="similarity-content">
+                            <div className="similarity-header">
+                                <strong>Possível correspondência</strong>
+
+                                <span>
+                                    {Number(item.similaridade.percentual).toFixed(0)}%
+                                </span>
+                            </div>
+
+                            <p>
+                                Encontramos um item que pode ser o mesmo:
+                            </p>
+
+                            <strong className="similarity-title">
+                                {item.similaridade.item?.titulo}
+                            </strong>
+
+                            {item.similaridade.item?.local && (
+                                <span className="similarity-location">
+                                    <i className="bi bi-geo-alt-fill"></i>
+                                    {item.similaridade.item.local}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 <div className="post-info">
 
                     <div className="info-item">
@@ -440,12 +517,14 @@ function PostCard({ item }) {
                     </div>
                 </div>
 
-                <button className="post-contact">
-                    {isFound
-                        ? "Esse objeto é meu"
-                        : "Encontrei este objeto"}
-                    <i className="bi bi-arrow-right"></i>
-                </button>
+                <Link to={`/item/${isFound ? "encontrado" : "perdido"}/${item.id}`}>
+                    <button className="post-contact">
+                        {isFound
+                            ? "Esse objeto é meu"
+                            : "Encontrei este objeto"}
+                        <i className="bi bi-arrow-right"></i>
+                    </button>
+                </Link>
 
                 <time className="post-created">
                     Publicado em {formatarData(item.createdAt)}

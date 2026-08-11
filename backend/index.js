@@ -14,6 +14,8 @@ const routes = require('./src/routes/routes');
 const backup = require('./src/services/backupService');
 let IP = null;
 const fs = require("fs");
+const cookieParser = require("cookie-parser");
+
 
 backup.iniciarBackupAutomatico();
 
@@ -30,7 +32,7 @@ app.use((req, res, next) => {
 
 function obterIP() {
   const interfaces = os.networkInterfaces();
-
+  
   for (const iface in interfaces) {
     if (iface.toLowerCase() === 'ethernet 3') {
       for (const ifaceDetails of interfaces[iface]) {
@@ -45,19 +47,19 @@ function obterIP() {
 }
 
 ready.then(() => {
-
+  
   // =========================
   // HTTP + SOCKET.IO SERVER
   // =========================
   const server = http.createServer(app);
-
+  
   const io = new Server(server, {
     cors: {
       origin: "*",
       methods: ["GET", "POST"]
     }
   });
-
+  
   // =========================
   // CONEXÕES WEBSOCKET
   // =========================
@@ -66,15 +68,15 @@ ready.then(() => {
     process.stdout.cursorTo(0);
     process.stdout.write(`Usuarios conectados: ${io.sockets.sockets.size}`);
   }
-
+  
   io.on('connection', (socket) => {
     printUsers();
-
+    
     socket.on('disconnect', () => {
       printUsers();
     });
   });
-
+  
   // =========================
   // ROTAS
   // =========================
@@ -87,17 +89,19 @@ ready.then(() => {
   app.get("/zyrax", (req, res) => {
     res.sendFile(path.join(__dirname, "./public/zyrax.html"));
   });
-
+  
   app.get("/api/verificar", (req, res) => {
     res.json({
       status: "success",
       message: "Servidor está online e respondendo!"
     });
   });
-
+  
   app.use('/api', routes);
-
+  
   app.use(express.static(path.join(__dirname, "public")));
+  
+  app.use(cookieParser());
 
 const uploadsPath = path.join(__dirname, "uploads");
 

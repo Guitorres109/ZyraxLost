@@ -53,19 +53,36 @@ router.post('/auth/login', limiter, async (req, res) => {
       return res.status(401).json({ erro: 'Credenciais inválidas' });
     }
 
-    const token = jwt.sign(
-      { id: usuario.id, perfil: usuario.perfil },
+    const accessToken = jwt.sign({
+      id: usuario.id,
+      perfil: usuario.perfil
+    },
       process.env.JWT_SECRET,
-      { expiresIn: '8h' }
+      {
+        expiresIn: "15m"
+      }
     );
 
-    function formatIp(ip) {
-      if (ip.startsWith("::ffff:")) return ip.split(":").pop();
-      return ip;
-    }
+    const refreshToken = jwt.sign({
+        id: usuario.id,
+        tipo: "refresh"
+      },
+      process.env.JWT_REFRESH_SECRET,
+      {
+        expiresIn: "30d"
+      }
+    );
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      path: "/api/auth"
+    });
 
     return res.json({
-      token,
+      token: accessToken,
       usuario: {
         id: usuario.id,
         nome: usuario.nome,
@@ -79,6 +96,62 @@ router.post('/auth/login', limiter, async (req, res) => {
     console.log("Erro no login:", e);
     return res.status(500).json({ erro: 'Erro ao efetuar o login' });
   }
+});
+
+router.post("/auth/refresh", async (req, res) => {
+  const refreshToken = req.cookies.refreshToken;
+
+  if (!refreshToken) {
+    return res.status(401).json({
+      erro: "Refresh token não encontrado"
+    });
+  }
+
+  try {
+    const payload = jwt.verify(
+      refreshToken,
+      process.env.JWT_REFRESH_SECRET
+    );
+
+    if (payload.tipo !== "refresh") {
+      return res.status(401).json({
+        erro: "Refresh token inválido"
+      });
+    }
+
+    const accessToken = jwt.sign(
+      {
+        id: payload.id,
+        // aqui depois podemos buscar o perfil atualizado no banco
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "15m"
+      }
+    );
+
+    return res.json({
+      token: accessToken
+    });
+
+  } catch (erro) {
+    return res.status(401).json({
+      erro: "Refresh token inválido ou expirado"
+    });
+  }
+});
+
+router.post("/auth/logout", (req, res) => {
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth"
+  });
+
+  return res.json({
+    mensagem: "Logout realizado com sucesso"
+  });
 });
 
 router.get('/auth/me', auth, (req, res) => {
