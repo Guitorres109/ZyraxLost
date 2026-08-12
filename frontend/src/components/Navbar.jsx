@@ -100,8 +100,12 @@ function Navbar() {
                                 </div>
 
                             </div>
+                            <div className="user-coins">
+                                    <i className="bi bi-coin"></i>
+                                    <span>0</span>
+                                </div>
 
-                            <button
+                            {/* <button
                                 type="button"
                                 className="navbar-logout"
                                 onClick={fazerLogout}
@@ -109,7 +113,7 @@ function Navbar() {
                             >
                                 <i class="bi bi-box-arrow-right"></i>
                                 <span>Sair</span>
-                            </button>
+                            </button> */}
                         </>
                     ) : (
                         <>
@@ -124,7 +128,7 @@ function Navbar() {
                                 to="/cadastro"
                                 className="navbar-register"
                             >
-                                <i class="bi bi-plus-circle"></i>
+                                <i className="bi bi-plus-circle"></i>
                                 Criar conta
                             </Link>
                         </>

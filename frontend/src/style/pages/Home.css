@@ -22,6 +22,11 @@
     margin: 0 auto;
 }
 
+#logo-hero{
+    width: 250px;
+    height: auto;
+}
+
 /* =========================
    HEADER
 ========================= */

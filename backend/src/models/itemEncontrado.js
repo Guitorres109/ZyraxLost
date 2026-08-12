@@ -7,11 +7,13 @@ const { deleteImage } = require("../middlewares/upload");
 // =====================
 async function formatar(row) {
   if (!row) return null;
+  const userId = row.pessoa_encontrou_id
+  const pessoa_encontrou = await Usuario.findById(userId)
 
   return {
     _id: row.id,
     id: row.id,
-    pessoa_encontrou: row.pessoa_encontrou,
+    pessoa_encontrou: pessoa_encontrou,
     titulo: row.titulo,
     categoria: row.categoria,
     descricao:  row.descricao,

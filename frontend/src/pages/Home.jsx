@@ -135,12 +135,14 @@ function Home() {
         return publicacoes.filter((item) => {
             const texto = search.toLowerCase().trim()
 
-            const correspondeBusca =
-                !texto ||
-                item.titulo?.toLowerCase().includes(texto) ||
-                item.descricao?.toLowerCase().includes(texto) ||
-                item.local?.toLowerCase().includes(texto) ||
-                item.pessoa?.toLowerCase().includes(texto)
+            
+        const correspondeBusca =
+            !texto ||
+            item.titulo?.toLowerCase().includes(texto) ||
+            item.descricao?.toLowerCase().includes(texto) ||
+            item.local?.toLowerCase().includes(texto) ||
+            item.pessoa?.nome?.toLowerCase().includes(texto);
+
 
             const correspondeCategoria =
                 categoria === "Todos" ||
@@ -167,11 +169,12 @@ function Home() {
                     {/* Cabeçalho */}
                     <header className="feed-header">
                         <div>
-                            <span className="feed-eyebrow">
+                            {/* <span className="feed-eyebrow">
                                 ACHADOS & PERDIDOS
                             </span>
 
-                            <h1>Feed da escola</h1>
+                            <h1>Feed da escola</h1> */}
+                            <img id="logo-hero" src="/Zyrax-Lost-Logo-2.png" alt="" />
 
                             <p>
                                 Veja os últimos objetos perdidos e encontrados
@@ -284,11 +287,10 @@ function Home() {
                                     <i className="bi bi-cloud-slash"></i>
                                 </div>
 
-                                <h2>Não foi possível carregar o feed</h2>
+                                <h2>Erro de Conexão</h2>
 
                                 <p>
-                                    Verifique se a API está disponível e
-                                    tente novamente.
+                                    Não foi possível carregar o feed. Tente novamente mais tarde.
                                 </p>
 
                                 <button
@@ -368,9 +370,8 @@ function PostCard({ item }) {
         })
     }
 
-    const primeiraLetra = item.pessoa
-        ? item.pessoa.charAt(0).toUpperCase()
-        : "?"
+    const primeiraLetra = item.pessoa?.nome ? item.pessoa.nome.charAt(0).toUpperCase() : "?";
+
 
     return (
         <article className="post-card">
@@ -381,13 +382,11 @@ function PostCard({ item }) {
                     {primeiraLetra}
                 </div>
 
-                <div className="post-user">
-                    <strong>{item.pessoa || "Usuário"}</strong>
-
+                <div className="post-user"> 
+                    <strong>{item.pessoa?.nome || "Usuário"}</strong> 
                     <span>
-                        <i className="bi bi-geo-alt-fill"></i>
-                        {item.local || "Local não informado"}
-                    </span>
+                         {item.pessoa.email || "Local não informado"} 
+                    </span> 
                 </div>
 
                 <button className="post-menu">
