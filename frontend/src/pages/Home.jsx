@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import Navbar from "../components/Navbar"
+import { Helmet } from 'react-helmet-async';
 import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
@@ -161,6 +162,36 @@ function Home() {
 
     return (
         <>
+            <Helmet>
+                <title>Zyrax Lost | Home</title>
+
+                <meta
+                name="description"
+                content="Programa de Achados e perdidos para escolas, com o objetivo de ajudar a comunidade escolar a encontrar objetos perdidos e encontrados."
+                />
+
+                <meta
+                name="keywords"
+                content=""
+                />
+
+                <meta name="author" content="Guilherme Torres" />
+
+                <meta property="og:title" content="Zyrax Lost | Home" />
+
+                <meta
+                property="og:description"
+                content="Encontre objetos perdidos e compartilhe com a comunidade."
+                />
+
+                <meta property="og:type" content="website" />
+
+                <meta property="og:image" content="/" />
+
+                {/* <meta property="og:url" content="https://www.paroquianossasenhoradefatima.com.br" /> */}
+
+                <meta name="robots" content="index, follow" />
+            </Helmet>
             <Navbar />
 
             <main className="instagram-home">
@@ -373,7 +404,7 @@ function PostCard({ item }) {
     const primeiraLetra = item.pessoa?.nome ? item.pessoa.nome.charAt(0).toUpperCase() : "?";
 
 
-    return (
+    return (<>
         <article className="post-card">
 
             {/* Cabeçalho do post */}
@@ -515,9 +546,7 @@ function PostCard({ item }) {
 
                 <Link to={`/item/${isFound ? "encontrado" : "perdido"}/${item.id}`}>
                     <button className="post-contact">
-                        {isFound
-                            ? "Esse objeto é meu"
-                            : "Encontrei este objeto"}
+                        Ver Mais
                         <i className="bi bi-arrow-right"></i>
                     </button>
                 </Link>
@@ -527,7 +556,7 @@ function PostCard({ item }) {
                 </time>
             </div>
         </article>
-    )
+    </>)
 }
 
 function PostSkeleton() {

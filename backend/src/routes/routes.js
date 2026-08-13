@@ -83,13 +83,7 @@ router.post('/auth/login', limiter, async (req, res) => {
 
     return res.json({
       token: accessToken,
-      usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil,
-        foto: usuario.foto
-      }
+      usuario: await Usuario.findById(usuario.id)
     });
 
   } catch (e) {
@@ -205,11 +199,8 @@ router.post('/backup', auth, (req, res) => {
 // Usuarios
 // ===========================================
 
-router.get('/usuarios', auth, async (req, res) => {
+router.get('/usuarios', async (req, res) => {
   try {
-    if (req.usuario?.perfil !== 'Administrador')
-      return res.status(403).json({ erro: 'Acesso restrito' });
-
     res.json(await Usuario.findAll());
 
   } catch (e) {
@@ -218,11 +209,22 @@ router.get('/usuarios', auth, async (req, res) => {
   }
 });
 
-router.get('/usuarios/:id', auth, async (req, res) => {
+router.get('/usuarios/coins/:id', async (req, res) => {
   try {
-    if (req.usuario?.perfil !== 'Administrador')
-      return res.status(403).json({ erro: 'Acesso restrito' });
+    const coins = await Usuario.getCoins(req.params.id);
+    if (coins === null || coins === undefined) {
+      return res.status(404).json({ erro: "Usuário não encontrado" });
+    }
+    res.json({ coins: coins });
 
+  } catch (e) {
+    console.error("Erro ao fornecer os dados:", e);
+    res.status(500).json({ erro: "erro ao fornecer os dados" });
+  }
+});
+
+router.get('/usuarios/:id', async (req, res) => {
+  try {
     const usuario = await Usuario.findById(req.params.id);
     if (!usuario) {
       return res.status(404).json({ erro: 'Usuário não encontrado' });
@@ -235,12 +237,8 @@ router.get('/usuarios/:id', auth, async (req, res) => {
   }
 });
 
-router.post("/usuarios", auth, async (req, res) => {
+router.post("/usuarios", async (req, res) => {
   try {
-    if (req.usuario.perfil !== "Administrador") {
-      return res.status(403).json({ erro: "Acesso restrito a Administradores" });
-    }
-
     const { nome, email, senha, perfil, usuarioId } = req.body;
 
     if (!nome || !email || !senha) {
@@ -270,12 +268,8 @@ router.post("/usuarios", auth, async (req, res) => {
   }
 });
 
-router.put('/usuarios/:id', auth, async (req, res) => {
+router.put('/usuarios/:id', async (req, res) => {
   try {
-    if (req.usuario.perfil !== 'Administrador') {
-      return res.status(403).json({ erro: 'Acesso restrito a Administradores' });
-      console.error("Acesso restrito a Administradores");
-    }
     const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
 
     const usuarioAtual = await Usuario.findById(req.params.id);
@@ -302,8 +296,6 @@ router.put('/usuarios/:id', auth, async (req, res) => {
 
 router.delete('/usuarios/:id', auth, async (req, res) => {
   try {
-    if (req.usuario.perfil !== 'Administrador')
-      return res.status(403).json({ erro: 'Acesso restrito a Administradores' });
     const ok = await Usuario.delete(req.params.id, req.usuario.id);
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
     global.sync('usuarios'); // 🔥
@@ -429,6 +421,9 @@ router.get('/itens-encontrados/:id', async (req, res) => {
 
 router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
   try {
+    if (req.body.pessoa_encontrou_id !== req.usuario.id) {
+      return res.status(403).json({ erro: "Acesso negado" });
+    }
     const item = await itemEncontrado.create({
       ...req.body,
       foto: req.file
@@ -448,6 +443,9 @@ router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.s
 
 router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
     try {
+        if (req.body.pessoa_encontrou_id !== req.usuario.id) {
+        return res.status(403).json({ erro: "Acesso negado" });
+      }
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
         pessoa_encontrou: clean(req.body.pessoa_encontrou),

@@ -62,17 +62,18 @@ const itemEncontrado = {
   // ---------------------
   // CREATE
   // ---------------------
-  async create({ pessoa_encontrou, titulo, categoria = '', descricao = '', local, data_encontro, foto }) {
+  async create({ pessoa_encontrou_id, titulo, categoria = '', descricao = '', local, data_encontro, foto }) {
     await ready;
 
-    const fotoFinal = foto || 'noticias/default.svg';
+    const fotoFinal = foto || 'itens-encontrados/default.svg';
+    console.log(pessoa_encontrou_id)
 
     const info = run(
       `INSERT INTO itens_encontrados
-      (pessoa_encontrou, titulo, categoria, descricao, local, data_encontro, foto)
+      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto)
       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
-        pessoa_encontrou,
+        pessoa_encontrou_id,
         titulo,
         categoria.trim(),
         descricao.trim(),
@@ -83,6 +84,7 @@ const itemEncontrado = {
     );
 
     const id = info.lastInsertRowid;
+    await Usuario.setCoins(50, pessoa_encontrou_id, "somar");
 
     return this.findById(id);
   },

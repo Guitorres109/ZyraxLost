@@ -1,5 +1,6 @@
 const { ready, query, run, get } = require('../database/sqlite');
 const bcrypt = require('bcryptjs');
+const { response } = require('express');
 const fs = require('fs');
 const path = require('path');
 
@@ -10,7 +11,9 @@ function formatarUsuario(row) {
     id:        row.id,
     nome:      row.nome,
     email:     row.email,
+    turma:     row.turma,
     perfil:    row.perfil,
+    coins:     row.coins,
     ativo:     row.ativo === 1,
     foto:      row.foto,
     createdAt: row.created_at,
@@ -24,31 +27,55 @@ const Usuario = {
   async findAll() {
     await ready;
     const rows = query(`
-      SELECT id, nome, email, perfil, ativo, foto, created_at, updated_at
+      SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
       FROM usuarios ORDER BY created_at DESC
     `);
     return rows.map(formatarUsuario);
   },
 
+  
   //Buscar usuarios pore email
   async findByEmail(email) {
     await ready;
     return get('SELECT * FROM usuarios WHERE email = ?', [email.toLowerCase().trim()]);
   },
-
+  
   //Buscar usuarios por ID
   async findById(id) {
     await ready;
     const row = get(`
-      SELECT id, nome, email, perfil, ativo, foto, created_at, updated_at
+      SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
       FROM usuarios WHERE id = ?
-    `, [id]);
-    return formatarUsuario(row);
-  },
+      `, [id]);
+      return formatarUsuario(row);
+    },
+    
+    verificarSenha(senhaDigitada, hashSalvo) {
+      return bcrypt.compare(senhaDigitada, hashSalvo);
+    },
 
-  verificarSenha(senhaDigitada, hashSalvo) {
-    return bcrypt.compare(senhaDigitada, hashSalvo);
-  },
+    async getCoins(id) {
+        await ready;
+        const coins = query(`
+            SELECT coins FROM usuarios WHERE id = ?
+        `, [id]);
+        return JSON.parse(coins[0]?.coins || 0);
+    },
+
+    async setCoins(coins, usuarioId, operacao = "somar") {
+        await ready;
+
+        if (operacao !== "somar" && operacao !== "subtrair") {
+            throw new Error("Operação inválida. Use 'somar' ou 'subtrair'.");
+        }
+
+        const operador = operacao === "somar" ? "+" : "-";
+
+        await run(
+            `UPDATE usuarios SET coins = coins ${operador} ? WHERE id = ?`,
+            [coins, usuarioId]
+        );
+    },
 
   //Criar usuarios 
 

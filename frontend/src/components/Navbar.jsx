@@ -1,12 +1,13 @@
-
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import obterCoins from "../services/obterCoins.js"
 import "../style/components/Navbar.css"
 
 function Navbar() {
     const navigate = useNavigate()
 
     const [usuario, setUsuario] = useState(null)
+    const [coins, setCoins] = useState(0)
 
     useEffect(() => {
         function carregarUsuario() {
@@ -15,19 +16,22 @@ function Navbar() {
 
             if (token && usuarioSalvo) {
                 try {
-                    setUsuario(JSON.parse(usuarioSalvo))
+                    const usuarioObj = JSON.parse(usuarioSalvo)
+
+                    setUsuario(usuarioObj)
                 } catch {
                     localStorage.removeItem("pz_usuario")
                     setUsuario(null)
+                    setCoins(0)
                 }
             } else {
                 setUsuario(null)
+                setCoins(0)
             }
         }
 
         carregarUsuario()
 
-        // Atualiza caso o login/logout aconteça em outra parte da aplicação
         window.addEventListener("storage", carregarUsuario)
 
         return () => {
@@ -35,11 +39,35 @@ function Navbar() {
         }
     }, [])
 
+    // Atualiza as coins sempre que o usuário for carregado
+    useEffect(() => {
+        async function atualizarCoins() {
+            if (!usuario?.id) {
+                setCoins(0)
+                return
+            }
+
+            try {
+                const resultado = await obterCoins(usuario.id)
+
+                // Caso a API retorne apenas o número:
+                setCoins(resultado)
+
+            } catch (error) {
+                console.error("Erro ao atualizar coins:", error)
+                setCoins(0)
+            }
+        }
+
+        atualizarCoins()
+    }, [usuario])
+
     function fazerLogout() {
         localStorage.removeItem("pz_token")
         localStorage.removeItem("pz_usuario")
 
         setUsuario(null)
+        setCoins(0)
 
         navigate("/login")
     }
@@ -74,7 +102,6 @@ function Navbar() {
                     {usuario ? (
                         <>
                             <div className="navbar-user-info">
-
                                 <div className="navbar-avatar">
                                     {usuario.foto &&
                                     usuario.foto !== "default.png" ? (
@@ -95,25 +122,16 @@ function Navbar() {
                                     </strong>
 
                                     <span>
-                                        {usuario.perfil}
+                                        {usuario.email}
                                     </span>
                                 </div>
 
                             </div>
-                            <div className="user-coins">
-                                    <i className="bi bi-coin"></i>
-                                    <span>0</span>
-                                </div>
 
-                            {/* <button
-                                type="button"
-                                className="navbar-logout"
-                                onClick={fazerLogout}
-                                title="Sair"
-                            >
-                                <i class="bi bi-box-arrow-right"></i>
-                                <span>Sair</span>
-                            </button> */}
+                            <div className="user-coins">
+                                <i className="bi bi-coin"></i>
+                                <span>{coins}</span>
+                            </div>
                         </>
                     ) : (
                         <>
