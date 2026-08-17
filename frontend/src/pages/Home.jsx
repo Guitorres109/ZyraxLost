@@ -212,12 +212,11 @@ function Home() {
                                 pela comunidade escolar.
                             </p>
                         </div>
-                        <Link to={"/publicar"}>
-                            <button className="new-post-button">
-                                <i className="bi bi-plus-lg"></i>
-                                Publicar item
-                            </button>
-                        </Link>
+
+                        <button className="new-post-button">
+                            <i className="bi bi-plus-lg"></i>
+                            Publicar item
+                        </button>
                     </header>
 
                     {/* Barra de busca */}
