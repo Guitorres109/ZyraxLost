@@ -159,6 +159,7 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
     // 7. NÃO DEVOLVE O TOKEN
     // =====================================================
 
+    console.log("Set-Cookie:", res.getHeader("Set-Cookie"));
     return res.json({
       usuario: {
         id: usuario.id,
@@ -168,6 +169,7 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
         foto: usuario.foto
       }
     });
+
 
   } catch (e) {
 
@@ -229,11 +231,11 @@ router.post("/auth/refresh", async (req, res) => {
 });
 
 router.post("/auth/logout", (req, res) => {
-    res.clearCookie("refreshToken", {
+    res.clearCookie("sessaoId", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        path: "/api/auth",
+        path: "/",
     });
 
     return res.status(200).json({
@@ -430,7 +432,7 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
-    req.body.pessoa_perdeu_id = req.usuario.id
+    req.body.pessoa_perdeu= req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -525,7 +527,7 @@ router.get('/itens-encontrados/:id', async (req, res) => {
 
 router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
   try {
-    req.body.pessoa_encontrou_id = req.usuario.id
+    req.body.pessoa_encontrou = req.usuario.id
     // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
     //   return res.status(403).json({ erro: "Acesso negado" });
     // }
@@ -536,12 +538,12 @@ router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), up
         : "itens-encontrados/default.svg",
     });
 
-    req.log.info(`${req.params.nome} cadastrou o item encontrado "${item.titulo}" `)
+    req.log.info(`${req.usuario.nome} cadastrou o item encontrado "${item.titulo}" `)
 
     res.status(201).json(item);
 
   } catch (e) {
-    req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item encontrado`)
+    req.log.error({erro: e},`${req.usuario.nome} tentou cadastrar um item encontrado`)
     res.status(500).json({
       erro: "Erro ao criar item encontrado",
     });
