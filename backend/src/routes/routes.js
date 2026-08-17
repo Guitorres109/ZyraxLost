@@ -338,11 +338,11 @@ router.get('/usuarios/:id', async (req, res) => {
 
 router.post("/usuarios", async (req, res) => {
   try {
-    const { nome, email, senha, perfil, usuarioId } = req.body;
+    const { nome, email, senha, turma, perfil, usuarioId } = req.body;
 
-    if (!nome || !email || !senha) {
+    if (!nome || !email || !senha || !turma) {
       return res.status(400).json({
-        erro: "Nome, email e senha são obrigatórios"
+        erro: "Nome, turma, email e senha são obrigatórios"
       });
     }
 
@@ -350,11 +350,12 @@ router.post("/usuarios", async (req, res) => {
       nome,
       email,
       senha,
+      turma,
       perfil,
       usuarioId
     });
 
-    req.log.info(`${req.usuario.nome} criou o usuario ${novoUsuario.nome}`)
+    // req.log.info(`${req.usuario.nome} criou o usuario ${novoUsuario.nome}`)
 
     return res.status(201).json(novoUsuario);
 
@@ -362,12 +363,12 @@ router.post("/usuarios", async (req, res) => {
     if (e.message?.includes("UNIQUE")) {
       return res.status(400).json({ erro: "E-mail já cadastrado" });
     }
-    req.log.error({erro: e},`${req.usuario.nome} tentou criar um usuário`)
+    // req.log.error({erro: e},`${req.usuario.nome} tentou criar um usuário`)
     return res.status(500).json({ erro: "Erro ao criar usuário" });
   }
 });
 
-router.put('/usuarios/:id', async (req, res) => {
+router.put('/usuarios/:id', auth, async (req, res) => {
   try {
     const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
 
@@ -527,7 +528,7 @@ router.get('/itens-encontrados/:id', async (req, res) => {
 
 router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
   try {
-    req.body.pessoa_encontrou = req.usuario.id
+    req.body.pessoa_encontrou_id = req.usuario.id
     // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
     //   return res.status(403).json({ erro: "Acesso negado" });
     // }
