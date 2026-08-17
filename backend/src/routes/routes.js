@@ -1,16 +1,31 @@
-const express  = require('express');
-const jwt      = require('jsonwebtoken');
-const router   = express.Router();
-const auth     = require('../middlewares/auth');
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+
+const router = express.Router();
+
+const auth = require('../middlewares/auth');
 const { Op } = require('sequelize');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const logger = require('../utils/logger')
+
+const logger = require('../utils/logger');
 const QRCode = require('qrcode');
+const rateLimit = require('express-rate-limit');
+
+const Usuario = require('../models/usuario');
+const Sessao = require('../models/sessao');
+
+const itemPerdido = require('../models/itemPerdido');
+const itemEncontrado = require('../models/itemEncontrado');
+const itemDevolvido = require('../models/itemDevolvido');
+
+const Similaridade = require('../services/similaridadeService');
+const backup = require('../services/backupService');
 
 
-const rateLimit = require("express-rate-limit");
+const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
@@ -20,95 +35,150 @@ const limiter = rateLimit({
   }
 });
 
-const Usuario  = require('../models/usuario');
-const itemPerdido  = require('../models/itemPerdido');
-const itemEncontrado  = require('../models/itemEncontrado');
-const itemDevolvido  = require('../models/itemDevolvido');
-const Similaridade = require('../services/similaridadeService')
-const backup = require('../services/backupService');
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: {
+        erro: "Muitas tentativas de login. Tente novamente mais tarde."
+    }
+});
 
 
-const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 
-router.post('/auth/login', limiter, async (req, res) => {
+router.post('/auth/login', loginLimiter, async (req, res) => {
   try {
     const { email, senha } = req.body;
 
     if (!email || !senha) {
-      req.log.warn(`Tentativa de login sem email ou senha`)
-      return res.status(400).json({ erro: 'E-mail e senha são obrigatórios' });
+      req.log.warn('Tentativa de Login sem email ou sem senha');
+
+      return res.status(400).json({
+        erro: 'E-mail e senha são obrigatórios'
+      });
     }
 
     const usuario = await Usuario.findByEmail(email);
 
     if (!usuario) {
-      req.log.warn(`Tentativa de login com um email inválido`)
-      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
+      req.log.warn('Tentativa de Login com credenciais inválidas');
+
+      return res.status(401).json({
+        erro: 'Credenciais inválidas'
+      });
     }
 
     if (usuario.ativo === 0) {
-      req.log.warn(`O usuario ${usuario.nome} que esta inativo tentou realizar um login`)
-      return res.status(400).json({ erro: 'Este usuário está inativo' });
-    }
-
-    const ok = await Usuario.verificarSenha(senha, usuario.senha);
-
-    if (!ok) {
-      req.log.warn(`${req.usuario.nome} tentou realizar um login com uma senha inválida`)
-      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
-    }
-
-    const accessToken = jwt.sign({
-      id: usuario.id,
-      nome: usuario.nome,
-      perfil: usuario.perfil
-    },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "15m"
-      }
-    );
-
-    const refreshToken = jwt.sign({
-        id: usuario.id,
-        tipo: "refresh"
-      },
-      process.env.JWT_REFRESH_SECRET,
-      {
-        expiresIn: "30d"
-      }
-    );
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: "/api/auth"
-    });
-
-    req.log.info(
-      `Login realizado por ${usuario.nome}`
-    );
-
-    return res.json({
-      token: accessToken,
-      usuario: await Usuario.findById(usuario.id)
-    });
-
-  } catch (erro) {
-      req.log.error(
-          {
-              mensagem: erro?.message,
-              stack: erro?.stack,
-              nome: erro?.name
-          },
-          "Erro no Login"
+      req.log.warn(
+        `Tentativa de Login de um usuario inativo. ID: ${usuario.id}`
       );
 
-      return res.status(500).json({
-          error: "Erro interno do servidor"
+      return res.status(400).json({
+        erro: 'Este usuário está inativo'
       });
+    }
+
+    const ok = await Usuario.verificarSenha(
+      senha,
+      usuario.senha
+    );
+
+    if (!ok) {
+      req.log.warn(
+        `Tentativa de Login com credenciais inválidas. ID: ${usuario.id}`
+      );
+
+      return res.status(401).json({
+        erro: 'Credenciais inválidas'
+      });
+    }
+
+    // =====================================================
+    // 1. GERA O JWT
+    // =====================================================
+
+    const token = jwt.sign(
+      {
+        id: usuario.id,
+        nome: usuario.nome,
+        perfil: usuario.perfil
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: '8h',
+        issuer: 'zyrax-lost',
+        audience: 'zyrax-lost-api'
+      }
+    );
+
+    // =====================================================
+    // 2. CRIA O ID DA SESSÃO
+    // =====================================================
+
+    const sessaoId = crypto.randomBytes(32).toString('hex');
+
+    // =====================================================
+    // 3. DEFINE QUANDO A SESSÃO VAI EXPIRAR
+    // =====================================================
+
+    const expiraEm = new Date(
+      Date.now() + 8 * 60 * 60 * 1000
+    );
+
+    // =====================================================
+    // 4. SALVA A SESSÃO NO BANCO
+    // =====================================================
+
+    Sessao.criar({
+      id: sessaoId,
+      usuarioId: usuario.id,
+      token,
+      expiraEm
+    });
+
+    // =====================================================
+    // 5. ENVIA SOMENTE O ID DA SESSÃO PARA O NAVEGADOR
+    // =====================================================
+
+    res.cookie('__Host-sessaoId', sessaoId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 8 * 60 * 60 * 1000
+    });
+
+    // =====================================================
+    // 6. REGISTRA O LOGIN
+    // =====================================================
+
+    req.log.info(
+      `${usuario.nome} fez login no sistema`
+    );
+
+    // =====================================================
+    // 7. NÃO DEVOLVE O TOKEN
+    // =====================================================
+
+    return res.json({
+      usuario: {
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        perfil: usuario.perfil,
+        foto: usuario.foto
+      }
+    });
+
+  } catch (e) {
+
+    req.log.error(
+      { erro: e },
+      'Erro no Login'
+    );
+
+    return res.status(500).json({
+      erro: 'Erro ao fazer Login'
+    });
   }
 });
 
