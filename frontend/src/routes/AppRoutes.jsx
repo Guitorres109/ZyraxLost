@@ -4,7 +4,6 @@ import Home from "../pages/Home";
 import ItemDetalhes from "../pages/ItemDetalhes";
 import Login from "../pages/Login";
 import PrivateRoute from "./PrivateRoute";
-import PublicarItem from "../pages/PublicarItem";
 
 function AppRoutes() {
     return (
@@ -22,15 +21,6 @@ function AppRoutes() {
                     element={
                         <PrivateRoute>
                             <ItemDetalhes />
-                        </PrivateRoute>
-                    }
-                />
-
-                <Route
-                    path="/publicar"
-                    element={
-                        <PrivateRoute>
-                            <PublicarItem />
                         </PrivateRoute>
                     }
                 />
