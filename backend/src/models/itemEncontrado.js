@@ -66,7 +66,7 @@ const itemEncontrado = {
     await ready;
 
     const fotoFinal = foto || 'itens-encontrados/default.svg';
-    console.log(pessoa_encontrou_id)
+    console.table({pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto})
 
     const info = run(
       `INSERT INTO itens_encontrados

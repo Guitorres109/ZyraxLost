@@ -16,7 +16,7 @@ function PublicarItem() {
     const [descricao, setDescricao] = useState("")
     const [local, setLocal] = useState("")
     const [data, setData] = useState("")
-    const [nomePessoa, setNomePessoa] = useState("")
+    // const [nomePessoa, setNomePessoa] = useState("")
 
     const [foto, setFoto] = useState(null)
     const [fotoPreview, setFotoPreview] = useState(null)
@@ -62,8 +62,7 @@ function PublicarItem() {
             !categoria ||
             !descricao.trim() ||
             !local.trim() ||
-            !data ||
-            !nomePessoa.trim()
+            !data
         ) {
             setErro("Preencha todos os campos obrigatórios.")
             return
@@ -87,10 +86,10 @@ function PublicarItem() {
                 isFound ? "data_encontro" : "data_perda",
                 data
             )
-            formData.append(
-                isFound ? "pessoa_encontrou" : "pessoa_perdeu",
-                nomePessoa
-            )
+            // formData.append(
+            //     isFound ? "pessoa_encontrou" : "pessoa_perdeu",
+            //     nomePessoa
+            // )
 
             if (foto) {
                 formData.append("foto", foto)
@@ -280,7 +279,7 @@ function PublicarItem() {
                                 />
                             </div>
 
-                            <div className="campo campo-full">
+                            {/* <div className="campo campo-full">
                                 <label htmlFor="nomePessoa">Seu nome</label>
                                 <input
                                     id="nomePessoa"
@@ -291,7 +290,7 @@ function PublicarItem() {
                                         setNomePessoa(e.target.value)
                                     }
                                 />
-                            </div>
+                            </div> */}
 
                         </div>
 

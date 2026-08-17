@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import obterCoins from "../services/obterCoins.js"
+import { api } from "../services/api.js"
 import "../style/components/Navbar.css"
 
 function Navbar() {
@@ -11,10 +12,9 @@ function Navbar() {
 
     useEffect(() => {
         function carregarUsuario() {
-            const token = localStorage.getItem("pz_token")
             const usuarioSalvo = localStorage.getItem("pz_usuario")
 
-            if (token && usuarioSalvo) {
+            if (usuarioSalvo) {
                 try {
                     const usuarioObj = JSON.parse(usuarioSalvo)
 
@@ -62,14 +62,19 @@ function Navbar() {
         atualizarCoins()
     }, [usuario])
 
-    function fazerLogout() {
-        localStorage.removeItem("pz_token")
-        localStorage.removeItem("pz_usuario")
+    async function fazerLogout() {
+        try {
+            await api("POST", "/auth/logout")
+        } catch (error) {
+            console.error("Erro ao fazer logout:", error)
+        } finally {
+            localStorage.removeItem("pz_usuario")
 
-        setUsuario(null)
-        setCoins(0)
+            setUsuario(null)
+            setCoins(0)
 
-        navigate("/login")
+            navigate("/login")
+        }
     }
 
     function obterIniciais(nome = "") {
@@ -132,6 +137,10 @@ function Navbar() {
                                 <i className="bi bi-coin"></i>
                                 <span>{coins}</span>
                             </div>
+
+                            <button className="navbar-logout" onClick={fazerLogout}>
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
                         </>
                     ) : (
                         <>

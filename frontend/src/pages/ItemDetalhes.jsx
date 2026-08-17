@@ -250,7 +250,7 @@ function ItemDetalhes() {
                     {/* Voltar */}
                     <button
                         className="back-button"
-                        onClick={() => navigate(-1)}
+                        onClick={() => window.location.href = "/"}
                     >
                         <i className="bi bi-arrow-left"></i>
                         Voltar
@@ -439,44 +439,21 @@ function ItemDetalhes() {
                                     </div>
 
                                     <div>
-
                                         <span>
                                             {isFound
                                                 ? "Encontrado em"
                                                 : "Perdido em"}
                                         </span>
-
                                         <strong>
                                             {formatarData(
                                                 item.data
                                             )}
                                         </strong>
-
                                     </div>
-
                                 </div>
-
-                                <div className="info-item">
-
-                                    <div className="info-icon">
-                                        <i className="bi bi-clock"></i>
-                                    </div>
-
-                                    <div>
-
-                                        <span>
-                                            Publicado em
-                                        </span>
-
-                                        <strong>
-                                            {formatarData(
-                                                item.createdAt
-                                            )}
-                                        </strong>
-
-                                    </div>
-
-                                </div>
+                                <time className="post-created">
+                                    Publicado em {formatarData(item.createdAt)}
+                                </time>
 
                             </div>
 

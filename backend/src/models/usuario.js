@@ -79,20 +79,21 @@ const Usuario = {
 
   //Criar usuarios 
 
-  async create({ nome, email, senha, perfil = "Usuário", usuarioId }) {
+  async create({ nome, email, senha, turma, perfil = "Usuário", usuarioId }) {
     await ready;
     const hash = await bcrypt.hash(senha, 10);
 
     const info = run(
       `
       INSERT INTO usuarios
-      (nome, email, senha, perfil)
-      VALUES (?, ?, ?, ?)
+      (nome, email, senha, turma, perfil)
+      VALUES (?, ?, ?, ?, ?)
       `,
       [
         nome.trim(),
         email.toLowerCase().trim(),
         hash,
+        turma,
         perfil
       ]
     );
@@ -175,7 +176,7 @@ const Usuario = {
     },
 
   //Deletar usuarios
-  async delete(id, usuarioId) {
+  async delete(id) {
     await ready;
     const usuarioExcluido = await this.findById(id);
     const info = run('DELETE FROM usuarios WHERE id = ?', [id]);
