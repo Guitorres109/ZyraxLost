@@ -5,6 +5,7 @@ import cors from "cors";
 import path from "path";
 import helmet from "helmet";
 import { fileURLToPath } from "url";
+import cookieParser from 'cookie-parser';
 
 import pinoHttp from "pino-http";
 import logger from "./src/utils/logger.js";
@@ -12,6 +13,7 @@ import logger from "./src/utils/logger.js";
 import backup from "./src/services/backupService.js";
 import database from "./src/database/sqlite.js";
 import routes from "./src/routes/routes.js";
+
 
 
 // ======================================================
@@ -34,6 +36,8 @@ const __dirname = path.dirname(__filename);
 // ======================================================
 
 const app = express();
+
+app.use(cookieParser());
 
 const PORT = process.env.PORT || 3000;
 

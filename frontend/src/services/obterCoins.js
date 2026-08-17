@@ -7,7 +7,5 @@ export default async function obterCoins(userId) {
 
     const data = await response.json();
 
-    console.log(data);
-
     return data.coins;
 }

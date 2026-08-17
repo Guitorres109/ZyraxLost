@@ -1,35 +1,53 @@
-export const API_URL = import.meta.env.VITE_API_URL
+export const API_URL = import.meta.env.VITE_API_URL;
 
 export async function api(method, url, body = null) {
     if (!method || !url) {
-        return "A requisição deve conter um método e uma URL."
+        throw new Error("A requisição deve conter um método e uma URL.");
     }
 
     try {
         const options = {
             method: method.toUpperCase(),
-            headers: {
-                "Content-Type": "application/json",
-            },
-        }
+            credentials: "include",
+            headers: {},
+        };
 
-        // Só envia body quando realmente existir
         if (body !== null && body !== undefined) {
-            options.body = JSON.stringify(body)
+            if (body instanceof FormData) {
+                // NÃO definir Content-Type manualmente.
+                // O navegador adiciona multipart/form-data + boundary.
+                options.body = body;
+            } else {
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(body);
+            }
         }
 
-        const res = await fetch(`${API_URL}${url}`, options)
+        const res = await fetch(`${API_URL}${url}`, options);
 
         if (!res.ok) {
-            throw new Error(`Erro HTTP: ${res.status}`)
+            if (res.status === 401) {
+                throw new Error("Não autenticado");
+            }
+
+            let mensagem = `Erro HTTP: ${res.status}`;
+
+            try {
+                const erro = await res.json();
+                mensagem = erro.message || erro.erro || mensagem;
+            } catch {
+                // resposta não era JSON
+            }
+
+            throw new Error(mensagem);
         }
 
-        const data = await res.json()
+        const text = await res.text();
 
-        return data
+        return text ? JSON.parse(text) : null;
+
     } catch (error) {
-        console.error("Erro na requisição:", error)
-
-        return null
+        console.error("Erro na requisição:", error);
+        throw error;
     }
 }

@@ -262,6 +262,10 @@
     transition: all 0.2s ease;
 }
 
+.bi-box-arrow-right{
+    color: rgba(255, 0, 0, 0.63);
+}
+
 .navbar-logout:hover {
     border-color: rgba(255, 91, 112, 0.2);
 

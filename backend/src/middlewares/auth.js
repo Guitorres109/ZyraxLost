@@ -2,10 +2,11 @@ const jwt = require('jsonwebtoken');
 const Sessao = require('../models/sessao');
 
 async function auth(req, res, next) {
-
     try {
 
-        const sessaoId = req.cookies['__Host-sessaoId'];
+        const sessaoId = req.cookies['sessaoId'];
+
+        console.log('Cookie recebido:', sessaoId ? 'SIM' : 'NÃO');
 
         if (!sessaoId) {
             return res.status(401).json({
@@ -13,7 +14,6 @@ async function auth(req, res, next) {
             });
         }
 
-        // Busca a sessão no banco
         const sessao = await Sessao.buscarPorId(sessaoId);
 
         if (!sessao) {
@@ -22,14 +22,13 @@ async function auth(req, res, next) {
             });
         }
 
-        // Verifica se a sessão expirou
         if (new Date(sessao.expira_em) <= new Date()) {
 
             await Sessao.excluir(sessaoId);
 
-            res.clearCookie('__Host-sessaoId', {
+            res.clearCookie('sessaoId', {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
+                secure: false,
                 sameSite: 'lax',
                 path: '/'
             });
@@ -39,8 +38,6 @@ async function auth(req, res, next) {
             });
         }
 
-        // O JWT fica somente no backend.
-        // Ele é recuperado através da sessão.
         const payload = jwt.verify(
             sessao.token,
             process.env.JWT_SECRET,
@@ -50,10 +47,7 @@ async function auth(req, res, next) {
             }
         );
 
-        // Disponibiliza os dados do usuário para as rotas
         req.usuario = payload;
-
-        // Disponibiliza a sessão para as rotas, se necessário
         req.sessao = sessao;
 
         next();

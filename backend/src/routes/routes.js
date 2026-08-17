@@ -128,7 +128,7 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
     // 4. SALVA A SESSÃO NO BANCO
     // =====================================================
 
-    Sessao.criar({
+    await Sessao.criar({
       id: sessaoId,
       usuarioId: usuario.id,
       token,
@@ -139,13 +139,13 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
     // 5. ENVIA SOMENTE O ID DA SESSÃO PARA O NAVEGADOR
     // =====================================================
 
-    res.cookie('__Host-sessaoId', sessaoId, {
+    res.cookie('sessaoId', sessaoId, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       path: '/',
       maxAge: 8 * 60 * 60 * 1000
-    });
+  });
 
     // =====================================================
     // 6. REGISTRA O LOGIN
@@ -229,20 +229,20 @@ router.post("/auth/refresh", async (req, res) => {
 });
 
 router.post("/auth/logout", (req, res) => {
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/api/auth"
-  });
+    res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/auth",
+    });
 
-  return res.json({
-    mensagem: "Logout realizado com sucesso"
-  });
+    return res.status(200).json({
+        mensagem: "Logout realizado com sucesso",
+    });
 });
 
-router.get('/auth/me', auth, (req, res) => {
-  res.json(req.usuario);
+router.get("/auth/me", auth, (req, res) => {
+    return res.status(200).json(req.usuario);
 });
 
 router.get('/qrcode', async (req, res) => {
@@ -430,6 +430,7 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
+    req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -522,11 +523,12 @@ router.get('/itens-encontrados/:id', async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
-router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
   try {
-    if (req.body.pessoa_encontrou_id !== req.usuario.id) {
-      return res.status(403).json({ erro: "Acesso negado" });
-    }
+    req.body.pessoa_encontrou_id = req.usuario.id
+    // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
+    //   return res.status(403).json({ erro: "Acesso negado" });
+    // }
     const item = await itemEncontrado.create({
       ...req.body,
       foto: req.file

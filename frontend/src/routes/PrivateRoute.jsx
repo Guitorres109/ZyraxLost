@@ -4,9 +4,8 @@ function PrivateRoute({ children }) {
     const location = useLocation();
 
     const usuario = localStorage.getItem("pz_usuario");
-    const token = localStorage.getItem("pz_token");
 
-    if (!usuario || !token) {
+    if (!usuario) {
         return (
             <Navigate
                 to="/Login"
