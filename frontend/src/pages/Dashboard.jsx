@@ -1,3 +1,4 @@
+import './Dashboard.css'
 import { useState } from 'react'
 import { ITEMS, CATEGORIES, STATUS_CONFIG, fmtDate } from '../data'
 import StatusBadge from '../components/StatusBadge'
@@ -41,7 +42,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="dashboard-screen" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Header */}
       <div>
         <h1

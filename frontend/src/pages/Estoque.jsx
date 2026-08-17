@@ -1,3 +1,4 @@
+import './Estoque.css'
 import { useState } from 'react'
 import { ITEMS, CATEGORIES, STATUS_CONFIG, fmtDate } from '../data'
 import StatusBadge from '../components/StatusBadge'
@@ -26,7 +27,7 @@ export default function Estoque() {
   const glass = { background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14 }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="estoque-screen" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: '#fff', marginBottom: 2 }}>

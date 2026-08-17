@@ -1,3 +1,4 @@
+import './QRCodePage.css'
 import { useState, useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { ITEMS } from '../data'
@@ -28,7 +29,7 @@ export default function QRCodePage() {
   const glass = { background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14 }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 780, margin: '0 auto' }}>
+    <div className="qrcode-screen" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 780, margin: '0 auto' }}>
       <div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: '#fff', marginBottom: 2 }}>
           <i className="bi bi-qr-code" style={{ color: '#3b7de9', marginRight: 10 }} />

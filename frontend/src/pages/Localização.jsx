@@ -1,3 +1,4 @@
+import './Localizacao.css'
 import { useState } from 'react'
 import { ITEMS, fmtDate } from '../data'
 import StatusBadge from '../components/StatusBadge'
@@ -22,7 +23,7 @@ export default function Localizacao() {
   const glass = { background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14 }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="localizacao-screen" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: '#fff', marginBottom: 2 }}>
           <i className="bi bi-geo-alt-fill" style={{ color: '#ef4444', marginRight: 10 }} />

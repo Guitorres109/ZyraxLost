@@ -1,3 +1,4 @@
+import './CadastrarItem.css'
 import { useState } from 'react'
 import { CATEGORIES } from '../data'
 
@@ -66,7 +67,7 @@ export default function CadastrarItem() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 920, margin: '0 auto' }}>
+    <div className="cadastrar-item-screen" style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 920, margin: '0 auto' }}>
       <div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: '#fff', marginBottom: 2 }}>
           <i className="bi bi-plus-circle-fill" style={{ color: '#22c55e', marginRight: 10 }} />
