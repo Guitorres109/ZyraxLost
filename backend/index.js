@@ -1,148 +1,213 @@
-require('dotenv').config();
+import "dotenv/config";
 
-const os = require('os');
-const http = require('http');
-const express = require('express');
-const cors = require('cors');
-const path = require('path');
-const helmet = require("helmet");
-const { Server } = require('socket.io');
+import express from "express";
+import cors from "cors";
+import path from "path";
+import helmet from "helmet";
+import { fileURLToPath } from "url";
+
+import pinoHttp from "pino-http";
+import logger from "./src/utils/logger.js";
+
+import backup from "./src/services/backupService.js";
+import database from "./src/database/sqlite.js";
+import routes from "./src/routes/routes.js";
+
+
+// ======================================================
+// LIMPAR TERMINAL
+// ======================================================
+
+console.clear();
+
+
+// ======================================================
+// CONFIGURAÇÕES DO ES MODULES
+// ======================================================
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
+// ======================================================
+// CONFIGURAÇÕES
+// ======================================================
+
 const app = express();
-const PORT = process.env.PORT || 3000;
-const { ready } = require('./src/database/sqlite');
-const routes = require('./src/routes/routes');
-const backup = require('./src/services/backupService');
-let IP = null;
-const fs = require("fs");
-const cookieParser = require("cookie-parser");
 
+const PORT = process.env.PORT || 3000;
+
+const FRONTEND_URL =
+    process.env.FRONTEND_URL || "http://localhost:5173";
+
+const { ready } = database;
+
+
+// ======================================================
+// BACKUP
+// ======================================================
 
 backup.iniciarBackupAutomatico();
 
-app.use(cors({
-    origin: "http://localhost:5173",
-    credentials: true
-}))
-app.use(helmet());
-app.use(express.json());
-app.use((req, res, next) => {
-  const ua = req.get("User-Agent") || "";
-  if (ua.includes("curl") || ua.includes("python-requests")) {
-    return res.status(403).json({ error: "Acesso bloqueado por firewall" });
-  }
-  next();
-});
 
-function obterIP() {
-  const interfaces = os.networkInterfaces();
-  
-  for (const iface in interfaces) {
-    if (iface.toLowerCase() === 'ethernet 3') {
-      for (const ifaceDetails of interfaces[iface]) {
-        if (ifaceDetails.family === 'IPv4' && !ifaceDetails.internal) {
-          IP = ifaceDetails.address;
-          return IP;
-        }
-      }
-    }
-  }
-  return 'Adaptador Ethernet 3 não encontrado ou sem IP atribuído';
-}
+// ======================================================
+// MIDDLEWARES
+// ======================================================
 
-ready.then(() => {
-  
-  // =========================
-  // HTTP + SOCKET.IO SERVER
-  // =========================
-  const server = http.createServer(app);
-  
-  const io = new Server(server, {
-    cors: {
-      origin: "*",
-      methods: ["GET", "POST"]
-    }
-  });
-  
-  // =========================
-  // CONEXÕES WEBSOCKET
-  // =========================
-  function printUsers() {
-    process.stdout.clearLine(0);
-    process.stdout.cursorTo(0);
-    process.stdout.write(`Usuarios conectados: ${io.sockets.sockets.size}`);
-  }
-  
-  io.on('connection', (socket) => {
-    printUsers();
-    
-    socket.on('disconnect', () => {
-      printUsers();
-    });
-  });
-  
-  // =========================
-  // ROTAS
-  // =========================
-  app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "./public/index.html"));
-  });
-  app.get("/docs", (req, res) => {
-    res.sendFile(path.join(__dirname, "./public/docs.html"));
-  });
-  app.get("/zyrax", (req, res) => {
-    res.sendFile(path.join(__dirname, "./public/zyrax.html"));
-  });
-  
-  app.get("/api/verificar", (req, res) => {
-    res.json({
-      status: "success",
-      message: "Servidor está online e respondendo!"
-    });
-  });
-  
-  app.use('/api', routes);
-  
-  app.use(express.static(path.join(__dirname, "public")));
-
-  app.use(cookieParser());
-
-const uploadsPath = path.join(__dirname, "uploads");
-
-// Helmet global (não dentro do static)
 app.use(
-  helmet({
-    crossOriginResourcePolicy: {
-      policy: "cross-origin",
-    },
-  })
+    cors({
+        origin: FRONTEND_URL,
+        credentials: true,
+    })
 );
 
-// Static separado
-app.use("/api/uploads", express.static(uploadsPath));
+app.use(
+    helmet({
+        crossOriginResourcePolicy: {
+            policy: "cross-origin",
+        },
+    })
+);
 
-  // =========================
-  // FUNÇÃO GLOBAL DE NOTIFICAÇÃO
-  // =========================
-  global.io = io;
+app.use(express.json());
 
-  global.sync = (entity) => {
-    io.emit('sync', { entity });
-  };
 
-  // =========================
-  // START SERVER
-  // =========================
-  server.listen(PORT, () => {
-    obterIP();
+// ======================================================
+// PINO HTTP
+// ======================================================
 
-    console.log('=================================');
-    console.log(`Servidor rodando na porta ${PORT}`);
-    console.log(`Acesse em: http://${IP}:${PORT}/api`);
-    console.log('WebSocket ativo ✔');
-    console.log('=================================');
-  });
+app.use(
+    pinoHttp({
+        logger,
 
-}).catch(err => {
-  console.error('Erro ao inicializar banco:', err);
-  process.exit(1);
+        autoLogging: false,
+
+        serializers: {
+            req: () => undefined,
+            res: () => undefined,
+        },
+    })
+);
+
+
+// ======================================================
+// FILTRO DE USER-AGENT
+// ======================================================
+
+app.use((req, res, next) => {
+
+    const ua = req.get("User-Agent") || "";
+
+    if (
+        ua.includes("curl") ||
+        ua.includes("python-requests")
+    ) {
+
+        req.log.warn(
+            {
+                userAgent: ua,
+                ip: req.ip,
+            },
+            "Acesso bloqueado por firewall"
+        );
+
+        return res.status(403).json({
+            error: "Acesso bloqueado por firewall",
+        });
+    }
+
+    next();
 });
+
+
+// ======================================================
+// BANCO DE DADOS
+// ======================================================
+
+ready
+    .then(() => {
+
+        logger.info("Banco de dados inicializado");
+
+
+        // ==================================================
+        // ROTA PRINCIPAL
+        // ==================================================
+
+        app.get("/", (req, res) => {
+
+            res.sendFile(
+                path.join(
+                    __dirname,
+                    "src/pages/api.html"
+                )
+            );
+
+        });
+
+
+        // ==================================================
+        // VERIFICAÇÃO DO SERVIDOR
+        // ==================================================
+
+        app.get("/api/verificar", (req, res) => {
+
+            req.log.info(
+                "Verificação de servidor realizada"
+            );
+
+            res.json({
+                status: "success",
+                message: "Servidor está online e respondendo!",
+            });
+
+        });
+
+
+        // ==================================================
+        // ROTAS DA API
+        // ==================================================
+
+        app.use("/api", routes);
+
+
+        // ==================================================
+        // UPLOADS
+        // ==================================================
+
+        const uploadsPath = path.join(
+            __dirname,
+            "uploads"
+        );
+
+        app.use(
+            "/api/uploads",
+            express.static(uploadsPath)
+        );
+
+
+        // ==================================================
+        // INICIAR SERVIDOR HTTP
+        // ==================================================
+
+        app.listen(PORT, () => {
+
+            logger.info(
+                `Servidor iniciado na porta ${PORT}`
+            );
+
+        });
+
+    })
+    .catch((err) => {
+
+        logger.error(
+            {
+                err,
+            },
+            "Erro ao inicializar banco de dados"
+        );
+
+        process.exit(1);
+
+    });

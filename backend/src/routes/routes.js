@@ -6,6 +6,7 @@ const { Op } = require('sequelize');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const logger = require('../utils/logger')
 const QRCode = require('qrcode');
 
 
@@ -34,27 +35,32 @@ router.post('/auth/login', limiter, async (req, res) => {
     const { email, senha } = req.body;
 
     if (!email || !senha) {
+      req.log.warn(`Tentativa de login sem email ou senha`)
       return res.status(400).json({ erro: 'E-mail e senha são obrigatórios' });
     }
 
     const usuario = await Usuario.findByEmail(email);
 
     if (!usuario) {
-      return res.status(401).json({ erro: 'Credenciais inválidas' });
+      req.log.warn(`Tentativa de login com um email inválido`)
+      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
     }
 
     if (usuario.ativo === 0) {
+      req.log.warn(`O usuario ${usuario.nome} que esta inativo tentou realizar um login`)
       return res.status(400).json({ erro: 'Este usuário está inativo' });
     }
 
     const ok = await Usuario.verificarSenha(senha, usuario.senha);
 
     if (!ok) {
-      return res.status(401).json({ erro: 'Credenciais inválidas' });
+      req.log.warn(`${req.usuario.nome} tentou realizar um login com uma senha inválida`)
+      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
     }
 
     const accessToken = jwt.sign({
       id: usuario.id,
+      nome: usuario.nome,
       perfil: usuario.perfil
     },
       process.env.JWT_SECRET,
@@ -81,14 +87,28 @@ router.post('/auth/login', limiter, async (req, res) => {
       path: "/api/auth"
     });
 
+    req.log.info(
+      `Login realizado por ${usuario.nome}`
+    );
+
     return res.json({
       token: accessToken,
       usuario: await Usuario.findById(usuario.id)
     });
 
-  } catch (e) {
-    console.log("Erro no login:", e);
-    return res.status(500).json({ erro: 'Erro ao efetuar o login' });
+  } catch (erro) {
+      req.log.error(
+          {
+              mensagem: erro?.message,
+              stack: erro?.stack,
+              nome: erro?.name
+          },
+          "Erro no Login"
+      );
+
+      return res.status(500).json({
+          error: "Erro interno do servidor"
+      });
   }
 });
 
@@ -124,11 +144,14 @@ router.post("/auth/refresh", async (req, res) => {
       }
     );
 
+    req.log.info("Access Token fornecido para o cliente")
+
     return res.json({
       token: accessToken
     });
 
   } catch (erro) {
+    req.log.error({erro: erro}, "Erro ao fornecer Access token")
     return res.status(401).json({
       erro: "Refresh token inválido ou expirado"
     });
@@ -169,7 +192,11 @@ router.get('/qrcode', async (req, res) => {
     res.end(qrBuffer);
 
   } catch (err) {
-    console.error("Erro QR Code:", err);
+    req.log.error({
+      erro: err
+    }
+      `Erro ao enviar qrcode`
+    )
     res.status(500).json({ error: 'Erro ao gerar QR Code' });
     }
 });
@@ -189,8 +216,9 @@ router.post('/backup', auth, (req, res) => {
         ok: true,
         mensagem: 'Backup criado com sucesso.'
     });
+    req.log.info(`${req.usuario.nome} realizou um backup`)
   }catch(e){
-    console.error("Erro ao criar backup:", e);
+    req.log.error({erro: e}, `${req.usuario.nome} tentou realizar um backup`)
     res.status(500).json({ erro: 'Erro ao criar backup' });
   }
 });
@@ -202,9 +230,8 @@ router.post('/backup', auth, (req, res) => {
 router.get('/usuarios', async (req, res) => {
   try {
     res.json(await Usuario.findAll());
-
   } catch (e) {
-    console.error("Erro ao fornecer os dados:", e);
+    req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
     res.status(500).json({ erro: "erro ao fornecer os dados" });
   }
 });
@@ -218,7 +245,7 @@ router.get('/usuarios/coins/:id', async (req, res) => {
     res.json({ coins: coins });
 
   } catch (e) {
-    console.error("Erro ao fornecer os dados:", e);
+    req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
     res.status(500).json({ erro: "erro ao fornecer os dados" });
   }
 });
@@ -232,7 +259,7 @@ router.get('/usuarios/:id', async (req, res) => {
 
     res.json(usuario);
   } catch (e) {
-    console.error("Erro ao buscar usuário:", e);
+    req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
     res.status(500).json({ erro: "erro ao buscar usuário" });
   }
 });
@@ -255,7 +282,7 @@ router.post("/usuarios", async (req, res) => {
       usuarioId
     });
 
-    global.sync("usuarios");
+    req.log.info(`${req.usuario.nome} criou o usuario ${novoUsuario.nome}`)
 
     return res.status(201).json(novoUsuario);
 
@@ -263,7 +290,7 @@ router.post("/usuarios", async (req, res) => {
     if (e.message?.includes("UNIQUE")) {
       return res.status(400).json({ erro: "E-mail já cadastrado" });
     }
-    console.error("Erro ao criar usuário:", e);
+    req.log.error({erro: e},`${req.usuario.nome} tentou criar um usuário`)
     return res.status(500).json({ erro: "Erro ao criar usuário" });
   }
 });
@@ -285,11 +312,12 @@ router.put('/usuarios/:id', async (req, res) => {
       ativo,
       usuarioId
     });
-    global.sync('usuarios'); // 🔥
+
     res.json(u);
+    req.log.info(`${req.usuario.nome} atualizou os dados do usuario ${u.nome}`)
 
   } catch (e) {
-    console.error("Erro ao atualizar usuário:", e);
+    req.log.error({erro: e},`${req.usuario.nome} tentou atualizar os dados do usuário com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao atualizar usuário" });
   }
 });
@@ -298,10 +326,10 @@ router.delete('/usuarios/:id', auth, async (req, res) => {
   try {
     const ok = await Usuario.delete(req.params.id, req.usuario.id);
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
-    global.sync('usuarios'); // 🔥
+    req.log.info(`${req.params.nome} excluiu o usuario com id ${req.params.id}`)
     res.json({ mensagem: 'Usuário deletado' });
   } catch (e) {
-    console.error("Erro ao deletar usuário:", e);
+    req.log.error({erro: e},`${req.usuario.nome} tentou excluir o usuário com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao deletar usuário" });
   }
 });
@@ -314,7 +342,7 @@ router.get('/itens-perdidos', async (req, res) => {
   try{
     res.json(await itemPerdido.findAll())
   } catch(e){
-    console.error("Erro ao buscar itens perdidos:", e);
+    req.log.error({erro: e},`Erro ao fornecer dados de itens perdidos`)
     res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
 })
 
@@ -326,11 +354,11 @@ router.get('/itens-perdidos/:id', async (req, res) => {
     }
     res.json(item);
   } catch(e){ 
-    console.error("Erro ao buscar item:", e);
+    req.log.error({erro: e},`Erro ao fornecer dados de itens perdidos`)
     res.status(500).json({ erro: "erro ao buscar item" });}
 })
 
-router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
+router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
     const item = await itemPerdido.create({
       ...req.body,
@@ -339,15 +367,17 @@ router.post("/itens-perdidos", setUploadFolder("itens-perdidos"), upload.single(
         : "itens-perdidos/default.svg",
     });
 
+    req.log.info(`${req.usuario.nome} cadastrou o item perdido "${item.titulo}"`)
+
     res.status(201).json(item);
 
   } catch (e) {
-    console.error("Erro ao criar item perdido:", e);
-    res.status(500).json({erro: "Erro ao criar item perdido"});
+    req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item perdido`)
+    res.status(500).json({erro: "Erro ao cadastrar item perdido"});
   }
 });
 
-router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
+router.put( "/itens-perdidos/:id", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -366,14 +396,16 @@ router.put( "/itens-perdidos/:id", setUploadFolder("itens-perdidos"), upload.sin
 
       if (!item) {
         return res.status(404).json({ erro: "Item não encontrado" });
-        console.error("Item não encontrado")
       }
+
+      req.log.info(`${req.params.nome} atualizou o cadastro do item ${item.titulo}`)
+
       return res.json(updated);
     } catch (e) {
+      req.log.error({erro: e},`${req.params.nome} tentou atualizar o item perdido com id ${req.params.id}`)
       return res.status(500).json({
         erro: "Erro ao atualizar item perdido",
       });
-      console.error("Erro ao atualizar item perdido:", e)
     }
   }
 );
