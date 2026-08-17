@@ -326,7 +326,7 @@ router.delete('/usuarios/:id', auth, async (req, res) => {
   try {
     const ok = await Usuario.delete(req.params.id, req.usuario.id);
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
-    req.log.info(`${req.params.nome} excluiu o usuario com id ${req.params.id}`)
+    req.log.warn(`${req.params.nome} excluiu o usuario com id ${req.params.id}`)
     res.json({ mensagem: 'Usuário deletado' });
   } catch (e) {
     req.log.error({erro: e},`${req.usuario.nome} tentou excluir o usuário com id ${req.params.id}`)
@@ -417,11 +417,12 @@ router.delete("/itens-perdidos/:id", auth, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
+    req.log.warn(`${req.params.nome} excluiu o item "${item.titulo}"`)
     deleteImage(itemPerdido.foto);
     await itemPerdido.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    console.error("Erro ao deletar item perdido:", e);
+    req.log.error({erro: e},`${req.params.nome} tentou excluir o item com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao deletar item perdido" });
   }
 });
@@ -434,7 +435,7 @@ router.get('/itens-encontrados', async (req, res) => {
   try{
     res.json(await itemEncontrado.findAll())
   } catch(e){
-    console.error("Erro ao buscar itens encontrados:", e);
+    req.log.error({erro: e},`Erro ao fornecer itens encontrados`)
     res.status(500).json({ erro: "Erro ao buscar itens encontrados" });
   }
 })
@@ -447,7 +448,7 @@ router.get('/itens-encontrados/:id', async (req, res) => {
     }
     res.json(item);
   } catch(e){
-    console.error("Erro ao buscar item:", e);
+    req.log.error({erro: e},`Erro ao fornecer itens encontrados`)
     res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
@@ -463,10 +464,12 @@ router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.s
         : "itens-encontrados/default.svg",
     });
 
+    req.log.info(`${req.params.nome} cadastrou o item encontrado "${item.titulo}" `)
+
     res.status(201).json(item);
 
   } catch (e) {
-    console.error("Erro ao criar item encontrado:", e);
+    req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item encontrado`)
     res.status(500).json({
       erro: "Erro ao criar item encontrado",
     });
@@ -497,12 +500,15 @@ router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), uplo
         return res.status(404).json({ erro: "Item não encontrado" });
         console.error("Item não encontrado")
       }
+
+      req.log.info(`${req.params.nome} atualizou o cadastro do item "${item.titulo}" `)
+
       return res.json(updated);
     } catch (e) {
+      req.log.error({erro: e},`${req.params.nome} tentou atualizar o cadastro do item com id ${req.params.id}`)
       return res.status(500).json({
         erro: "Erro ao atualizar item encontrado",
       });
-      console.error("Erro ao atualizar item encontrado:", e)
     }
   }
 );
@@ -514,11 +520,12 @@ router.delete("/itens-encontrados/:id", auth, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
+    req.log.warn(`${req.params.nome} excluiu o item ${item.titulo}`)
     deleteImage(itemEncontrado.foto);
     await itemEncontrado.delete(req.params.id, req.usuario.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    console.error("Erro ao deletar item encontrado:", e);
+    req.log.error({erro: e},`${req.params.nome} tentou excluir o item com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao deletar item encontrado" });
   }
 });
@@ -531,7 +538,7 @@ router.get('/itens-devolvidos', async (req, res) => {
   try{
     res.json(await itemDevolvido.findAll())
   } catch(e){
-    console.error("Erro ao buscar itens devolvidos:", e);
+    req.log.error({erro: e},`Erro ao fornecer itens devolvidos`)
     res.status(500).json({ erro: "Erro ao buscar itens devolvidos" });
   }
 })
@@ -544,7 +551,7 @@ router.get('/itens-devolvidos/:id', async (req, res) => {
     }
     res.json(item);
   } catch(e){
-    console.error("Erro ao buscar item devolvido:", e);
+    req.log.error({erro: e},`Erro ao fornecer itens devolvidos`)
     res.status(500).json({ erro: "Erro ao buscar item devolvido" });
   }
 })
@@ -555,10 +562,12 @@ router.post("/itens-devolvidos", async (req, res) => {
       ...req.body,
     });
 
+    req.log.info(`UM item perdido foi devolvido! ID: ${item._id}`)
+
     res.status(201).json(item);
 
   } catch (e) {
-    console.error("Erro ao criar item devolvido:", e);
+    req.log.error({erro: e},`Erro na devolução dos itens`)
     res.status(500).json({
       erro: "Erro ao criar item devolvido",
     });
@@ -584,14 +593,13 @@ router.put( "/itens-devolvidos/:id", async (req, res) => {
 
       if (!item) {
         return res.status(404).json({ erro: "Item não encontrado" });
-        console.error("Item não encontrado")
       }
       return res.json(updated);
     } catch (e) {
+      req.log.error({erro: e},`Erro ao atualizar itens devolvidos`)
       return res.status(500).json({
         erro: "Erro ao atualizar item encontrado",
       });
-      console.error("Erro ao atualizar item encontrado:", e)
     }
   }
 );
@@ -604,9 +612,10 @@ router.delete("/itens-devolvidos/:id", auth, async (req, res) => {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
     await itemDevolvido.delete(req.params.id, req.usuario.id);
+    req.log.warn(`${req.params.nome} excluiu a devolução dos itens ${item.item_encontrado_id} e ${item.item_perdido_id}`)
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    console.error("Erro ao deletar item devolvido:", e);
+    req.log.error({erro: e},`${req.params.nome} tentou excluir o alguns itens devolvidos`)
     res.status(500).json({ erro: "Erro ao deletar item devolvido" });
   }
 });
