@@ -230,17 +230,32 @@ router.post("/auth/refresh", async (req, res) => {
   }
 });
 
-router.post("/auth/logout", (req, res) => {
-    res.clearCookie("sessaoId", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-    });
+router.post("/auth/logout", async (req, res) => {
+    try {
+        const sessaoId = req.cookies?.sessaoId;
 
-    return res.status(200).json({
-        mensagem: "Logout realizado com sucesso",
-    });
+        if (sessaoId) {
+            await Sessao.excluir(sessaoId);
+        }
+
+        res.clearCookie("sessaoId", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+        });
+
+        return res.status(200).json({
+            mensagem: "Logout realizado com sucesso",
+        });
+
+    } catch (erro) {
+        console.error("Erro ao realizar logout:", erro);
+
+        return res.status(500).json({
+            erro: "Erro ao realizar logout",
+        });
+    }
 });
 
 router.get("/auth/me", auth, (req, res) => {
@@ -355,7 +370,7 @@ router.post("/usuarios", async (req, res) => {
       usuarioId
     });
 
-    // req.log.info(`${req.usuario.nome} criou o usuario ${novoUsuario.nome}`)
+    req.log.info(`Novo usuario cadastrado: ${novoUsuario.nome}`)
 
     return res.status(201).json(novoUsuario);
 
@@ -387,22 +402,22 @@ router.put('/usuarios/:id', auth, async (req, res) => {
     });
 
     res.json(u);
-    req.log.info(`${req.usuario.nome} atualizou os dados do usuario ${u.nome}`)
+    req.log.info(`${req.usuario.nome} atualizou seus próprios dados`)
 
   } catch (e) {
-    req.log.error({erro: e},`${req.usuario.nome} tentou atualizar os dados do usuário com id ${req.params.id}`)
+    req.log.error({erro: e},`${req.usuario.nome} tentou atualizar seus próprios dados`)
     res.status(500).json({ erro: "Erro ao atualizar usuário" });
   }
 });
 
 router.delete('/usuarios/:id', auth, async (req, res) => {
   try {
-    const ok = await Usuario.delete(req.params.id, req.usuario.id);
+    const ok = await Usuario.delete(req.params.id);
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
-    req.log.warn(`${req.params.nome} excluiu o usuario com id ${req.params.id}`)
+    // req.log.warn(`${req.usuario.nome} excluiu o usuario com id ${req.params.id}`)
     res.json({ mensagem: 'Usuário deletado' });
   } catch (e) {
-    req.log.error({erro: e},`${req.usuario.nome} tentou excluir o usuário com id ${req.params.id}`)
+    // req.log.error({erro: e},`${req.usuario.nome} tentou excluir o usuário com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao deletar usuário" });
   }
 });
@@ -485,18 +500,18 @@ router.put( "/itens-perdidos/:id", auth, setUploadFolder("itens-perdidos"), uplo
 );
 
 
-router.delete("/itens-perdidos/:id", auth, async (req, res) => {
+router.delete("/itens-perdidos/:id", async (req, res) => {
   try {
     const item = await itemPerdido.findById(req.params.id);
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
-    req.log.warn(`${req.params.nome} excluiu o item "${item.titulo}"`)
+    // req.log.warn(`${req.params.nome} excluiu o item "${item.titulo}"`)
     deleteImage(itemPerdido.foto);
-    await itemPerdido.delete(req.params.id, req.usuario.id);
+    await itemPerdido.delete(req.params.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
-    req.log.error({erro: e},`${req.params.nome} tentou excluir o item com id ${req.params.id}`)
+    // req.log.error({erro: e},`${req.params.nome} tentou excluir o item com id ${req.params.id}`)
     res.status(500).json({ erro: "Erro ao deletar item perdido" });
   }
 });
@@ -535,7 +550,7 @@ router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), up
     const item = await itemEncontrado.create({
       ...req.body,
       foto: req.file
-        ? `itens-itens-encontrados/${req.file.filename}`
+        ? `itens-encontrados/${req.file.filename}`
         : "itens-encontrados/default.svg",
     });
 
@@ -597,7 +612,7 @@ router.delete("/itens-encontrados/:id", auth, async (req, res) => {
     }
     req.log.warn(`${req.params.nome} excluiu o item ${item.titulo}`)
     deleteImage(itemEncontrado.foto);
-    await itemEncontrado.delete(req.params.id, req.usuario.id);
+    await itemEncontrado.delete(req.params.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
     req.log.error({erro: e},`${req.params.nome} tentou excluir o item com id ${req.params.id}`)

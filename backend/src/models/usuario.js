@@ -176,7 +176,7 @@ const Usuario = {
     },
 
   //Deletar usuarios
-  async delete(id, usuarioId) {
+  async delete(id) {
     await ready;
     const usuarioExcluido = await this.findById(id);
     const info = run('DELETE FROM usuarios WHERE id = ?', [id]);
