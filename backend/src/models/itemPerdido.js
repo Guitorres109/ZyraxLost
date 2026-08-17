@@ -70,7 +70,7 @@ const itemPerdido = {
 
     const info = run(
       `INSERT INTO itens_perdidos
-      (pessoa_perdeu_id, titulo, categoria, descricao, local, data_perda, foto)
+      (pessoa_perdeu, titulo, categoria, descricao, local, data_perda, foto)
       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         pessoa_perdeu,

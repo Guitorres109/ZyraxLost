@@ -1,31 +1,16 @@
-import express from "express";
-import jwt from "jsonwebtoken";
-import crypto from "crypto";
-import Sessao from "../models/sessao.js";
-import { Op } from "sequelize";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
-import logger from "../utils/logger.js";
-import QRCode from "qrcode";
-import auth from "../middlewares/auth.js";
-import rateLimit from "express-rate-limit";
+const express  = require('express');
+const jwt      = require('jsonwebtoken');
+const router   = express.Router();
+const auth     = require('../middlewares/auth');
+const { Op } = require('sequelize');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const logger = require('../utils/logger')
+const QRCode = require('qrcode');
 
-import Usuario from "../models/usuario.js";
-import itemPerdido from "../models/itemPerdido.js";
-import itemEncontrado from "../models/itemEncontrado.js";
-import itemDevolvido from "../models/itemDevolvido.js";
 
-import Similaridade from "../services/similaridadeService.js";
-import backup from "../services/backupService.js";
-
-import {
-    upload,
-    deleteImage,
-    setUploadFolder
-} from "../middlewares/upload.js";
-
-const router = express.Router();
+const rateLimit = require("express-rate-limit");
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
@@ -33,102 +18,97 @@ const limiter = rateLimit({
   message: {
     error: "Muitas requisições, tente novamente mais tarde."
   }
-  
 });
 
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 10,
-    message: {
-        erro: "Muitas tentativas de login. Tente novamente mais tarde."
-    }
-});
+const Usuario  = require('../models/usuario');
+const itemPerdido  = require('../models/itemPerdido');
+const itemEncontrado  = require('../models/itemEncontrado');
+const itemDevolvido  = require('../models/itemDevolvido');
+const Similaridade = require('../services/similaridadeService')
+const backup = require('../services/backupService');
 
-router.post('/auth/login', loginLimiter, async (req, res) => {
+
+const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
+
+router.post('/auth/login', limiter, async (req, res) => {
   try {
     const { email, senha } = req.body;
 
     if (!email || !senha) {
-      req.log.warn( `Tentativa de Login sem email ou sem senha`);
+      req.log.warn(`Tentativa de login sem email ou senha`)
       return res.status(400).json({ erro: 'E-mail e senha são obrigatórios' });
     }
 
     const usuario = await Usuario.findByEmail(email);
 
     if (!usuario) {
-      req.log.warn( `Tentativa de Login com credenciais invalidadas. Email: ${email}`);
-      return res.status(401).json({ erro: 'Credenciais inválidas' });
+      req.log.warn(`Tentativa de login com um email inválido`)
+      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
     }
 
     if (usuario.ativo === 0) {
-      req.log.warn( `Tentativa de Login de um usuario inativo. Email: ${email}`);
+      req.log.warn(`O usuario ${usuario.nome} que esta inativo tentou realizar um login`)
       return res.status(400).json({ erro: 'Este usuário está inativo' });
     }
 
     const ok = await Usuario.verificarSenha(senha, usuario.senha);
 
     if (!ok) {
-      req.log.warn( `Tentativa de Login com credenciais invalidadas. Email: ${email}`);
-      return res.status(401).json({ erro: 'Credenciais inválidas' });
+      req.log.warn(`${req.usuario.nome} tentou realizar um login com uma senha inválida`)
+      return res.status(401).json({ erro: 'Credenciais inválidas, verifique email e senha digitados' });
     }
 
-    const token = jwt.sign(
-      {
-        id: usuario.id,
-        nome: usuario.nome,
-        perfil: usuario.perfil
-      },
+    const accessToken = jwt.sign({
+      id: usuario.id,
+      nome: usuario.nome,
+      perfil: usuario.perfil
+    },
       process.env.JWT_SECRET,
       {
-        expiresIn: '8h',
-        issuer: 'zyrax-lost',
-        audience: 'zyrax-lost-api'
+        expiresIn: "15m"
       }
     );
 
-    // Cria um ID aleatório para identificar a sessão
-    const sessaoId = crypto.randomBytes(32).toString('hex');
-
-    // Data de expiração da sessão: 8 horas
-    const expiraEm = new Date(
-      Date.now() + 8 * 60 * 60 * 1000
+    const refreshToken = jwt.sign({
+        id: usuario.id,
+        tipo: "refresh"
+      },
+      process.env.JWT_REFRESH_SECRET,
+      {
+        expiresIn: "30d"
+      }
     );
 
-    // Salva a sessão no backend
-    Sessao.criar({
-      id: sessaoId,
-      usuarioId: usuario.id,
-      token,
-      expiraEm
-    });
-
-    // O navegador recebe SOMENTE o ID da sessão.
-    // O JWT continua no backend.
-    res.cookie('__Host-sessaoId', sessaoId, {
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 8 * 60 * 60 * 1000
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      path: "/api/auth"
     });
 
-    req.log.info(`${usuario.nome} fez login no sistema`);
+    req.log.info(
+      `Login realizado por ${usuario.nome}`
+    );
 
     return res.json({
-      usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil,
-        foto: usuario.foto
-      }
+      token: accessToken,
+      usuario: await Usuario.findById(usuario.id)
     });
 
-    req.log.info( `${usuario.nome} fez login no sistema`);
+  } catch (erro) {
+      req.log.error(
+          {
+              mensagem: erro?.message,
+              stack: erro?.stack,
+              nome: erro?.name
+          },
+          "Erro no Login"
+      );
 
-  } catch (e) {
-    req.log.error({ erro: e }, "Erro no Login");
-    return res.status(500).json({ erro: "Erro ao fazer Login"});
+      return res.status(500).json({
+          error: "Erro interno do servidor"
+      });
   }
 });
 
@@ -179,45 +159,16 @@ router.post("/auth/refresh", async (req, res) => {
 });
 
 router.post("/auth/logout", (req, res) => {
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth"
+  });
 
-    res.clearCookie(
-        "__Host-accessToken",
-        {
-            httpOnly: true,
-
-            secure:
-                process.env.NODE_ENV === "production",
-
-            sameSite: "lax",
-
-            path: "/",
-        }
-    );
-
-
-    res.clearCookie(
-        "__Host-refreshToken",
-        {
-            httpOnly: true,
-
-            secure:
-                process.env.NODE_ENV === "production",
-
-            sameSite: "lax",
-
-            path: "/",
-        }
-    );
-
-
-    req.log.info(
-        "Logout realizado"
-    );
-
-
-    return res.json({
-        mensagem: "Logout realizado com sucesso",
-    });
+  return res.json({
+    mensagem: "Logout realizado com sucesso"
+  });
 });
 
 router.get('/auth/me', auth, (req, res) => {
@@ -409,7 +360,6 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
-    req.body.pessoa_perdeu_id= req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -422,7 +372,6 @@ router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.s
     res.status(201).json(item);
 
   } catch (e) {
-    console.error(e)
     req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item perdido`)
     res.status(500).json({erro: "Erro ao cadastrar item perdido"});
   }
@@ -503,12 +452,11 @@ router.get('/itens-encontrados/:id', async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
-router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+router.post("/itens-encontrados", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
   try {
-    // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
-    //   return res.status(403).json({ erro: "Acesso negado" });
-    // }
-    req.body.pessoa_encontrou_id = req.usuario.id
+    if (req.body.pessoa_encontrou_id !== req.usuario.id) {
+      return res.status(403).json({ erro: "Acesso negado" });
+    }
     const item = await itemEncontrado.create({
       ...req.body,
       foto: req.file
@@ -521,7 +469,6 @@ router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), up
     res.status(201).json(item);
 
   } catch (e) {
-    console.error(e)
     req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item encontrado`)
     res.status(500).json({
       erro: "Erro ao criar item encontrado",
@@ -531,9 +478,9 @@ router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), up
 
 router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
     try {
-      //   if (req.body.pessoa_encontrou_id !== req.usuario.id) {
-      //   return res.status(403).json({ erro: "Acesso negado" });
-      // }
+        if (req.body.pessoa_encontrou_id !== req.usuario.id) {
+        return res.status(403).json({ erro: "Acesso negado" });
+      }
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
         pessoa_encontrou: clean(req.body.pessoa_encontrou),
@@ -674,4 +621,4 @@ router.delete("/itens-devolvidos/:id", auth, async (req, res) => {
 });
 
 
-export default router;
+module.exports = router;

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { api } from "../services/api"
+import { API_URL } from "../services/api";
 import "../style/pages/Login.css"
 
 function Login() {
@@ -25,45 +25,38 @@ function Login() {
         try {
             setCarregando(true)
 
-            const data = await api(
-                "POST",
-                "/auth/login",
-                {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
                     email: email.trim(),
-                    senha,
-                }
+                    senha
+                })
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.erro || "Não foi possível fazer login.")
+            }
+
+            // Salva o token de acesso
+            localStorage.setItem("pz_token", data.token)
+
+            // Salva os dados do usuário
+            localStorage.setItem(
+                "pz_usuario",
+                JSON.stringify(data.usuario)
             )
 
-            if (!data) {
-                throw new Error(
-                    "Não foi possível fazer login."
-                )
-            }
-
-            if (data.usuario) {
-                localStorage.setItem(
-                    "pz_usuario",
-                    JSON.stringify(data.usuario)
-                )
-            }
-
-            // ==========================================
-            // REDIRECIONAR
-            // ==========================================
-
+            // Redireciona para a página principal
             navigate("/")
 
         } catch (error) {
-            console.error(
-                "Erro ao fazer login:",
-                error
-            )
-
-            setErro(
-                error?.message ||
-                "Erro ao efetuar o login."
-            )
-
+            setErro(error.message || "Erro ao efetuar o login.")
         } finally {
             setCarregando(false)
         }
@@ -71,18 +64,15 @@ function Login() {
 
     return (
         <main className="login-page">
-
             <div className="login-background login-background-one"></div>
             <div className="login-background login-background-two"></div>
 
             <section className="login-container">
 
                 <div className="login-brand">
+
                     <div>
-                        <img
-                            src="/Zyrax-Lost-Logo-2.png"
-                            alt="Zyrax Lost"
-                        />
+                        <img src="/Zyrax-Lost-Logo-2.png" alt="" />
                     </div>
                 </div>
 
@@ -90,19 +80,14 @@ function Login() {
                     Entre na sua conta para continuar utilizando a plataforma.
                 </p>
 
-                <form
-                    className="login-form"
-                    onSubmit={fazerLogin}
-                >
+                <form className="login-form" onSubmit={fazerLogin}>
 
                     <div className="login-field">
-
                         <label htmlFor="email">
                             E-mail
                         </label>
 
                         <div className="login-input">
-
                             <i className="fa-solid fa-envelope"></i>
 
                             <input
@@ -110,40 +95,27 @@ function Login() {
                                 type="email"
                                 placeholder="seu@email.com"
                                 value={email}
-                                onChange={(e) =>
-                                    setEmail(e.target.value)
-                                }
+                                onChange={(e) => setEmail(e.target.value)}
                                 autoComplete="email"
                                 disabled={carregando}
                             />
-
                         </div>
-
                     </div>
 
-
                     <div className="login-field">
-
                         <label htmlFor="senha">
                             Senha
                         </label>
 
                         <div className="login-input">
-
                             <i className="fa-solid fa-lock"></i>
 
                             <input
                                 id="senha"
-                                type={
-                                    mostrarSenha
-                                        ? "text"
-                                        : "password"
-                                }
+                                type={mostrarSenha ? "text" : "password"}
                                 placeholder="Digite sua senha"
                                 value={senha}
-                                onChange={(e) =>
-                                    setSenha(e.target.value)
-                                }
+                                onChange={(e) => setSenha(e.target.value)}
                                 autoComplete="current-password"
                                 disabled={carregando}
                             />
@@ -152,9 +124,7 @@ function Login() {
                                 type="button"
                                 className="login-password-toggle"
                                 onClick={() =>
-                                    setMostrarSenha(
-                                        !mostrarSenha
-                                    )
+                                    setMostrarSenha(!mostrarSenha)
                                 }
                                 aria-label={
                                     mostrarSenha
@@ -171,31 +141,22 @@ function Login() {
                                     }
                                 ></i>
                             </button>
-
                         </div>
-
                     </div>
-
 
                     {erro && (
                         <div className="login-error">
-
                             <i className="fa-solid fa-circle-exclamation"></i>
 
-                            <span>
-                                {erro}
-                            </span>
-
+                            <span>{erro}</span>
                         </div>
                     )}
-
 
                     <button
                         type="submit"
                         className="login-button"
                         disabled={carregando}
                     >
-
                         {carregando ? (
                             <>
                                 <i className="fa-solid fa-spinner fa-spin"></i>
@@ -207,24 +168,19 @@ function Login() {
                                 <i className="fa-solid fa-arrow-right"></i>
                             </>
                         )}
-
                     </button>
 
                 </form>
 
-
                 <div className="login-footer">
-
                     <i className="fa-solid fa-shield-halved"></i>
 
                     <span>
                         Seus dados são protegidos com segurança.
                     </span>
-
                 </div>
 
             </section>
-
         </main>
     )
 }

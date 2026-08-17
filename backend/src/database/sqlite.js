@@ -96,6 +96,7 @@ const ready = (async () => {
 
   salvar();
 
+  console.log('SQLite (sql.js) conectado:', DB_PATH);
   return db;
 })();
 

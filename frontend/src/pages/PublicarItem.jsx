@@ -16,7 +16,7 @@ function PublicarItem() {
     const [descricao, setDescricao] = useState("")
     const [local, setLocal] = useState("")
     const [data, setData] = useState("")
-    // const [nomePessoa, setNomePessoa] = useState("")
+    const [nomePessoa, setNomePessoa] = useState("")
 
     const [foto, setFoto] = useState(null)
     const [fotoPreview, setFotoPreview] = useState(null)
@@ -62,7 +62,8 @@ function PublicarItem() {
             !categoria ||
             !descricao.trim() ||
             !local.trim() ||
-            !data
+            !data ||
+            !nomePessoa.trim()
         ) {
             setErro("Preencha todos os campos obrigatórios.")
             return
@@ -71,13 +72,10 @@ function PublicarItem() {
         setEnviando(true)
 
         try {
-            const usuario = JSON.parse(localStorage.getItem("pz_usuario"))
             const isFound = tipo === "encontrado"
             const endpoint = isFound
                 ? "/itens-encontrados"
                 : "/itens-perdidos"
-            
-            console.table({titulo: titulo, categoria: categoria, descricao: descricao, local: local, data: data})
 
             const formData = new FormData()
 
@@ -91,7 +89,7 @@ function PublicarItem() {
             )
             formData.append(
                 isFound ? "pessoa_encontrou" : "pessoa_perdeu",
-                usuario.id
+                nomePessoa
             )
 
             if (foto) {
@@ -282,7 +280,7 @@ function PublicarItem() {
                                 />
                             </div>
 
-                            {/* <div className="campo campo-full">
+                            <div className="campo campo-full">
                                 <label htmlFor="nomePessoa">Seu nome</label>
                                 <input
                                     id="nomePessoa"
@@ -293,7 +291,7 @@ function PublicarItem() {
                                         setNomePessoa(e.target.value)
                                     }
                                 />
-                            </div> */}
+                            </div>
 
                         </div>
 
