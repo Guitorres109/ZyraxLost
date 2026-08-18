@@ -1,9 +1,12 @@
 import { Navigate, useLocation } from "react-router-dom";
+import { api } from "../services/api";
 
 function PrivateRoute({ children }) {
     const location = useLocation();
 
-    const usuario = localStorage.getItem("pz_usuario");
+    // const logado = localStorage.getItem("logado");
+    const usuario = api("GET", "auth/me")
+    console.log(usuario)
 
     if (!usuario) {
         return (

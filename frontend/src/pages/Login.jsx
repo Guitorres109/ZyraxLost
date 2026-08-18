@@ -68,8 +68,8 @@ function Login() {
             // Não salve token ou sessão no localStorage.
             if (data.usuario) {
                 localStorage.setItem(
-                    "pz_usuario",
-                    JSON.stringify(data.usuario)
+                    "logado",
+                    JSON.stringify(true)
                 );
             }
 

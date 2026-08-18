@@ -11,24 +11,24 @@ function Navbar() {
     const [infos, setInfos] = useState(0)
 
     useEffect(() => {
-        function carregarUsuario() {
-            const usuarioSalvo = localStorage.getItem("pz_usuario")
+        async function carregarUsuario() {
+            try {
+                const usuarioObj = await api("GET", "/auth/me");
 
-            if (usuarioSalvo) {
-                try {
-                    const usuarioObj = JSON.parse(usuarioSalvo)
-
-                    setUsuario(usuarioObj)
-                } catch {
-                    localStorage.removeItem("pz_usuario")
-                    setUsuario(null)
-                    setInfos(0)
+                if (usuarioObj) {
+                    setUsuario(usuarioObj);
+                } else {
+                    setUsuario(null);
+                    setInfos(0);
                 }
-            } else {
-                setUsuario(null)
-                setInfos(0)
+            } catch (error) {
+                console.error("Erro ao carregar usuário:", error);
+
+                setUsuario(null);
+                setInfos(0);
             }
         }
+
 
         carregarUsuario()
 
@@ -68,7 +68,7 @@ function Navbar() {
         } catch (error) {
             console.error("Erro ao fazer logout:", error)
         } finally {
-            localStorage.removeItem("pz_usuario")
+            localStorage.removeItem("logado")
 
             setUsuario(null)
             setInfos(0)
@@ -88,7 +88,6 @@ function Navbar() {
             .toUpperCase()
     }
 
-    console.log(infos)
 
     return (
         <nav className="navbar position-fixed top-0 start-0 w-100 z-3">
@@ -141,7 +140,7 @@ function Navbar() {
                             </div>
 
                             <button className="navbar-logout" onClick={fazerLogout}>
-                                <i class="bi bi-box-arrow-right"></i>
+                                <i className="bi bi-box-arrow-right"></i>
                             </button>
                         </>
                     ) : (
