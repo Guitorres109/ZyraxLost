@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import obterCoins from "../services/obterCoins.js"
+import obterInfos from "../services/obterInfos.js"
 import { api } from "../services/api.js"
 import "../style/components/Navbar.css"
 
@@ -8,7 +8,7 @@ function Navbar() {
     const navigate = useNavigate()
 
     const [usuario, setUsuario] = useState(null)
-    const [coins, setCoins] = useState(0)
+    const [infos, setInfos] = useState(0)
 
     useEffect(() => {
         function carregarUsuario() {
@@ -22,11 +22,11 @@ function Navbar() {
                 } catch {
                     localStorage.removeItem("pz_usuario")
                     setUsuario(null)
-                    setCoins(0)
+                    setInfos(0)
                 }
             } else {
                 setUsuario(null)
-                setCoins(0)
+                setInfos(0)
             }
         }
 
@@ -41,25 +41,25 @@ function Navbar() {
 
     // Atualiza as coins sempre que o usuário for carregado
     useEffect(() => {
-        async function atualizarCoins() {
+        async function atualizarInfos() {
             if (!usuario?.id) {
-                setCoins(0)
+                setInfos(0)
                 return
             }
 
             try {
-                const resultado = await obterCoins(usuario.id)
+                const resultado = await obterInfos(usuario.id)
 
                 // Caso a API retorne apenas o número:
-                setCoins(resultado)
+                setInfos(resultado)
 
             } catch (error) {
                 console.error("Erro ao atualizar coins:", error)
-                setCoins(0)
+                setInfos(0)
             }
         }
 
-        atualizarCoins()
+        atualizarInfos()
     }, [usuario])
 
     async function fazerLogout() {
@@ -71,7 +71,7 @@ function Navbar() {
             localStorage.removeItem("pz_usuario")
 
             setUsuario(null)
-            setCoins(0)
+            setInfos(0)
 
             navigate("/login")
         }
@@ -87,6 +87,8 @@ function Navbar() {
             .join("")
             .toUpperCase()
     }
+
+    console.log(infos)
 
     return (
         <nav className="navbar position-fixed top-0 start-0 w-100 z-3">
@@ -126,8 +128,8 @@ function Navbar() {
                                         {usuario.nome}
                                     </strong>
 
-                                    <span>
-                                        {usuario.email}
+                                    <span className="user-titulo">
+                                        {infos.titulo}
                                     </span>
                                 </div>
 
@@ -135,7 +137,7 @@ function Navbar() {
 
                             <div className="user-coins">
                                 <i className="bi bi-coin"></i>
-                                <span>{coins}</span>
+                                <span>{infos.coins}</span>
                             </div>
 
                             <button className="navbar-logout" onClick={fazerLogout}>

@@ -45,6 +45,7 @@ const upload = multer({ storage });
 
 function deleteImage(filename) {
   if (!filename) return;
+  console.log(filename)
 
   // Não remove imagens padrão
   if (filename.includes("default.svg")) {
@@ -53,6 +54,7 @@ function deleteImage(filename) {
   }
 
   const filePath = path.join(process.cwd(), "uploads", filename);
+  console.log(filePath)
 
 
   if (fs.existsSync(filePath)) {

@@ -1,5 +1,5 @@
-export default async function obterCoins(userId) {
-    const response = await fetch(`/api/usuarios/coins/${userId}`);
+export default async function obterInfos(userId) {
+    const response = await fetch(`/api/usuarios/info/${userId}`);
 
     if (!response.ok) {
         throw new Error(`Erro ao obter coins: ${response.status}`);
@@ -7,5 +7,5 @@ export default async function obterCoins(userId) {
 
     const data = await response.json();
 
-    return data.coins;
+    return data.infos;
 }

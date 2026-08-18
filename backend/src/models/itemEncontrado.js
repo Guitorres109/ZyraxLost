@@ -8,7 +8,7 @@ const { deleteImage } = require("../middlewares/upload");
 async function formatar(row) {
   if (!row) return null;
   const userId = row.pessoa_encontrou_id
-  const pessoa_encontrou = await Usuario.findById(userId)
+  const pessoa_encontrou = await Usuario.findById(userId, true);
 
   return {
     _id: row.id,
@@ -58,20 +58,43 @@ const itemEncontrado = {
     return formatar(row);
   },
 
+  async getToken(){
+    await ready
+
+    const row = get(
+      'SELECT * FROM itens_encontrados WHERE id = ?',
+      [id]
+    );
+
+    return formatar(row);
+  },
+
 
   // ---------------------
   // CREATE
   // ---------------------
   async create({ pessoa_encontrou_id, titulo, categoria = '', descricao = '', local, data_encontro, foto }) {
     await ready;
+    function gerarToken() {
+      const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let token = '';
+
+      for (let i = 0; i < 6; i++) {
+        token += caracteres.charAt(
+          Math.floor(Math.random() * caracteres.length)
+        );
+      }
+
+      return token;
+    }
 
     const fotoFinal = foto || 'itens-encontrados/default.svg';
-    console.table({pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto})
+    const TOKEN_RETIRADA = gerarToken()
 
     const info = run(
       `INSERT INTO itens_encontrados
-      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto, token_retirada)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         pessoa_encontrou_id,
         titulo,
@@ -80,6 +103,7 @@ const itemEncontrado = {
         local,
         data_encontro,
         fotoFinal,
+        TOKEN_RETIRADA
       ]
     );
 

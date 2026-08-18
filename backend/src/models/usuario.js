@@ -3,34 +3,50 @@ const bcrypt = require('bcryptjs');
 const { response } = require('express');
 const fs = require('fs');
 const path = require('path');
+const titulos = require('../json/titulos.json');
 
-function formatarUsuario(row) {
+function formatarUsuario(row, social = false) {
   if (!row) return null;
+
+  if (!social) {
+    return {
+      _id: row.id,
+      id: row.id,
+      nome: row.nome,
+      email: row.email,
+      turma: row.turma,
+      perfil: row.perfil,
+      coins: row.coins,
+      titulo: row.titulo,
+      ativo: row.ativo === 1,
+      foto: row.foto,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+  }
+
   return {
-    _id:       row.id,
-    id:        row.id,
-    nome:      row.nome,
-    email:     row.email,
-    turma:     row.turma,
-    perfil:    row.perfil,
-    coins:     row.coins,
-    ativo:     row.ativo === 1,
-    foto:      row.foto,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    nome: row.nome,
+    email: row.email,
+    turma: row.turma,
+    coins: row.coins,
+    titulo: row.titulo,
+    foto: row.foto
   };
 }
 
 const Usuario = {
 
   //Pegar todos os usuarios
-  async findAll() {
+  async findAll(social = false) {
     await ready;
     const rows = query(`
       SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
       FROM usuarios ORDER BY created_at DESC
     `);
     return rows.map(formatarUsuario);
+    if (!social) return rows.map(formatarUsuario);
+    if (social) return rows.map(formatarUsuario(true));
   },
 
   
@@ -41,41 +57,162 @@ const Usuario = {
   },
   
   //Buscar usuarios por ID
-  async findById(id) {
+  async findById(id, social = false) {
     await ready;
     const row = get(`
       SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
       FROM usuarios WHERE id = ?
       `, [id]);
-      return formatarUsuario(row);
+      if (!social) return formatarUsuario(row);
+      if (social) return formatarUsuario(row, true)
     },
     
     verificarSenha(senhaDigitada, hashSalvo) {
       return bcrypt.compare(senhaDigitada, hashSalvo);
     },
 
-    async getCoins(id) {
-        await ready;
-        const coins = query(`
-            SELECT coins FROM usuarios WHERE id = ?
-        `, [id]);
-        return JSON.parse(coins[0]?.coins || 0);
-    },
+    async getInfos(id) {
+      await ready;
+
+      const rows = await query(
+          `SELECT coins, titulo FROM usuarios WHERE id = ?`,
+          [id]
+      );
+
+      const user = rows[0];
+
+      if (!user) {
+          throw new Error("Usuário não encontrado.");
+      }
+
+      return {
+          coins: user.coins,
+          titulo: user.titulo
+      };
+  },
 
     async setCoins(coins, usuarioId, operacao = "somar") {
-        await ready;
+    await ready;
 
-        if (operacao !== "somar" && operacao !== "subtrair") {
-            throw new Error("Operação inválida. Use 'somar' ou 'subtrair'.");
-        }
+    if (!Number.isFinite(Number(coins)) || Number(coins) <= 0) {
+        throw new Error("Quantidade de coins inválida.");
+    }
 
-        const operador = operacao === "somar" ? "+" : "-";
+    if (operacao !== "somar" && operacao !== "subtrair") {
+        throw new Error("Operação inválida. Use 'somar' ou 'subtrair'.");
+    }
 
-        await run(
-            `UPDATE usuarios SET coins = coins ${operador} ? WHERE id = ?`,
-            [coins, usuarioId]
+    const operador = operacao === "somar" ? "+" : "-";
+
+    const user = await get(
+        `SELECT id, coins FROM usuarios WHERE id = ?`,
+        [usuarioId]
+    );
+
+    if (!user) {
+        throw new Error("Usuário não encontrado.");
+    }
+
+    await run(
+        `UPDATE usuarios 
+         SET coins = coins ${operador} ? 
+         WHERE id = ?`,
+        [Number(coins), usuarioId]
+    );
+
+    // Atualiza o título automaticamente
+    const titulo = await Usuario.definirTitulo(usuarioId);
+
+    return {
+        coins: Number(user.coins) +
+            (operacao === "somar" ? Number(coins) : -Number(coins)),
+        ...titulo
+    };
+},
+
+async definirTitulo(usuarioId) {
+    await ready;
+
+    const user = await get(
+        `SELECT coins FROM usuarios WHERE id = ?`,
+        [usuarioId]
+    );
+
+    if (!user) {
+        throw new Error("Usuário não encontrado.");
+    }
+
+    const coins = Number(user.coins) || 0;
+
+    let tipo;
+    let nivel;
+
+    /*
+     * COINS POSITIVOS
+     * Quanto mais coins, melhor o título.
+     */
+    if (coins >= 0) {
+        tipo = "Achados";
+
+        if (coins >= 100) nivel = 1;
+        else if (coins >= 90) nivel = 2;
+        else if (coins >= 80) nivel = 3;
+        else if (coins >= 70) nivel = 4;
+        else if (coins >= 60) nivel = 5;
+        else if (coins >= 50) nivel = 6;
+        else if (coins >= 40) nivel = 7;
+        else if (coins >= 30) nivel = 8;
+        else if (coins >= 20) nivel = 9;
+        else nivel = 10;
+
+    /*
+     * COINS NEGATIVOS
+     * Quanto mais negativo, pior o título.
+     */
+    } else {
+        tipo = "Perdidos";
+
+        const perdidos = Math.abs(coins);
+
+        if (perdidos >= 100) nivel = 10;
+        else if (perdidos >= 90) nivel = 9;
+        else if (perdidos >= 80) nivel = 8;
+        else if (perdidos >= 70) nivel = 7;
+        else if (perdidos >= 60) nivel = 6;
+        else if (perdidos >= 50) nivel = 5;
+        else if (perdidos >= 40) nivel = 4;
+        else if (perdidos >= 30) nivel = 3;
+        else if (perdidos >= 20) nivel = 2;
+        else nivel = 1;
+    }
+
+    const titulo = titulos[tipo]?.[nivel];
+
+    if (!titulo) {
+        throw new Error(
+            `Título não encontrado para ${tipo} nível ${nivel}.`
         );
-    },
+    }
+
+    const classificacao =
+        tipo === "Achados"
+            ? nivel
+            : 10 + nivel;
+
+    await run(
+        `UPDATE usuarios
+         SET titulo = ?
+         WHERE id = ?`,
+        [titulo, usuarioId]
+    );
+
+    return {
+        classificacao,
+        tipo,
+        nivel,
+        titulo
+    };
+},
 
   //Criar usuarios 
 

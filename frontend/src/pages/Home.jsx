@@ -212,11 +212,12 @@ function Home() {
                                 pela comunidade escolar.
                             </p>
                         </div>
-
-                        <button className="new-post-button">
-                            <i className="bi bi-plus-lg"></i>
-                            Publicar item
-                        </button>
+                        <Link to={"/publicar"}>
+                            <button className="new-post-button">
+                                <i className="bi bi-plus-lg"></i>
+                                Publicar item
+                            </button>
+                        </Link>
                     </header>
 
                     {/* Barra de busca */}
@@ -403,7 +404,6 @@ function PostCard({ item }) {
 
     const primeiraLetra = item.pessoa?.nome ? item.pessoa.nome.charAt(0).toUpperCase() : "?";
 
-
     return (<>
         <article className="post-card">
 
@@ -415,9 +415,11 @@ function PostCard({ item }) {
 
                 <div className="post-user"> 
                     <strong>{item.pessoa?.nome || "Usuário"}</strong> 
-                    <span>
-                         {item.pessoa.email || "Local não informado"} 
-                    </span> 
+                    <div className="user-titulo">{item.pessoa.titulo}</div>
+                    <div className="user-coins">
+                        <i className="bi bi-coin"></i>
+                        <span className="coins">{item.pessoa.coins}</span>
+                    </div>   
                 </div>
 
                 <button className="post-menu">

@@ -1,0 +1,27 @@
+:root {
+  --screen-blue: #3b7de9;
+  --screen-green: #22c55e;
+  --screen-red: #ef4444;
+  --screen-text: #e8edf8;
+  --screen-muted: rgba(255,255,255,.35);
+  --screen-card: rgba(255,255,255,.04);
+  --screen-border: rgba(255,255,255,.08);
+}
+
+.screen-shell { color: var(--screen-text); }
+.screen-shell h1, .screen-shell h2, .screen-shell h3 { font-family: var(--font-display); }
+.screen-shell input, .screen-shell select, .screen-shell textarea { color: var(--screen-text); }
+.screen-shell input::placeholder, .screen-shell textarea::placeholder { color: rgba(255,255,255,.28); }
+.screen-shell button, .screen-shell select, .screen-shell input, .screen-shell textarea { font-family: var(--font-body); }
+.screen-shell button:focus-visible, .screen-shell input:focus-visible, .screen-shell select:focus-visible, .screen-shell textarea:focus-visible { outline: 2px solid var(--screen-blue); outline-offset: 2px; }
+.screen-shell table { color: var(--screen-text); }
+.screen-shell a { transition: filter .15s ease, transform .15s ease; }
+.screen-shell a:hover { filter: brightness(1.12); }
+@media (max-width: 760px) {
+  .screen-shell { max-width: 100% !important; }
+  .screen-shell > form, .screen-shell .responsive-columns { grid-template-columns: 1fr !important; }
+}
+
+.qrcode-screen .qr-actions { display: flex; gap: 10px; width: 100%; }
+.qrcode-screen select option { background: #0f1520; color: #e8edf8; }
+@media (max-width: 700px) { .qrcode-screen > div:nth-child(2) { grid-template-columns: 1fr !important; } .qrcode-screen .qr-actions { flex-direction: column; } }

@@ -132,3 +132,12 @@
     --backdrop-nav: rgba(13, 15, 18, 0.65);
   }
 }
+
+.user-titulo{
+    width: 100%;
+    background-color: rgba(124, 92, 255, 0.12);
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 30px;
+    font-size: 7px;
+}

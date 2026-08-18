@@ -173,6 +173,8 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
 
   } catch (e) {
 
+    console.error(e)
+
     req.log.error(
       { erro: e },
       'Erro no Login'
@@ -180,52 +182,6 @@ router.post('/auth/login', loginLimiter, async (req, res) => {
 
     return res.status(500).json({
       erro: 'Erro ao fazer Login'
-    });
-  }
-});
-
-router.post("/auth/refresh", async (req, res) => {
-  const refreshToken = req.cookies.refreshToken;
-
-  if (!refreshToken) {
-    return res.status(401).json({
-      erro: "Refresh token não encontrado"
-    });
-  }
-
-  try {
-    const payload = jwt.verify(
-      refreshToken,
-      process.env.JWT_REFRESH_SECRET
-    );
-
-    if (payload.tipo !== "refresh") {
-      return res.status(401).json({
-        erro: "Refresh token inválido"
-      });
-    }
-
-    const accessToken = jwt.sign(
-      {
-        id: payload.id,
-        // aqui depois podemos buscar o perfil atualizado no banco
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "15m"
-      }
-    );
-
-    req.log.info("Access Token fornecido para o cliente")
-
-    return res.json({
-      token: accessToken
-    });
-
-  } catch (erro) {
-    req.log.error({erro: erro}, "Erro ao fornecer Access token")
-    return res.status(401).json({
-      erro: "Refresh token inválido ou expirado"
     });
   }
 });
@@ -262,9 +218,9 @@ router.get("/auth/me", auth, (req, res) => {
     return res.status(200).json(req.usuario);
 });
 
-router.get('/qrcode', async (req, res) => {
+router.get('/item/retirar/qrcode', async (req, res) => {
   try {
-    const link = req.query.url;
+    const link = req.query.q;
 
     if (!link) {
       return res.status(400).json({ error: 'URL não informada' });
@@ -323,13 +279,13 @@ router.get('/usuarios', async (req, res) => {
   }
 });
 
-router.get('/usuarios/coins/:id', async (req, res) => {
+router.get('/usuarios/info/:id', async (req, res) => {
   try {
-    const coins = await Usuario.getCoins(req.params.id);
-    if (coins === null || coins === undefined) {
+    const infos = await Usuario.getInfos(req.params.id);
+    if (infos === null || infos === undefined) {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
-    res.json({ coins: coins });
+    res.json({ infos });
 
   } catch (e) {
     req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
@@ -448,7 +404,7 @@ router.get('/itens-perdidos/:id', async (req, res) => {
 
 router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
   try {
-    req.body.pessoa_perdeu= req.usuario.id
+    req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
       foto: req.file
@@ -461,7 +417,8 @@ router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.s
     res.status(201).json(item);
 
   } catch (e) {
-    req.log.error({erro: e},`${req.params.nome} tentou cadastrar um item perdido`)
+    console.error(e)
+    req.log.error({erro: e},`${req.usuario.nome} tentou cadastrar um item perdido`)
     res.status(500).json({erro: "Erro ao cadastrar item perdido"});
   }
 });

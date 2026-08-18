@@ -1,0 +1,28 @@
+{
+    "Achados": {
+        "1": "O próprio Patrick Jane",
+        "2": "Sherlock dos Achados e Perdidos",
+        "3": "O Que Tudo Encontra",
+        "4": "Caçador de Tesouros",
+        "5": "GPS Humano",
+        "6": "Olhos de Águia",
+        "7": "Caçador de Loot",
+        "8": "O Imã de Itens",
+        "9": "Fiscal do Chão",
+        "10": "Mestre dos Achadinhos"
+    },
+
+    "Perdidos": {
+        "1": "O Último a Ver o Item Vivo",
+        "2": "Doutor Esquecimento",
+        "3": "Mestre do Teletransporte",
+        "4": "Inimigo do GPS",
+        "5": "O “Tava Aqui Agora”",
+        "6": "Desaparecedor Profissional",
+        "7": "Sumiu, Fui de Base",
+        "8": "Cadê?",
+        "9": "Perde Até no Tutorial",
+        "10": "Campeão Mundial de Perder Coisa"
+    }
+
+}
