@@ -41,10 +41,9 @@ const Usuario = {
   async findAll(social = false) {
     await ready;
     const rows = query(`
-      SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
+      SELECT id, nome, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
       FROM usuarios ORDER BY created_at DESC
     `);
-    return rows.map(formatarUsuario);
     if (!social) return rows.map(formatarUsuario);
     if (social) return rows.map(formatarUsuario(true));
   },
@@ -60,7 +59,7 @@ const Usuario = {
   async findById(id, social = false) {
     await ready;
     const row = get(`
-      SELECT id, nome, email, turma, perfil, coins, ativo, foto, created_at, updated_at
+      SELECT id, nome, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
       FROM usuarios WHERE id = ?
       `, [id]);
       if (!social) return formatarUsuario(row);

@@ -50,7 +50,6 @@
 .navbar-user {
     display: flex;
     align-items: center;
-
     gap: 30px;
 }
 
@@ -112,7 +111,7 @@
 .navbar-user-text {
     display: flex;
     flex-direction: column;
-
+    gap: 3px;
     min-width: 0;
 }
 

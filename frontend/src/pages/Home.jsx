@@ -415,10 +415,9 @@ function PostCard({ item }) {
 
                 <div className="post-user"> 
                     <strong>{item.pessoa?.nome || "Usuário"}</strong> 
-                    <div className="user-titulo">{item.pessoa.titulo}</div>
-                    <div className="user-coins">
-                        <i className="bi bi-coin"></i>
-                        <span className="coins">{item.pessoa.coins}</span>
+                    <div className="user-infos">
+                        <div className="user-titulo">{item.pessoa.titulo}</div>
+                        <span className="coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
                     </div>   
                 </div>
 

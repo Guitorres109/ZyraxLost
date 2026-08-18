@@ -133,11 +133,24 @@
   }
 }
 
-.user-titulo{
-    width: 100%;
-    background-color: rgba(124, 92, 255, 0.12);
-    padding-left: 10px;
-    padding-right: 10px;
-    border-radius: 30px;
-    font-size: 7px;
+/* Título do usuário */
+.user-titulo {
+    display: inline-flex;
+    align-items: center;
+    max-width: 150px;
+    min-height: 24px;
+    padding: 3px 10px;
+
+    background: rgba(124, 92, 255, 0.15);
+    border: 1px solid rgba(124, 92, 255, 0.3);
+    border-radius: 20px;
+
+    color: #a995ff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
