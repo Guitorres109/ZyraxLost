@@ -58,9 +58,21 @@ backup.iniciarBackupAutomatico();
 // MIDDLEWARES
 // ======================================================
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://vcfjgsdw-5173.brs.devtunnels.ms",
+    "http://10.106.208.27:5173"
+];
+
 app.use(
     cors({
-        origin: FRONTEND_URL,
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                callback(null, true);
+            } else {
+                callback(new Error(`Origem não permitida pelo CORS: ${origin}`));
+            }
+        },
         credentials: true,
     })
 );
