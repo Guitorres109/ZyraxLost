@@ -364,26 +364,26 @@ function ItemDetalhes() {
 
               {/* Botão de contato */}
               <button
+                type="button"
                 className="contact-button"
-                onClick={() => setModalAberto(true)}
-              >
+                onClick={() => {
+                    const params = new URLSearchParams({
+                        tipo: isFound ? "perdido" : "encontrado",
+                        item: item.titulo,
+                        categoria: item.categoria,
+                        descricao: item.descricao,
+                    })
+
+                    navigate(`/publicar?${params.toString()}`)
+                }}
+            >
                 {isFound ? "Esse objeto é meu" : "Encontrei este objeto"}
 
                 <i className="bi bi-arrow-right"></i>
-              </button>
+            </button>
             </div>
           </div>
         </div>
-
-        <Modal
-          isOpen={modalAberto}
-          onClose={() => setModalAberto(false)}
-          item={item}
-          modo={isFound ? "perdeu" : "encontrou"}
-          onSubmit={async (dados) => {
-            console.log("Dados enviados:", dados);
-          }}
-        />
       </main>
     </>
   );

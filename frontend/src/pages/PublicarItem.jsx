@@ -1,6 +1,5 @@
-// src/pages/PublicarItem.jsx
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { Helmet } from "react-helmet-async"
 import Navbar from "../components/Navbar"
 import { api } from "../services/api"
@@ -8,17 +7,24 @@ import "../style/pages/PublicarItem.css"
 
 function PublicarItem() {
     const navigate = useNavigate()
+    const [searchParams, setSearchParams] = useSearchParams()
 
-    const [tipo, setTipo] = useState("perdido") // "perdido" | "encontrado"
+    const tipoParams = searchParams.get("tipo") || "perdido"
+    const itemParams = searchParams.get("item") || ""
+    const catParams = searchParams.get("categoria") || ""
+    const descParams = searchParams.get("descricao") || ""
+    const localParams = searchParams.get("local") || ""
+    const dataParams = searchParams.get("data") || ""
 
-    const [titulo, setTitulo] = useState("")
-    const [categoria, setCategoria] = useState("")
-    const [descricao, setDescricao] = useState("")
-    const [local, setLocal] = useState("")
-    const [data, setData] = useState("")
-    const [searchParams] = useSearchParams();
-    const itemParams = searchParams.get("q")
-    // const [nomePessoa, setNomePessoa] = useState("")
+    const [tipo, setTipo] = useState(
+        tipoParams === "encontrado" ? "encontrado" : "perdido"
+    )
+
+    const [titulo, setTitulo] = useState(itemParams)
+    const [categoria, setCategoria] = useState(catParams)
+    const [descricao, setDescricao] = useState(descParams)
+    const [local, setLocal] = useState(localParams)
+    const [data, setData] = useState(dataParams)
 
     const [foto, setFoto] = useState(null)
     const [fotoPreview, setFotoPreview] = useState(null)
@@ -55,6 +61,15 @@ function PublicarItem() {
         setFotoPreview(null)
     }
 
+    function alterarTipo(novoTipo) {
+    setTipo(novoTipo)
+
+    setSearchParams((params) => {
+        params.set("tipo", novoTipo)
+        return params
+    })
+}
+
     async function handleSubmit(e) {
         e.preventDefault()
         setErro("")
@@ -74,6 +89,7 @@ function PublicarItem() {
 
         try {
             const isFound = tipo === "encontrado"
+
             const endpoint = isFound
                 ? "/itens-encontrados"
                 : "/itens-perdidos"
@@ -84,14 +100,11 @@ function PublicarItem() {
             formData.append("categoria", categoria)
             formData.append("descricao", descricao)
             formData.append("local", local)
+
             formData.append(
                 isFound ? "data_encontro" : "data_perda",
                 data
             )
-            // formData.append(
-            //     isFound ? "pessoa_encontrou" : "pessoa_perdeu",
-            //     nomePessoa
-            // )
 
             if (foto) {
                 formData.append("foto", foto)
@@ -144,7 +157,6 @@ function PublicarItem() {
                         </p>
                     </div>
 
-                    {/* Seletor de tipo */}
                     <div className="tipo-switch">
                         <button
                             type="button"
@@ -153,7 +165,7 @@ function PublicarItem() {
                                     ? "tipo-btn tipo-btn-active tipo-lost"
                                     : "tipo-btn"
                             }
-                            onClick={() => setTipo("perdido")}
+                            onClick={() => alterarTipo("perdido")}
                         >
                             <i className="bi bi-exclamation-circle-fill"></i>
                             Perdi um objeto
@@ -166,7 +178,7 @@ function PublicarItem() {
                                     ? "tipo-btn tipo-btn-active tipo-found"
                                     : "tipo-btn"
                             }
-                            onClick={() => setTipo("encontrado")}
+                            onClick={() => alterarTipo("encontrado")}
                         >
                             <i className="bi bi-check-circle-fill"></i>
                             Encontrei um objeto
@@ -175,7 +187,6 @@ function PublicarItem() {
 
                     <form className="publicar-card" onSubmit={handleSubmit}>
 
-                        {/* Upload de foto */}
                         <label className="foto-upload" htmlFor="foto-input">
                             {fotoPreview ? (
                                 <div className="foto-preview">
@@ -213,21 +224,29 @@ function PublicarItem() {
 
                             <div className="campo">
                                 <label htmlFor="titulo">Título</label>
+
                                 <input
                                     id="titulo"
                                     type="text"
                                     placeholder="Ex: Chaveiro com fita azul"
                                     value={titulo}
-                                    onChange={(e) => setTitulo(e.target.value)}
+                                    onChange={(e) =>
+                                        setTitulo(e.target.value)
+                                    }
                                 />
                             </div>
 
                             <div className="campo">
-                                <label htmlFor="categoria">Categoria</label>
+                                <label htmlFor="categoria">
+                                    Categoria
+                                </label>
+
                                 <select
                                     id="categoria"
                                     value={categoria}
-                                    onChange={(e) => setCategoria(e.target.value)}
+                                    onChange={(e) =>
+                                        setCategoria(e.target.value)
+                                    }
                                 >
                                     <option value="">
                                         Selecione uma categoria
@@ -242,13 +261,18 @@ function PublicarItem() {
                             </div>
 
                             <div className="campo campo-full">
-                                <label htmlFor="descricao">Descrição</label>
+                                <label htmlFor="descricao">
+                                    Descrição
+                                </label>
+
                                 <textarea
                                     id="descricao"
                                     rows={4}
                                     placeholder="Descreva o item com o máximo de detalhes possível..."
                                     value={descricao}
-                                    onChange={(e) => setDescricao(e.target.value)}
+                                    onChange={(e) =>
+                                        setDescricao(e.target.value)
+                                    }
                                 />
                             </div>
 
@@ -258,12 +282,15 @@ function PublicarItem() {
                                         ? "Onde encontrou"
                                         : "Onde perdeu"}
                                 </label>
+
                                 <input
                                     id="local"
                                     type="text"
                                     placeholder="Ex: Biblioteca central"
                                     value={local}
-                                    onChange={(e) => setLocal(e.target.value)}
+                                    onChange={(e) =>
+                                        setLocal(e.target.value)
+                                    }
                                 />
                             </div>
 
@@ -273,26 +300,16 @@ function PublicarItem() {
                                         ? "Data em que encontrou"
                                         : "Data em que perdeu"}
                                 </label>
+
                                 <input
                                     id="data"
                                     type="date"
                                     value={data}
-                                    onChange={(e) => setData(e.target.value)}
-                                />
-                            </div>
-
-                            {/* <div className="campo campo-full">
-                                <label htmlFor="nomePessoa">Seu nome</label>
-                                <input
-                                    id="nomePessoa"
-                                    type="text"
-                                    placeholder="Como devemos te identificar"
-                                    value={nomePessoa}
                                     onChange={(e) =>
-                                        setNomePessoa(e.target.value)
+                                        setData(e.target.value)
                                     }
                                 />
-                            </div> */}
+                            </div>
 
                         </div>
 
@@ -322,7 +339,6 @@ function PublicarItem() {
                         </button>
 
                     </form>
-
                 </div>
             </main>
         </>
