@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
+import slugify from "../utils/slugify";
 const PERDIDOS_ENDPOINT = "/itens-perdidos"
 const ENCONTRADOS_ENDPOINT = "/itens-encontrados"
 
@@ -545,7 +546,7 @@ function PostCard({ item }) {
                     </div>
                 </div>
 
-                <Link to={`/item/${isFound ? "encontrado" : "perdido"}/${item.id}`}>
+                <Link to={`/item/${isFound ? "encontrado" : "perdido"}?q=${slugify(item.titulo)}`}>
                     <button className="post-contact">
                         Ver Mais
                         <i className="bi bi-arrow-right"></i>

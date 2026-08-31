@@ -58,6 +58,17 @@ const itemPerdido = {
     return formatar(row);
   },
 
+  async findByName(name) {
+    await ready;
+
+    const row = get(
+      'SELECT * FROM itens_perdidos WHERE LOWER(titulo) = LOWER(?)',
+      [name]
+    );
+
+    return formatar(row);
+  },
+
 
   // ---------------------
   // CREATE

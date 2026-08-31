@@ -18,7 +18,7 @@ function AppRoutes() {
                 <Route path="/cadastro" element={<Login />} />
 
                 <Route
-                    path="/item/:tipo/:id"
+                    path="/item/:tipo/"
                     element={
                         <PrivateRoute>
                             <ItemDetalhes />

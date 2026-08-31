@@ -16,6 +16,8 @@ function PublicarItem() {
     const [descricao, setDescricao] = useState("")
     const [local, setLocal] = useState("")
     const [data, setData] = useState("")
+    const [searchParams] = useSearchParams();
+    const itemParams = searchParams.get("q")
     // const [nomePessoa, setNomePessoa] = useState("")
 
     const [foto, setFoto] = useState(null)

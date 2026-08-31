@@ -26,6 +26,7 @@ const backup = require('../services/backupService');
 
 
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
+const { unslugify } = require('../utils/slugify');
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
@@ -390,9 +391,21 @@ router.get('/itens-perdidos', async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
 })
 
-router.get('/itens-perdidos/:id', async (req, res) => {
+// router.get('/itens-perdidos/:id', async (req, res) => {
+//   try{
+//     const item = await itemPerdido.findById(req.params.id);
+//     if (!item) {
+//       return res.status(404).json({ erro: 'Item não encontrado' });
+//     }
+//     res.json(item);
+//   } catch(e){ 
+//     req.log.error({erro: e},`Erro ao fornecer dados de itens perdidos`)
+//     res.status(500).json({ erro: "erro ao buscar item" });}
+// })
+
+router.get('/itens-perdidos/:nome', async (req, res) => {
   try{
-    const item = await itemPerdido.findById(req.params.id);
+    const item = await itemPerdido.findByName(unslugify(req.params.nome));
     if (!item) {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }
@@ -486,9 +499,22 @@ router.get('/itens-encontrados', async (req, res) => {
   }
 })
 
-router.get('/itens-encontrados/:id', async (req, res) => {
+// router.get('/itens-encontrados/:id', async (req, res) => {
+//   try{
+//     const item = await itemEncontrado.findById(req.params.id);
+//     if (!item) {
+//       return res.status(404).json({ erro: 'Item não encontrado' });
+//     }
+//     res.json(item);
+//   } catch(e){
+//     req.log.error({erro: e},`Erro ao fornecer itens encontrados`)
+//     res.status(500).json({ erro: "Erro ao buscar item" });}
+// })
+
+router.get('/itens-encontrados/:nome', async (req, res) => {
   try{
-    const item = await itemEncontrado.findById(req.params.id);
+    console.log(unslugify(req.params.nome))
+    const item = await itemEncontrado.findByName(unslugify(req.params.nome));
     if (!item) {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }

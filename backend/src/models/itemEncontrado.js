@@ -58,6 +58,17 @@ const itemEncontrado = {
     return formatar(row);
   },
 
+  async findByName(name) {
+    await ready;
+
+    const row = get(
+      'SELECT * FROM itens_encontrados WHERE LOWER(titulo) = LOWER(?)',
+      [name]
+    );
+
+    return formatar(row);
+  },
+
   async getToken(){
     await ready
 
