@@ -114,6 +114,30 @@ router.get('/usuarios/:id', limiter, async (req, res) => {
   }
 });
 
+router.get('/usuarios/social/:username', limiter, async (req, res) => {
+    try {
+        const usuario = await Usuario.findByUsername(
+            req.params.username,
+            true
+        );
+        if (!usuario) {
+            return res.status(404).json({
+                erro: 'Usuário não encontrado'
+            });
+        }
+        return res.json(usuario);
+    } catch (e) {
+        console.error(e);
+        req.log.error(
+            { erro: e },
+            'Erro ao fornecer os dados de usuário'
+        );
+        return res.status(500).json({
+            erro: 'Erro ao buscar usuário'
+        });
+    }
+});
+
 router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
     const { nome, email, senha, turma, perfil, usuarioId } = req.body;

@@ -19,7 +19,7 @@ function AppRoutes() {
 
                 <Route path="/cadastro" element={<Cadastro />} />
 
-                <Route path="/:id" element={<Perfil/>}/>
+                <Route path="/:username" element={<Perfil/>}/>
 
                 <Route
                     path="/item/:tipo/"

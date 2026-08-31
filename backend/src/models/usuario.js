@@ -14,6 +14,7 @@ function formatarUsuario(row, social = false) {
       id: row.id,
       nome: row.nome,
       email: row.email,
+      username: row.username,
       turma: row.turma,
       perfil: row.perfil,
       coins: row.coins,
@@ -28,6 +29,7 @@ function formatarUsuario(row, social = false) {
   return {
     nome: row.nome,
     email: row.email,
+    username: row.username,
     turma: row.turma,
     coins: row.coins,
     titulo: row.titulo,
@@ -41,7 +43,7 @@ const Usuario = {
   async findAll(social = false) {
     await ready;
     const rows = query(`
-      SELECT id, nome, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
+      SELECT id, nome, email, username, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
       FROM usuarios ORDER BY created_at DESC
     `);
     if (!social) return rows.map(formatarUsuario);
@@ -54,12 +56,44 @@ const Usuario = {
     await ready;
     return get('SELECT * FROM usuarios WHERE email = ?', [email.toLowerCase().trim()]);
   },
+
+  async findByUsername(username, social = false) {
+      await ready;
+
+      const rows = query(
+          `
+          SELECT
+              id,
+              nome,
+              email,
+              username,
+              turma,
+              perfil,
+              coins,
+              titulo,
+              ativo,
+              foto,
+              created_at,
+              updated_at
+          FROM usuarios
+          WHERE username = ?
+          LIMIT 1
+          `,
+          [username.trim().toLowerCase()]
+      );
+
+      if (!rows.length) {
+          return null;
+      }
+
+      return formatarUsuario(rows[0], social);
+  },
   
   //Buscar usuarios por ID
   async findById(id, social = false) {
     await ready;
     const row = get(`
-      SELECT id, nome, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
+      SELECT id, nome, username, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
       FROM usuarios WHERE id = ?
       `, [id]);
       if (!social) return formatarUsuario(row);
@@ -215,33 +249,64 @@ async definirTitulo(usuarioId) {
 
   //Criar usuarios 
 
-  async create({ nome, email, senha, turma, perfil = "Usuário", usuarioId }) {
-    await ready;
-    const hash = await bcrypt.hash(senha, 10);
+  async create({
+      nome,
+      email,
+      username,
+      senha,
+      turma,
+      perfil = "Usuário",
+  }) {
+      await ready;
 
-    const info = run(
-      `
-      INSERT INTO usuarios
-      (nome, email, senha, turma, perfil)
-      VALUES (?, ?, ?, ?, ?)
-      `,
-      [
-        nome.trim(),
-        email.toLowerCase().trim(),
-        hash,
-        turma,
-        perfil
-      ]
-    );
+      const emailNormalizado = email.toLowerCase().trim();
+      const usernameNormalizado = username.trim().toLowerCase();
 
-    const novoId = info.lastInsertRowid;
+      const existente = await get(
+          `SELECT id, email, username
+          FROM usuarios
+          WHERE email = ? OR username = ?
+          LIMIT 1`,
+          [emailNormalizado, usernameNormalizado]
+      );
 
-    return this.findById(novoId);
+      if (existente) {
+          if (existente.email === emailNormalizado) {
+              throw new Error("E-mail já cadastrado");
+          }
+
+          if (existente.username === usernameNormalizado) {
+              throw new Error("Username já cadastrado");
+          }
+      }
+
+      const hash = await bcrypt.hash(senha, 10);
+
+      const info = await run(
+          `
+          INSERT INTO usuarios
+          (nome, email, username, senha, turma, perfil)
+          VALUES (?, ?, ?, ?, ?, ?)
+          `,
+          [
+              nome.trim(),
+              emailNormalizado,
+              usernameNormalizado,
+              hash,
+              turma,
+              perfil
+          ]
+      );
+
+      const novoId = info.lastInsertRowid;
+
+      return this.findById(novoId);
   },
 
 
+
   //Atualizar usuarios
-  async update(id, { nome, email, senha, perfil, ativo, usuarioId }) {
+  async update(id, { nome, email, username, senha, perfil, ativo, usuarioId }) {
       await ready;
 
       const atual = await get(
@@ -279,6 +344,7 @@ async definirTitulo(usuarioId) {
       // 🔒 GARANTIA ANTI-UNDEFINED (ESSENCIAL)
       const dados = {
         nome: nome ?? atual.nome,
+        username: username ?? atual.username,
         email: emailFinal,
         senha: senhaFinal,
         perfil: perfil ?? atual.perfil,
@@ -290,6 +356,7 @@ async definirTitulo(usuarioId) {
         UPDATE usuarios SET
           nome       = ?,
           email      = ?,
+          username   = ?,
           senha      = ?,
           perfil     = ?,
           ativo      = ?,
@@ -298,6 +365,7 @@ async definirTitulo(usuarioId) {
       `, [
         dados.nome,
         dados.email,
+        dados.username,
         dados.senha,
         dados.perfil,
         dados.ativo,
