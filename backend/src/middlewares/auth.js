@@ -6,7 +6,7 @@ async function auth(req, res, next) {
 
         const sessaoId = req.cookies['sessaoId'];
 
-        console.log('Cookie recebido:', sessaoId ? 'SIM' : 'NÃO');
+        // console.log('Cookie recebido:', sessaoId ? 'SIM' : 'NÃO');
 
         if (!sessaoId) {
             return res.status(401).json({

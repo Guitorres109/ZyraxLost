@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async"
 import Navbar from "../components/Navbar"
 import { api } from "../services/api"
 import "../style/pages/PublicarItem.css"
+import slugify from "../utils/slugify";
 
 function PublicarItem() {
     const navigate = useNavigate()
@@ -117,10 +118,14 @@ function PublicarItem() {
                 return
             }
 
-            navigate(`/item/${tipo}/${resultado.id}`)
+            navigate(`/item/${tipo}?q=${slugify(titulo)}`)
         } catch (err) {
             console.error(err)
-            setErro("Ocorreu um erro ao publicar o item.")
+
+            setErro(
+                err?.message ||
+                "Ocorreu um erro inesperado. Tente novamente."
+            )
         } finally {
             setEnviando(false)
         }

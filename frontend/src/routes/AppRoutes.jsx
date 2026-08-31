@@ -5,6 +5,8 @@ import ItemDetalhes from "../pages/ItemDetalhes";
 import Login from "../pages/Login";
 import PrivateRoute from "./PrivateRoute";
 import PublicarItem from "../pages/PublicarItem";
+import Perfil from "../pages/Perfil";
+import Cadastro from "../pages/Cadastro";
 
 function AppRoutes() {
     return (
@@ -15,7 +17,9 @@ function AppRoutes() {
 
                 <Route path="/Login" element={<Login />} />
 
-                <Route path="/cadastro" element={<Login />} />
+                <Route path="/cadastro" element={<Cadastro />} />
+
+                <Route path="/:id" element={<Perfil/>}/>
 
                 <Route
                     path="/item/:tipo/"

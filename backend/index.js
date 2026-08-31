@@ -13,7 +13,7 @@ import logger from "./src/utils/logger.js";
 import backup from "./src/services/backupService.js";
 import database from "./src/database/sqlite.js";
 import routes from "./src/routes/routes.js";
-
+import authRoute from "./src/routes/authRoutes.js";
 
 
 // ======================================================
@@ -186,6 +186,7 @@ ready
         // ==================================================
 
         app.use("/api", routes);
+        app.use("/api/auth", authRoute)
 
 
         // ==================================================

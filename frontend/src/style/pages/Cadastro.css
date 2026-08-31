@@ -1,0 +1,539 @@
+/* =========================
+   CADASTRO
+========================= */
+
+.cadastro-page {
+    position: relative;
+
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    padding: 30px 20px;
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            rgba(124, 92, 255, 0.10),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(0, 174, 255, 0.08),
+            transparent 25%
+        ),
+        var(--background-color, #0d0f14);
+}
+
+
+/* =========================
+   BACKGROUND
+========================= */
+
+.cadastro-background {
+    position: absolute;
+
+    width: 420px;
+    height: 420px;
+
+    border-radius: 50%;
+
+    filter: blur(90px);
+
+    pointer-events: none;
+}
+
+.cadastro-background-one {
+    top: -220px;
+    left: -180px;
+
+    background: rgba(124, 92, 255, 0.12);
+}
+
+.cadastro-background-two {
+    right: -200px;
+    bottom: -230px;
+
+    background: rgba(0, 174, 255, 0.09);
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.cadastro-container {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 430px;
+
+    padding: 34px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 36, 0.94),
+            rgba(15, 17, 23, 0.94)
+        );
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.35);
+
+    backdrop-filter: blur(25px);
+
+    animation: cadastroAppear 0.4s ease both;
+}
+
+@keyframes cadastroAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================
+   BRAND
+========================= */
+
+.cadastro-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 10px;
+}
+
+.cadastro-brand img {
+    width: auto;
+    height: 82px;
+}
+
+.cadastro-description {
+    margin: 0 0 25px;
+
+    color: rgba(255, 255, 255, 0.45);
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    text-align: center;
+}
+
+
+/* =========================
+   FORM
+========================= */
+
+.cadastro-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+}
+
+.cadastro-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.cadastro-field label {
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================
+   INPUT
+========================= */
+
+.cadastro-input {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    height: 48px;
+
+    padding: 0 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.cadastro-input:focus-within {
+    border-color: var(--color-primary-500, #7c5cff);
+
+    background: rgba(255, 255, 255, 0.055);
+
+    box-shadow:
+        0 0 0 3px rgba(124, 92, 255, 0.08);
+}
+
+.cadastro-input > i {
+    flex-shrink: 0;
+
+    color: rgba(255, 255, 255, 0.35);
+
+    font-size: 14px;
+
+    transition: color 0.2s ease;
+}
+
+.cadastro-input:focus-within > i {
+    color: var(--color-primary-500, #7c5cff);
+}
+
+.cadastro-input input,
+.cadastro-input select {
+    flex: 1;
+
+    min-width: 0;
+
+    width: 100%;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+
+    color: white;
+
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.cadastro-input input::placeholder {
+    color: rgba(255, 255, 255, 0.28);
+}
+
+
+/* =========================
+   SELECT
+========================= */
+
+.cadastro-input select {
+    cursor: pointer;
+
+    appearance: none;
+
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.cadastro-input select:invalid {
+    color: rgba(255, 255, 255, 0.28);
+}
+
+.cadastro-input select option {
+    background: #191b24;
+
+    color: white;
+}
+
+
+/* =========================
+   PASSWORD
+========================= */
+
+.cadastro-password-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: rgba(255, 255, 255, 0.35);
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.cadastro-password-toggle:hover {
+    color: white;
+
+    transform: scale(1.05);
+}
+
+.cadastro-password-toggle:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.5;
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+.cadastro-error {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 11px 12px;
+
+    border: 1px solid rgba(255, 91, 112, 0.2);
+    border-radius: 10px;
+
+    background: rgba(255, 91, 112, 0.08);
+
+    color: #ff7b90;
+
+    font-size: 11px;
+    line-height: 1.4;
+
+    animation: cadastroErrorAppear 0.2s ease both;
+}
+
+@keyframes cadastroErrorAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cadastro-error i {
+    flex-shrink: 0;
+}
+
+
+/* =========================
+   SUCCESS
+========================= */
+
+.cadastro-success {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 11px 12px;
+
+    border: 1px solid rgba(85, 224, 166, 0.2);
+    border-radius: 10px;
+
+    background: rgba(85, 224, 166, 0.08);
+
+    color: #55e0a6;
+
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.cadastro-success i {
+    flex-shrink: 0;
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+.cadastro-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    width: 100%;
+    height: 50px;
+
+    margin-top: 2px;
+
+    border: 0;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--color-primary-500, #7c5cff),
+            #6950e8
+        );
+
+    color: white;
+
+    font-family: inherit;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 10px 30px rgba(124, 92, 255, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.cadastro-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 14px 35px rgba(124, 92, 255, 0.28);
+}
+
+.cadastro-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.cadastro-button:disabled {
+    opacity: 0.65;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.cadastro-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    margin-top: 21px;
+
+    color: rgba(255, 255, 255, 0.35);
+
+    font-size: 11px;
+}
+
+.cadastro-footer button {
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #9b82ff;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.cadastro-footer button:hover:not(:disabled) {
+    color: #b7a5ff;
+}
+
+.cadastro-footer button:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.5;
+}
+
+
+/* =========================
+   SECURITY
+========================= */
+
+.cadastro-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-top: 19px;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+    color: rgba(255, 255, 255, 0.28);
+
+    font-size: 10px;
+}
+
+.cadastro-security i {
+    color: #55e0a6;
+
+    font-size: 11px;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 500px) {
+    .cadastro-page {
+        padding: 20px 12px;
+    }
+
+    .cadastro-container {
+        padding: 27px 21px;
+
+        border-radius: 18px;
+    }
+
+    .cadastro-brand img {
+        height: 72px;
+    }
+}
+
+@media (max-width: 350px) {
+    .cadastro-container {
+        padding: 24px 17px;
+    }
+
+    .cadastro-input,
+    .cadastro-button {
+        height: 47px;
+    }
+
+    .cadastro-brand img {
+        height: 65px;
+    }
+}

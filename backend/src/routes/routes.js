@@ -1,223 +1,25 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-
 const router = express.Router();
-
 const auth = require('../middlewares/auth');
 const { Op } = require('sequelize');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-
 const logger = require('../utils/logger');
 const QRCode = require('qrcode');
-const rateLimit = require('express-rate-limit');
-
 const Usuario = require('../models/usuario');
-const Sessao = require('../models/sessao');
-
 const itemPerdido = require('../models/itemPerdido');
 const itemEncontrado = require('../models/itemEncontrado');
 const itemDevolvido = require('../models/itemDevolvido');
-
 const Similaridade = require('../services/similaridadeService');
 const backup = require('../services/backupService');
-
-
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 const { unslugify } = require('../utils/slugify');
+const filtro = require('../middlewares/filtro')
+const { limiter } = require('../utils/limiters')
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 100, // máximo 100 requests por IP
-  message: {
-    error: "Muitas requisições, tente novamente mais tarde."
-  }
-});
-
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 10,
-    message: {
-        erro: "Muitas tentativas de login. Tente novamente mais tarde."
-    }
-});
-
-
-
-router.post('/auth/login', loginLimiter, async (req, res) => {
-  try {
-    const { email, senha } = req.body;
-
-    if (!email || !senha) {
-      req.log.warn('Tentativa de Login sem email ou sem senha');
-
-      return res.status(400).json({
-        erro: 'E-mail e senha são obrigatórios'
-      });
-    }
-
-    const usuario = await Usuario.findByEmail(email);
-
-    if (!usuario) {
-      req.log.warn('Tentativa de Login com credenciais inválidas');
-
-      return res.status(401).json({
-        erro: 'Credenciais inválidas'
-      });
-    }
-
-    if (usuario.ativo === 0) {
-      req.log.warn(
-        `Tentativa de Login de um usuario inativo. ID: ${usuario.id}`
-      );
-
-      return res.status(400).json({
-        erro: 'Este usuário está inativo'
-      });
-    }
-
-    const ok = await Usuario.verificarSenha(
-      senha,
-      usuario.senha
-    );
-
-    if (!ok) {
-      req.log.warn(
-        `Tentativa de Login com credenciais inválidas. ID: ${usuario.id}`
-      );
-
-      return res.status(401).json({
-        erro: 'Credenciais inválidas'
-      });
-    }
-
-    // =====================================================
-    // 1. GERA O JWT
-    // =====================================================
-
-    const token = jwt.sign(
-      {
-        id: usuario.id,
-        nome: usuario.nome,
-        perfil: usuario.perfil
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: '8h',
-        issuer: 'zyrax-lost',
-        audience: 'zyrax-lost-api'
-      }
-    );
-
-    // =====================================================
-    // 2. CRIA O ID DA SESSÃO
-    // =====================================================
-
-    const sessaoId = crypto.randomBytes(32).toString('hex');
-
-    // =====================================================
-    // 3. DEFINE QUANDO A SESSÃO VAI EXPIRAR
-    // =====================================================
-
-    const expiraEm = new Date(
-      Date.now() + 8 * 60 * 60 * 1000
-    );
-
-    // =====================================================
-    // 4. SALVA A SESSÃO NO BANCO
-    // =====================================================
-
-    await Sessao.criar({
-      id: sessaoId,
-      usuarioId: usuario.id,
-      token,
-      expiraEm
-    });
-
-    // =====================================================
-    // 5. ENVIA SOMENTE O ID DA SESSÃO PARA O NAVEGADOR
-    // =====================================================
-
-    res.cookie('sessaoId', sessaoId, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 8 * 60 * 60 * 1000
-  });
-
-    // =====================================================
-    // 6. REGISTRA O LOGIN
-    // =====================================================
-
-    req.log.info(
-      `${usuario.nome} fez login no sistema`
-    );
-
-    // =====================================================
-    // 7. NÃO DEVOLVE O TOKEN
-    // =====================================================
-
-    console.log("Set-Cookie:", res.getHeader("Set-Cookie"));
-    return res.json({
-      usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil,
-        foto: usuario.foto
-      }
-    });
-
-
-  } catch (e) {
-
-    console.error(e)
-
-    req.log.error(
-      { erro: e },
-      'Erro no Login'
-    );
-
-    return res.status(500).json({
-      erro: 'Erro ao fazer Login'
-    });
-  }
-});
-
-router.post("/auth/logout", async (req, res) => {
-    try {
-        const sessaoId = req.cookies?.sessaoId;
-
-        if (sessaoId) {
-            await Sessao.excluir(sessaoId);
-        }
-
-        res.clearCookie("sessaoId", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        });
-
-        return res.status(200).json({
-            mensagem: "Logout realizado com sucesso",
-        });
-
-    } catch (erro) {
-        console.error("Erro ao realizar logout:", erro);
-
-        return res.status(500).json({
-            erro: "Erro ao realizar logout",
-        });
-    }
-});
-
-router.get("/auth/me", auth, (req, res) => {
-    return res.status(200).json(req.usuario);
-});
 
 router.get('/item/retirar/qrcode', async (req, res) => {
   try {
@@ -245,7 +47,7 @@ router.get('/item/retirar/qrcode', async (req, res) => {
     }
 });
 
-router.get("/similaridades", async (req, res) => {
+router.get("/similaridades", limiter, async (req, res) => {
 
   const resultados = await Similaridade.buscarSemelhantes();
 
@@ -253,8 +55,10 @@ router.get("/similaridades", async (req, res) => {
 
 });
 
-router.post('/backup', auth, (req, res) => {
+router.post('/backup', limiter, auth, (req, res) => {
   try{
+    if (req.usuario?.perfil !== "Administrador")
+      return res.status(403).json({ erro: "Acesso restrito" });
     backup.criarBackup();
     res.json({
         ok: true,
@@ -271,16 +75,17 @@ router.post('/backup', auth, (req, res) => {
 // Usuarios
 // ===========================================
 
-router.get('/usuarios', async (req, res) => {
+router.get('/usuarios', limiter, async (req, res) => {
   try {
     res.json(await Usuario.findAll());
   } catch (e) {
-    req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
+    console.error(e)
+    req.log.error(`Erro ao fornecer os dados de usuário`)
     res.status(500).json({ erro: "erro ao fornecer os dados" });
   }
 });
 
-router.get('/usuarios/info/:id', async (req, res) => {
+router.get('/usuarios/info/:id', limiter, async (req, res) => {
   try {
     const infos = await Usuario.getInfos(req.params.id);
     if (infos === null || infos === undefined) {
@@ -289,12 +94,13 @@ router.get('/usuarios/info/:id', async (req, res) => {
     res.json({ infos });
 
   } catch (e) {
-    req.log.error({erro: e},`Erro ao fornecer os dados de usuário`)
+    console.error(e)
+    req.log.error(`Erro ao fornecer os dados de usuário`)
     res.status(500).json({ erro: "erro ao fornecer os dados" });
   }
 });
 
-router.get('/usuarios/:id', async (req, res) => {
+router.get('/usuarios/:id', limiter, async (req, res) => {
   try {
     const usuario = await Usuario.findById(req.params.id);
     if (!usuario) {
@@ -308,7 +114,7 @@ router.get('/usuarios/:id', async (req, res) => {
   }
 });
 
-router.post("/usuarios", async (req, res) => {
+router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
     const { nome, email, senha, turma, perfil, usuarioId } = req.body;
 
@@ -340,7 +146,7 @@ router.post("/usuarios", async (req, res) => {
   }
 });
 
-router.put('/usuarios/:id', auth, async (req, res) => {
+router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
     const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
 
@@ -367,7 +173,7 @@ router.put('/usuarios/:id', auth, async (req, res) => {
   }
 });
 
-router.delete('/usuarios/:id', auth, async (req, res) => {
+router.delete('/usuarios/:id', limiter, auth, async (req, res) => {
   try {
     const ok = await Usuario.delete(req.params.id);
     if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
@@ -383,7 +189,7 @@ router.delete('/usuarios/:id', auth, async (req, res) => {
 // Itens Perdidos
 // ===========================================
 
-router.get('/itens-perdidos', async (req, res) => {
+router.get('/itens-perdidos', limiter, async (req, res) => {
   try{
     res.json(await itemPerdido.findAll())
   } catch(e){
@@ -403,7 +209,7 @@ router.get('/itens-perdidos', async (req, res) => {
 //     res.status(500).json({ erro: "erro ao buscar item" });}
 // })
 
-router.get('/itens-perdidos/:nome', async (req, res) => {
+router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
   try{
     const item = await itemPerdido.findByName(unslugify(req.params.nome));
     if (!item) {
@@ -415,7 +221,7 @@ router.get('/itens-perdidos/:nome', async (req, res) => {
     res.status(500).json({ erro: "erro ao buscar item" });}
 })
 
-router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
+router.post("/itens-perdidos", limiter, auth, upload.single("foto"), setUploadFolder("itens-perdidos"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
@@ -436,7 +242,7 @@ router.post("/itens-perdidos", auth, setUploadFolder("itens-perdidos"), upload.s
   }
 });
 
-router.put( "/itens-perdidos/:id", auth, setUploadFolder("itens-perdidos"), upload.single("foto"), async (req, res) => {
+router.put( "/itens-perdidos/:id", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -470,7 +276,7 @@ router.put( "/itens-perdidos/:id", auth, setUploadFolder("itens-perdidos"), uplo
 );
 
 
-router.delete("/itens-perdidos/:id", async (req, res) => {
+router.delete("/itens-perdidos/:id", limiter, async (req, res) => {
   try {
     const item = await itemPerdido.findById(req.params.id);
     if (!item) {
@@ -490,7 +296,7 @@ router.delete("/itens-perdidos/:id", async (req, res) => {
 // Itens Encontrados
 // ===========================================
 
-router.get('/itens-encontrados', async (req, res) => {
+router.get('/itens-encontrados', limiter, async (req, res) => {
   try{
     res.json(await itemEncontrado.findAll())
   } catch(e){
@@ -511,7 +317,7 @@ router.get('/itens-encontrados', async (req, res) => {
 //     res.status(500).json({ erro: "Erro ao buscar item" });}
 // })
 
-router.get('/itens-encontrados/:nome', async (req, res) => {
+router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
   try{
     console.log(unslugify(req.params.nome))
     const item = await itemEncontrado.findByName(unslugify(req.params.nome));
@@ -524,7 +330,7 @@ router.get('/itens-encontrados/:nome', async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
-router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+router.post("/itens-encontrados", limiter, auth, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     req.body.pessoa_encontrou_id = req.usuario.id
     // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
@@ -549,7 +355,7 @@ router.post("/itens-encontrados", auth, setUploadFolder("itens-encontrados"), up
   }
 });
 
-router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), upload.single("foto"), async (req, res) => {
+router.put( "/itens-encontrados/:id", limiter, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
     try {
         if (req.body.pessoa_encontrou_id !== req.usuario.id) {
         return res.status(403).json({ erro: "Acesso negado" });
@@ -587,7 +393,7 @@ router.put( "/itens-encontrados/:id", setUploadFolder("itens-encontrados"), uplo
 );
 
 
-router.delete("/itens-encontrados/:id", auth, async (req, res) => {
+router.delete("/itens-encontrados/:id", limiter, auth, async (req, res) => {
   try {
     const item = await itemEncontrado.findById(req.params.id);
     if (!item) {
@@ -607,7 +413,7 @@ router.delete("/itens-encontrados/:id", auth, async (req, res) => {
 // Itens Devolvidos
 // ===========================================
 
-router.get('/itens-devolvidos', async (req, res) => {
+router.get('/itens-devolvidos', limiter, async (req, res) => {
   try{
     res.json(await itemDevolvido.findAll())
   } catch(e){
@@ -616,7 +422,7 @@ router.get('/itens-devolvidos', async (req, res) => {
   }
 })
 
-router.get('/itens-devolvidos/:id', async (req, res) => {
+router.get('/itens-devolvidos/:id', limiter, async (req, res) => {
   try{
     const item = await itemDevolvido.findById(req.params.id);
     if (!item) {
@@ -629,7 +435,7 @@ router.get('/itens-devolvidos/:id', async (req, res) => {
   }
 })
 
-router.post("/itens-devolvidos", async (req, res) => {
+router.post("/itens-devolvidos", limiter, filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     const item = await itemDevolvido.create({
       ...req.body,
@@ -647,7 +453,7 @@ router.post("/itens-devolvidos", async (req, res) => {
   }
 });
 
-router.put( "/itens-devolvidos/:id", async (req, res) => {
+router.put( "/itens-devolvidos/:id", limiter, auth, filtro(["titulo","descricao","local"]), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -678,7 +484,7 @@ router.put( "/itens-devolvidos/:id", async (req, res) => {
 );
 
 
-router.delete("/itens-devolvidos/:id", auth, async (req, res) => {
+router.delete("/itens-devolvidos/:id", limiter, auth, async (req, res) => {
   try {
     const item = await itemDevolvido.findById(req.params.id);
     if (!item) {

@@ -230,11 +230,18 @@ function Login() {
 
                 <div className="login-footer">
 
-                    <i className="fa-solid fa-shield-halved"></i>
-
                     <span>
-                        Seus dados são protegidos com segurança.
+                        Ainda não tem uma conta?
                     </span>
+
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => navigate("/cadastro")}
+                        disabled={carregando}
+                    >
+                        Cadastre-se Já!
+                    </button>
 
                 </div>
 
