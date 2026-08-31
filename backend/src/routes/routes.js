@@ -140,9 +140,9 @@ router.get('/usuarios/social/:username', limiter, async (req, res) => {
 
 router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
-    const { nome, email, senha, turma, perfil, usuarioId } = req.body;
+    const { nome, email, username, senha, turma, perfil} = req.body;
 
-    if (!nome || !email || !senha || !turma) {
+    if (!nome || !email || !username || !senha || !turma) {
       return res.status(400).json({
         erro: "Nome, turma, email e senha são obrigatórios"
       });
@@ -151,10 +151,10 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
     const novoUsuario = await Usuario.create({
       nome,
       email,
+      username,
       senha,
       turma,
       perfil,
-      usuarioId
     });
 
     req.log.info(`Novo usuario cadastrado: ${novoUsuario.nome}`)
@@ -165,6 +165,8 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
     if (e.message?.includes("UNIQUE")) {
       return res.status(400).json({ erro: "E-mail já cadastrado" });
     }
+
+    console.error(e)
     // req.log.error({erro: e},`${req.usuario.nome} tentou criar um usuário`)
     return res.status(500).json({ erro: "Erro ao criar usuário" });
   }

@@ -6,6 +6,7 @@ import { api, API_URL } from "../services/api";
 import "../style/pages/ItemDetalhes.css";
 import Modal from "../components/Modal";
 import slugify from "../utils/slugify";
+import { Link } from "react-router-dom";
 
 function ItemDetalhes() {
   const { tipo, id } = useParams();
@@ -275,11 +276,13 @@ function ItemDetalhes() {
               <div className="item-user">
                 <div className="user-avatar">{primeiraLetra}</div>
 
-                <div>
-                  <span>Publicado por</span>
+                <Link className="Link" to={`/${item.pessoa?.username}`}>
+                  <div>
+                    <span>Publicado por</span>
 
-                  <strong>{item.pessoa?.nome || "Usuário"}</strong>
-                </div>
+                    <strong>{item.pessoa?.nome || "Usuário"}</strong>
+                  </div>
+                </Link>
               </div>
 
               {/* =========================

@@ -8,6 +8,7 @@ function Cadastro() {
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("")
     const [senha, setSenha] = useState("");
     const [confirmarSenha, setConfirmarSenha] = useState("");
     const [turma, setTurma] = useState("");
@@ -31,6 +32,7 @@ function Cadastro() {
         if (
             !nomeLimpo ||
             !emailLimpo ||
+            !username ||
             !senha ||
             !confirmarSenha ||
             !turma
@@ -62,6 +64,7 @@ function Cadastro() {
                 body: JSON.stringify({
                     nome: nomeLimpo,
                     email: emailLimpo,
+                    username: username,
                     senha,
                     turma
                 })
@@ -79,6 +82,7 @@ function Cadastro() {
 
             setNome("");
             setEmail("");
+            setUsername("");
             setSenha("");
             setConfirmarSenha("");
             setTurma("");
@@ -172,6 +176,29 @@ function Cadastro() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 autoComplete="email"
+                                disabled={carregando}
+                                required
+                            />
+
+                        </div>
+
+                    </div>
+
+                    <div className="cadastro-field">
+
+                        <label htmlFor="Username">
+                            Username
+                        </label>
+
+                        <div className="cadastro-input">
+
+                            <input
+                                id="username"
+                                type="text"
+                                placeholder="usuario123"
+                                value={username}
+                                onChange={(e) => setUsername  (e.target.value)}
+                                autoComplete="username"
                                 disabled={carregando}
                                 required
                             />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import slugify from "../utils/slugify";
 
 import Navbar from "../components/Navbar";
 import { API_URL } from "../services/api";
@@ -11,13 +12,129 @@ function Perfil() {
     const { username } = useParams();
     const navigate = useNavigate();
 
+    /*
+     * =========================
+     * USUÁRIO DO PERFIL
+     * =========================
+     */
+
     const [usuario, setUsuario] = useState(null);
+
+    /*
+     * =========================
+     * USUÁRIO LOGADO
+     * =========================
+     */
+
+    const [usuarioLogado, setUsuarioLogado] = useState(null);
+
+    /*
+     * =========================
+     * PUBLICAÇÕES
+     * =========================
+     */
 
     const [itensPerdidos, setItensPerdidos] = useState([]);
     const [itensEncontrados, setItensEncontrados] = useState([]);
 
+    /*
+     * =========================
+     * ESTADOS
+     * =========================
+     */
+
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
+
+    const [editandoPerfil, setEditandoPerfil] = useState(false);
+    const [salvandoPerfil, setSalvandoPerfil] = useState(false);
+    const [erroEdicao, setErroEdicao] = useState("");
+
+    /*
+     * =========================
+     * FUNÇÃO PARA OBTER ID
+     * =========================
+     */
+
+    function obterId(objeto) {
+        if (!objeto) {
+            return null;
+        }
+
+        return objeto.id ?? objeto._id ?? null;
+    }
+
+    /*
+     * =========================
+     * VERIFICAR SE É O PRÓPRIO PERFIL
+     * =========================
+     *
+     * A comparação é feita pelo ID.
+     */
+
+    const podeEditarPerfil =
+        usuarioLogado &&
+        usuario &&
+        obterId(usuarioLogado) &&
+        obterId(usuario) &&
+        String(obterId(usuarioLogado)) ===
+            String(obterId(usuario));
+
+    /*
+     * =========================
+     * CARREGAR USUÁRIO LOGADO
+     * =========================
+     */
+
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarUsuarioLogado() {
+            try {
+                const response = await fetch(
+                    `${API_URL}/auth/me`,
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                /*
+                 * Se não estiver autenticado,
+                 * simplesmente não existe usuário logado.
+                 */
+
+                if (!response.ok) {
+                    if (ativo) {
+                        setUsuarioLogado(null);
+                    }
+
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (ativo) {
+                    setUsuarioLogado(data);
+                }
+            } catch (error) {
+                console.error(
+                    "Erro ao carregar usuário logado:",
+                    error
+                );
+
+                if (ativo) {
+                    setUsuarioLogado(null);
+                }
+            }
+        }
+
+        carregarUsuarioLogado();
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
 
     /*
      * =========================
@@ -34,7 +151,9 @@ function Perfil() {
                 setErro("");
 
                 if (!username?.trim()) {
-                    throw new Error("Usuário não informado.");
+                    throw new Error(
+                        "Usuário não informado."
+                    );
                 }
 
                 const usernameNormalizado =
@@ -59,9 +178,13 @@ function Perfil() {
                         )}`
                     ),
 
-                    fetch(`${API_URL}/itens-perdidos`),
+                    fetch(
+                        `${API_URL}/itens-perdidos`
+                    ),
 
-                    fetch(`${API_URL}/itens-encontrados`)
+                    fetch(
+                        `${API_URL}/itens-encontrados`
+                    )
                 ]);
 
                 const usuarioData =
@@ -82,21 +205,21 @@ function Perfil() {
                 if (!usuarioResponse.ok) {
                     throw new Error(
                         usuarioData.erro ||
-                        "Não foi possível encontrar o usuário."
+                            "Não foi possível encontrar o usuário."
                     );
                 }
 
                 if (!perdidosResponse.ok) {
                     throw new Error(
                         perdidosData.erro ||
-                        "Não foi possível carregar os itens perdidos."
+                            "Não foi possível carregar os itens perdidos."
                     );
                 }
 
                 if (!encontradosResponse.ok) {
                     throw new Error(
                         encontradosData.erro ||
-                        "Não foi possível carregar os itens encontrados."
+                            "Não foi possível carregar os itens encontrados."
                     );
                 }
 
@@ -110,11 +233,15 @@ function Perfil() {
                  * Garante que as respostas sejam arrays.
                  */
 
-                const perdidos = Array.isArray(perdidosData)
+                const perdidos = Array.isArray(
+                    perdidosData
+                )
                     ? perdidosData
                     : [];
 
-                const encontrados = Array.isArray(encontradosData)
+                const encontrados = Array.isArray(
+                    encontradosData
+                )
                     ? encontradosData
                     : [];
 
@@ -122,30 +249,12 @@ function Perfil() {
                  * =========================
                  * FILTRAR PUBLICAÇÕES
                  * =========================
-                 *
-                 * Seus itens possuem esta estrutura:
-                 *
-                 * {
-                 *     titulo: "...",
-                 *     pessoa_perdeu: {
-                 *         username: "pietropardim"
-                 *     }
-                 * }
-                 *
-                 * ou:
-                 *
-                 * {
-                 *     titulo: "...",
-                 *     pessoa_encontrou: {
-                 *         username: "pietropardim"
-                 *     }
-                 * }
-                 *
-                 * Portanto, não devemos procurar
-                 * usuarioId.
                  */
 
-                const pertenceAoUsuario = (item, tipo) => {
+                const pertenceAoUsuario = (
+                    item,
+                    tipo
+                ) => {
                     const pessoa =
                         tipo === "perdido"
                             ? item.pessoa_perdeu
@@ -155,7 +264,8 @@ function Perfil() {
                         pessoa?.username;
 
                     if (
-                        typeof usernamePublicacao !== "string"
+                        typeof usernamePublicacao !==
+                        "string"
                     ) {
                         return false;
                     }
@@ -169,7 +279,7 @@ function Perfil() {
                 };
 
                 /*
-                 * Filtra itens perdidos.
+                 * Itens perdidos.
                  */
 
                 const meusItensPerdidos =
@@ -181,7 +291,7 @@ function Perfil() {
                     );
 
                 /*
-                 * Filtra itens encontrados.
+                 * Itens encontrados.
                  */
 
                 const meusItensEncontrados =
@@ -192,9 +302,13 @@ function Perfil() {
                         )
                     );
 
-                setItensPerdidos(meusItensPerdidos);
-                setItensEncontrados(meusItensEncontrados);
+                setItensPerdidos(
+                    meusItensPerdidos
+                );
 
+                setItensEncontrados(
+                    meusItensEncontrados
+                );
             } catch (error) {
                 console.error(
                     "Erro ao carregar perfil:",
@@ -207,9 +321,8 @@ function Perfil() {
 
                 setErro(
                     error?.message ||
-                    "Ocorreu um erro ao carregar o perfil."
+                        "Ocorreu um erro ao carregar o perfil."
                 );
-
             } finally {
                 if (ativo) {
                     setCarregando(false);
@@ -224,7 +337,6 @@ function Perfil() {
         };
     }, [username]);
 
-
     /*
      * =========================
      * JUNTAR PUBLICAÇÕES
@@ -232,15 +344,21 @@ function Perfil() {
      */
 
     const itens = useMemo(() => {
-        const perdidos = itensPerdidos.map((item) => ({
-            ...item,
-            tipo: "perdido"
-        }));
+        const perdidos =
+            itensPerdidos.map(
+                (item) => ({
+                    ...item,
+                    tipo: "perdido"
+                })
+            );
 
-        const encontrados = itensEncontrados.map((item) => ({
-            ...item,
-            tipo: "encontrado"
-        }));
+        const encontrados =
+            itensEncontrados.map(
+                (item) => ({
+                    ...item,
+                    tipo: "encontrado"
+                })
+            );
 
         return [
             ...perdidos,
@@ -266,7 +384,6 @@ function Perfil() {
         itensEncontrados
     ]);
 
-
     /*
      * =========================
      * UTILITÁRIOS
@@ -284,39 +401,69 @@ function Perfil() {
     }
 
     function obterFotoUsuario() {
-    const foto = usuario?.foto;
+        const foto = usuario?.foto;
 
-    if (!foto || typeof foto !== "string") {
-        return null;
+        if (
+            !foto ||
+            typeof foto !== "string"
+        ) {
+            return null;
+        }
+
+        const fotoLimpa = foto.trim();
+
+        if (!fotoLimpa) {
+            return null;
+        }
+
+        /*
+         * Já é uma URL completa.
+         */
+
+        if (
+            fotoLimpa.startsWith(
+                "http://"
+            ) ||
+            fotoLimpa.startsWith(
+                "https://"
+            )
+        ) {
+            return fotoLimpa;
+        }
+
+        /*
+         * Já possui /uploads.
+         */
+
+        if (
+            fotoLimpa.startsWith(
+                "/uploads/"
+            )
+        ) {
+            return `${API_URL}${fotoLimpa}`;
+        }
+
+        /*
+         * Possui uploads/ sem a barra inicial.
+         */
+
+        if (
+            fotoLimpa.startsWith(
+                "uploads/"
+            )
+        ) {
+            return `${API_URL}/${fotoLimpa}`;
+        }
+
+        /*
+         * Apenas o caminho/nome da foto.
+         */
+
+        return `${API_URL}/uploads/${fotoLimpa.replace(
+            /^\/+/,
+            ""
+        )}`;
     }
-
-    const fotoLimpa = foto.trim();
-
-    if (!fotoLimpa) {
-        return null;
-    }
-
-    // Já é uma URL completa
-    if (
-        fotoLimpa.startsWith("http://") ||
-        fotoLimpa.startsWith("https://")
-    ) {
-        return fotoLimpa;
-    }
-
-    // Já possui o caminho /uploads
-    if (fotoLimpa.startsWith("/uploads/")) {
-        return `${API_URL}${fotoLimpa}`;
-    }
-
-    // Possui "uploads/" sem a barra inicial
-    if (fotoLimpa.startsWith("uploads/")) {
-        return `${API_URL}/${fotoLimpa}`;
-    }
-
-    // Apenas o caminho/nome da foto
-    return `${API_URL}/uploads/${fotoLimpa.replace(/^\/+/, "")}`;
-}
 
     function obterFotoItem(item) {
         const foto =
@@ -325,13 +472,20 @@ function Perfil() {
             item.foto_url ||
             item.imagem_url;
 
-        if (!foto) {
+        if (
+            !foto ||
+            typeof foto !== "string"
+        ) {
             return null;
         }
 
         if (
-            foto.startsWith("http://") ||
-            foto.startsWith("https://")
+            foto.startsWith(
+                "http://"
+            ) ||
+            foto.startsWith(
+                "https://"
+            )
         ) {
             return foto;
         }
@@ -353,11 +507,6 @@ function Perfil() {
             return "Data não informada";
         }
 
-        /*
-         * Se já vier como data completa,
-         * tenta converter diretamente.
-         */
-
         const dataFormatada =
             new Date(
                 data.includes("T")
@@ -378,6 +527,171 @@ function Perfil() {
         );
     }
 
+    /*
+     * =========================
+     * ABRIR EDIÇÃO
+     * =========================
+     */
+
+    function abrirEdicaoPerfil() {
+        if (!podeEditarPerfil) {
+            return;
+        }
+
+        setErroEdicao("");
+        setEditandoPerfil(true);
+    }
+
+    /*
+     * =========================
+     * SALVAR PERFIL
+     * =========================
+     */
+
+    async function salvarPerfil(e) {
+        e.preventDefault();
+
+        /*
+         * Segurança adicional no frontend.
+         */
+
+        if (!podeEditarPerfil) {
+            return;
+        }
+
+        try {
+            setSalvandoPerfil(true);
+            setErroEdicao("");
+
+            const form =
+                new FormData(
+                    e.currentTarget
+                );
+
+            const nome =
+                form.get("nome")?.toString().trim();
+
+            const email =
+                form.get("email")?.toString().trim();
+
+            const turma =
+                form.get("turma")?.toString().trim();
+
+            if (!nome) {
+                setErroEdicao(
+                    "Informe seu nome."
+                );
+
+                return;
+            }
+
+            if (!email) {
+                setErroEdicao(
+                    "Informe seu e-mail."
+                );
+
+                return;
+            }
+
+            const id =
+                obterId(usuarioLogado);
+
+            if (!id) {
+                throw new Error(
+                    "Não foi possível identificar o usuário."
+                );
+            }
+
+            /*
+             * Apenas campos que o usuário
+             * pode alterar.
+             *
+             * Não enviamos:
+             * - id
+             * - username
+             * - perfil
+             * - ativo
+             * - coins
+             * - usuarioId
+             */
+
+            const dados = {
+                nome,
+                email,
+                turma
+            };
+
+            const response =
+                await fetch(
+                    `${API_URL}/usuarios/${id}`,
+                    {
+                        method: "PUT",
+                        credentials: "include",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify(
+                            dados
+                        )
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.erro ||
+                        "Não foi possível atualizar seus dados."
+                );
+            }
+
+            /*
+             * Atualiza os dados exibidos
+             * no perfil.
+             */
+
+            setUsuario((atual) => ({
+                ...atual,
+                ...data,
+                nome,
+                email,
+                turma
+            }));
+
+            /*
+             * Atualiza também o usuário logado.
+             */
+
+            setUsuarioLogado(
+                (atual) => ({
+                    ...atual,
+                    ...data,
+                    nome,
+                    email,
+                    turma
+                })
+            );
+
+            setEditandoPerfil(false);
+
+        } catch (error) {
+            console.error(
+                "Erro ao atualizar perfil:",
+                error
+            );
+
+            setErroEdicao(
+                error?.message ||
+                    "Erro ao atualizar perfil."
+            );
+        } finally {
+            setSalvandoPerfil(false);
+        }
+    }
 
     /*
      * =========================
@@ -418,12 +732,14 @@ function Perfil() {
 
                         <div className="perfil-skeleton-posts">
 
-                            {[1, 2].map((item) => (
-                                <div
-                                    className="perfil-item-skeleton skeleton"
-                                    key={item}
-                                />
-                            ))}
+                            {[1, 2].map(
+                                (item) => (
+                                    <div
+                                        className="perfil-item-skeleton skeleton"
+                                        key={item}
+                                    />
+                                )
+                            )}
 
                         </div>
 
@@ -433,7 +749,6 @@ function Perfil() {
             </>
         );
     }
-
 
     /*
      * =========================
@@ -488,7 +803,6 @@ function Perfil() {
         );
     }
 
-
     /*
      * =========================
      * PERFIL
@@ -522,6 +836,7 @@ function Perfil() {
 
                     <section className="perfil-card">
 
+                        {/*
                         <div className="perfil-avatar">
 
                             {obterFotoUsuario() ? (
@@ -538,50 +853,65 @@ function Perfil() {
                             )}
 
                         </div>
-
+                        */}
 
                         <div className="perfil-info">
-
-                            <span className="perfil-eyebrow">
-                                Perfil de usuário
-                            </span>
 
                             <h1>
                                 {obterNomeUsuario()}
                             </h1>
 
-                            {usuario?.username && (
-                                <p className="perfil-username">
+                            <div className="container-infos">
 
-                                    <i className="fa-solid fa-at"></i>
+                                {usuario?.username && (
+                                    <p className="perfil-username">
+                                        @{usuario.username}
+                                    </p>
+                                )}
 
-                                    {usuario.username}
+                                {usuario?.turma && (
+                                    <p className="perfil-turma">
+                                        {usuario.turma}
+                                    </p>
+                                )}
 
-                                </p>
-                            )}
+                                {usuario?.coins !==
+                                    undefined &&
+                                    usuario?.coins !==
+                                        null && (
+                                        <p className="coins">
+                                            <i className="bi bi-coin"></i>
+                                            {usuario.coins}
+                                        </p>
+                                    )}
 
-                            {usuario?.turma && (
-                                <p className="perfil-turma">
-
-                                    <i className="fa-solid fa-graduation-cap"></i>
-
-                                    {usuario.turma}
-
-                                </p>
-                            )}
+                            </div>
 
                             {usuario?.titulo && (
-                                <p className="perfil-titulo">
-
-                                    <i className="fa-solid fa-medal"></i>
-
+                                <p className="user-titulo">
                                     {usuario.titulo}
-
                                 </p>
                             )}
 
                         </div>
 
+                        {/* =========================
+                            BOTÃO EDITAR PERFIL
+                        ========================= */}
+
+                        {podeEditarPerfil && (
+                            <button
+                                type="button"
+                                className="perfil-edit-button"
+                                onClick={
+                                    abrirEdicaoPerfil
+                                }
+                            >
+                                <i className="fa-solid fa-pen"></i>
+
+                                Editar perfil
+                            </button>
+                        )}
 
                         {/* =========================
                             ESTATÍSTICAS
@@ -604,7 +934,9 @@ function Perfil() {
                             <div className="perfil-stat lost">
 
                                 <strong>
-                                    {itensPerdidos.length}
+                                    {
+                                        itensPerdidos.length
+                                    }
                                 </strong>
 
                                 <span>
@@ -616,7 +948,9 @@ function Perfil() {
                             <div className="perfil-stat found">
 
                                 <strong>
-                                    {itensEncontrados.length}
+                                    {
+                                        itensEncontrados.length
+                                    }
                                 </strong>
 
                                 <span>
@@ -629,7 +963,6 @@ function Perfil() {
 
                     </section>
 
-
                     {/* =========================
                         PUBLICAÇÕES
                     ========================= */}
@@ -637,10 +970,6 @@ function Perfil() {
                     <header className="perfil-header">
 
                         <div>
-
-                            <span className="perfil-section-eyebrow">
-                                Atividade
-                            </span>
 
                             <h2>
                                 Publicações
@@ -654,7 +983,6 @@ function Perfil() {
                         </div>
 
                     </header>
-
 
                     {/* =========================
                         SEM PUBLICAÇÕES
@@ -685,162 +1013,183 @@ function Perfil() {
 
                         <div className="perfil-posts">
 
-                            {itens.map((item) => {
+                            {itens.map(
+                                (item) => {
 
-                                const foto =
-                                    obterFotoItem(item);
+                                    const foto =
+                                        obterFotoItem(
+                                            item
+                                        );
 
-                                const perdido =
-                                    item.tipo === "perdido";
+                                    const perdido =
+                                        item.tipo ===
+                                        "perdido";
 
-                                return (
+                                    const itemId =
+                                        item.id ??
+                                        item._id;
 
-                                    <article
-                                        className="perfil-post"
-                                        key={`${item.tipo}-${item.id ?? item._id}`}
-                                        onClick={() =>
-                                            navigate(
-                                                `/item/${item.tipo}/${item.id ?? item._id}`
-                                            )
-                                        }
-                                        role="button"
-                                        tabIndex={0}
-                                        onKeyDown={(e) => {
+                                    return (
 
-                                            if (
-                                                e.key === "Enter" ||
-                                                e.key === " "
-                                            ) {
+                                        <article
+                                            className="perfil-post"
+                                            key={`${item.tipo}-${itemId}`}
+                                            onClick={() =>
                                                 navigate(
-                                                    `/item/${item.tipo}/${item.id ?? item._id}`
-                                                );
+                                                    `/item/${item.tipo}?q=${slugify(
+                                                        item.titulo ||
+                                                            ""
+                                                    )}`
+                                                )
                                             }
+                                            role="button"
+                                            tabIndex={0}
+                                            onKeyDown={(
+                                                e
+                                            ) => {
 
-                                        }}
-                                    >
+                                                if (
+                                                    e.key ===
+                                                        "Enter" ||
+                                                    e.key ===
+                                                        " "
+                                                ) {
+                                                    e.preventDefault();
 
-                                        {/* =========================
-                                            IMAGEM
-                                        ========================= */}
+                                                    navigate(
+                                                        `/item/${item.tipo}/${itemId}`
+                                                    );
+                                                }
 
-                                        <div
-                                            className={
-                                                `perfil-post-image ${perdido
-                                                    ? "perfil-lost-image"
-                                                    : "perfil-found-image"
-                                                }`
-                                            }
+                                            }}
                                         >
 
-                                            {foto ? (
+                                            {/* =========================
+                                                IMAGEM
+                                            ========================= */}
 
-                                                <img
-                                                    src={foto}
-                                                    alt={
-                                                        item.titulo ||
-                                                        "Item publicado"
-                                                    }
-                                                    loading="lazy"
-                                                />
-
-                                            ) : (
-
-                                                <div className="perfil-image-placeholder">
-
-                                                    <i
-                                                        className={
-                                                            perdido
-                                                                ? "fa-solid fa-magnifying-glass"
-                                                                : "fa-solid fa-hand-holding-heart"
-                                                        }
-                                                    />
-
-                                                </div>
-
-                                            )}
-
-                                            <span
+                                            <div
                                                 className={
-                                                    `perfil-status ${perdido
-                                                        ? "perfil-lost-status"
-                                                        : "perfil-found-status"
+                                                    `perfil-post-image ${
+                                                        perdido
+                                                            ? "perfil-lost-image"
+                                                            : "perfil-found-image"
                                                     }`
                                                 }
                                             >
 
-                                                <i
+                                                {foto ? (
+
+                                                    <img
+                                                        src={
+                                                            foto
+                                                        }
+                                                        alt={
+                                                            item.titulo ||
+                                                            "Item publicado"
+                                                        }
+                                                        loading="lazy"
+                                                    />
+
+                                                ) : (
+
+                                                    <div className="perfil-image-placeholder">
+
+                                                        <i
+                                                            className={
+                                                                perdido
+                                                                    ? "fa-solid fa-magnifying-glass"
+                                                                    : "fa-solid fa-hand-holding-heart"
+                                                            }
+                                                        />
+
+                                                    </div>
+
+                                                )}
+
+                                                <span
                                                     className={
-                                                        perdido
-                                                            ? "fa-solid fa-circle-exclamation"
-                                                            : "fa-solid fa-circle-check"
+                                                        `perfil-status ${
+                                                            perdido
+                                                                ? "perfil-lost-status"
+                                                                : "perfil-found-status"
+                                                        }`
                                                     }
-                                                />
+                                                >
 
-                                                {perdido
-                                                    ? "Perdido"
-                                                    : "Encontrado"}
+                                                    <i
+                                                        className={
+                                                            perdido
+                                                                ? "fa-solid fa-circle-exclamation"
+                                                                : "fa-solid fa-circle-check"
+                                                        }
+                                                    />
 
-                                            </span>
-
-                                        </div>
-
-
-                                        {/* =========================
-                                            CONTEÚDO
-                                        ========================= */}
-
-                                        <div className="perfil-post-content">
-
-                                            <span className="perfil-category">
-
-                                                {item.categoria ||
-                                                    "Outros"}
-
-                                            </span>
-
-                                            <h3>
-
-                                                {item.titulo ||
-                                                    "Item sem título"}
-
-                                            </h3>
-
-                                            <p>
-
-                                                {item.descricao ||
-                                                    "Sem descrição."}
-
-                                            </p>
-
-
-                                            <div className="perfil-post-info">
-
-                                                <span>
-
-                                                    <i className="fa-solid fa-location-dot"></i>
-
-                                                    {item.local ||
-                                                        "Local não informado"}
-
-                                                </span>
-
-                                                <span>
-
-                                                    <i className="fa-regular fa-calendar"></i>
-
-                                                    {obterData(item)}
+                                                    {perdido
+                                                        ? "Perdido"
+                                                        : "Encontrado"}
 
                                                 </span>
 
                                             </div>
 
-                                        </div>
+                                            {/* =========================
+                                                CONTEÚDO
+                                            ========================= */}
 
-                                    </article>
+                                            <div className="perfil-post-content">
 
-                                );
+                                                <span className="perfil-category">
 
-                            })}
+                                                    {item.categoria ||
+                                                        "Outros"}
+
+                                                </span>
+
+                                                <h3>
+
+                                                    {item.titulo ||
+                                                        "Item sem título"}
+
+                                                </h3>
+
+                                                <p>
+
+                                                    {item.descricao ||
+                                                        "Sem descrição."}
+
+                                                </p>
+
+                                                <div className="perfil-post-info">
+
+                                                    <span>
+
+                                                        <i className="fa-solid fa-location-dot"></i>
+
+                                                        {item.local ||
+                                                            "Local não informado"}
+
+                                                    </span>
+
+                                                    <span>
+
+                                                        <i className="fa-regular fa-calendar"></i>
+
+                                                        {obterData(
+                                                            item
+                                                        )}
+
+                                                    </span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </article>
+
+                                    );
+                                }
+                            )}
 
                         </div>
 
@@ -849,6 +1198,236 @@ function Perfil() {
                 </div>
 
             </main>
+
+            {/* ==================================================
+                MODAL — EDITAR PERFIL
+            ================================================== */}
+
+            {editandoPerfil &&
+                podeEditarPerfil && (
+
+                    <div
+                        className="perfil-modal-overlay"
+                        onClick={() => {
+                            if (
+                                !salvandoPerfil
+                            ) {
+                                setEditandoPerfil(
+                                    false
+                                );
+                            }
+                        }}
+                    >
+
+                        <div
+                            className="perfil-modal"
+                            onClick={(e) =>
+                                e.stopPropagation()
+                            }
+                        >
+
+                            {/* =========================
+                                CABEÇALHO DO MODAL
+                            ========================= */}
+
+                            <div className="perfil-modal-header">
+
+                                <div>
+
+                                    <h2>
+                                        Editar perfil
+                                    </h2>
+
+                                    <p>
+                                        Atualize suas informações pessoais.
+                                    </p>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setEditandoPerfil(
+                                            false
+                                        )
+                                    }
+                                    disabled={
+                                        salvandoPerfil
+                                    }
+                                >
+                                    <i className="fa-solid fa-xmark"></i>
+                                </button>
+
+                            </div>
+
+                            {/* =========================
+                                FORMULÁRIO
+                            ========================= */}
+
+                            <form
+                                onSubmit={
+                                    salvarPerfil
+                                }
+                            >
+
+                                {erroEdicao && (
+                                    <div className="perfil-modal-error">
+
+                                        <i className="fa-solid fa-circle-exclamation"></i>
+
+                                        <span>
+                                            {
+                                                erroEdicao
+                                            }
+                                        </span>
+
+                                    </div>
+                                )}
+
+                                <div className="perfil-form-group">
+
+                                    <label htmlFor="perfil-nome">
+                                        Nome
+                                    </label>
+
+                                    <input
+                                        id="perfil-nome"
+                                        type="text"
+                                        name="nome"
+                                        defaultValue={
+                                            usuario?.nome ||
+                                            ""
+                                        }
+                                        autoComplete="name"
+                                        required
+                                        disabled={
+                                            salvandoPerfil
+                                        }
+                                    />
+
+                                </div>
+
+                                <div className="perfil-form-group">
+
+                                    <label htmlFor="perfil-email">
+                                        E-mail
+                                    </label>
+
+                                    <input
+                                        id="perfil-email"
+                                        type="email"
+                                        name="email"
+                                        defaultValue={
+                                            usuario?.email ||
+                                            ""
+                                        }
+                                        autoComplete="email"
+                                        required
+                                        disabled={
+                                            salvandoPerfil
+                                        }
+                                    />
+
+                                </div>
+
+                                <div className="perfil-form-group">
+
+                                    <label htmlFor="perfil-turma">
+                                        Turma
+                                    </label>
+
+                                    <input
+                                        id="perfil-turma"
+                                        type="text"
+                                        name="turma"
+                                        defaultValue={
+                                            usuario?.turma ||
+                                            ""
+                                        }
+                                        disabled={
+                                            salvandoPerfil
+                                        }
+                                    />
+
+                                </div>
+
+                                {/* =========================
+                                    INFORMAÇÕES NÃO EDITÁVEIS
+                                ========================= */}
+
+                                <div className="perfil-form-readonly">
+
+                                    <div>
+
+                                        <span>
+                                            Usuário
+                                        </span>
+
+                                        <strong>
+                                            @
+                                            {
+                                                usuario?.username
+                                            }
+                                        </strong>
+
+                                    </div>
+
+                                    <small>
+                                        O nome de usuário não pode ser alterado.
+                                    </small>
+
+                                </div>
+
+                                {/* =========================
+                                    AÇÕES
+                                ========================= */}
+
+                                <div className="perfil-modal-actions">
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setEditandoPerfil(
+                                                false
+                                            )
+                                        }
+                                        disabled={
+                                            salvandoPerfil
+                                        }
+                                    >
+                                        Cancelar
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            salvandoPerfil
+                                        }
+                                    >
+                                        {salvandoPerfil ? (
+                                            <>
+                                                <i className="fa-solid fa-spinner fa-spin"></i>
+
+                                                Salvando...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="fa-solid fa-check"></i>
+
+                                                Salvar alterações
+                                            </>
+                                        )}
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+                )}
+
         </>
     );
 }

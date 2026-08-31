@@ -108,7 +108,7 @@ const Usuario = {
       await ready;
 
       const rows = await query(
-          `SELECT coins, titulo FROM usuarios WHERE id = ?`,
+          `SELECT coins, titulo, username FROM usuarios WHERE id = ?`,
           [id]
       );
 
@@ -120,7 +120,8 @@ const Usuario = {
 
       return {
           coins: user.coins,
-          titulo: user.titulo
+          titulo: user.titulo,
+          username: user.username
       };
   },
 

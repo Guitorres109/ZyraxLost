@@ -104,6 +104,10 @@
 ========================= */
 
 .perfil-info {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
     min-width: 0;
     flex: 1;
 }
@@ -139,17 +143,20 @@
     white-space: nowrap;
 }
 
-.perfil-email,
-.perfil-turma {
+.container-infos{
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: flex-start;
+    gap: 20px;
+}
 
-    margin: 7px 0 0;
+.perfil-username{
+    color: white;
+}
 
+.perfil-email,
+.perfil-turma {
     color: rgba(255, 255, 255, 0.42);
-
-    font-size: 11px;
 }
 
 .perfil-email i,

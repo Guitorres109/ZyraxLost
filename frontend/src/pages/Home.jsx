@@ -213,7 +213,7 @@ function Home() {
                                 pela comunidade escolar.
                             </p>
                         </div>
-                        <Link to={"/publicar"}>
+                        <Link to={"/publicar"} title="Publicar um item">
                             <button className="new-post-button">
                                 <i className="bi bi-plus-lg"></i>
                                 Publicar item
@@ -410,17 +410,20 @@ function PostCard({ item }) {
 
             {/* Cabeçalho do post */}
             <div className="post-header">
-                <div className="user-avatar">
-                    {primeiraLetra}
-                </div>
+                <Link to={`/${item.pessoa?.username}`} title={`Ir para o perfil de ${item.pessoa?.nome}`} className="user-area">
+                    <div className="user-avatar">
+                        {primeiraLetra}
+                    </div>
+                    <div className="post-user"> 
+                        <strong>{item.pessoa?.nome || "Usuário"}</strong> 
+                        <div className="user-infos">
+                            <div className="user-titulo">{item.pessoa.titulo}</div>
+                            <span className="coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
+                        </div>   
+                    </div>
+                
+                </Link>
 
-                <div className="post-user"> 
-                    <strong>{item.pessoa?.nome || "Usuário"}</strong> 
-                    <div className="user-infos">
-                        <div className="user-titulo">{item.pessoa.titulo}</div>
-                        <span className="coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
-                    </div>   
-                </div>
 
                 <button className="post-menu">
                     <i className="bi bi-three-dots"></i>

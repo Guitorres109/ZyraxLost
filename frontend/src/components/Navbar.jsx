@@ -107,7 +107,7 @@ function Navbar() {
 
                     {usuario ? (
                         <>
-                            <div className="navbar-user-info">
+                            <Link to={`/${infos.username}`} className="navbar-user-info Link">
                                 <div className="navbar-avatar">
                                     {usuario.foto &&
                                     usuario.foto !== "default.png" ? (
@@ -132,7 +132,7 @@ function Navbar() {
                                     </span>
                                 </div>
 
-                            </div>
+                            </Link>
 
                             <div className="user-coins">
                                 <i className="bi bi-coin"></i>
