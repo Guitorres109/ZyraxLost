@@ -153,6 +153,7 @@ function PublicarItem() {
                         <span className="publicar-eyebrow">
                             Nova publicação
                         </span>
+                        <p className="easter-egg">Pietro + Haras</p>
 
                         <h1>Publicar um item</h1>
 

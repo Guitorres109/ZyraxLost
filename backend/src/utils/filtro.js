@@ -43,6 +43,7 @@ const PALAVROES = new Set([
     "ridícula",
     "ridiculo",
     "ridicula",
+    "hitler",
 
     // Puta / prostituição como xingamento
     "puta",

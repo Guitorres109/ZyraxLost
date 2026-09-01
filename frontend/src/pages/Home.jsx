@@ -375,6 +375,7 @@ function Home() {
                             ))}
                     </section>
                 </div>
+                <div className="easter-egg"><img src="https://external-preview.redd.it/in-this-scene-of-the-incredibles-2004-bob-par-mr-incredible-v0-5zhfVNEywN3rxsyBZOG8CcanJBk5MzEZkuOc-jLULaE.jpg?width=640&crop=smart&auto=webp&s=49bc8a4238a4173dd8edc9a8091f9fe6d9120d53" alt="" /></div>
             </main>
         </>
     )

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import slugify from "../utils/slugify";
 
 import Navbar from "../components/Navbar";
 import { API_URL } from "../services/api";
@@ -49,6 +48,9 @@ function Perfil() {
     const [editandoPerfil, setEditandoPerfil] = useState(false);
     const [salvandoPerfil, setSalvandoPerfil] = useState(false);
     const [erroEdicao, setErroEdicao] = useState("");
+    const [excluindoItemId, setExcluindoItemId] = useState(null);
+    const [erroExclusao, setErroExclusao] = useState("");
+
 
     /*
      * =========================
@@ -72,13 +74,15 @@ function Perfil() {
      * A comparação é feita pelo ID.
      */
 
-    const podeEditarPerfil =
+    const podeEditarPerfil = Boolean(
         usuarioLogado &&
         usuario &&
         obterId(usuarioLogado) &&
         obterId(usuario) &&
         String(obterId(usuarioLogado)) ===
-            String(obterId(usuario));
+        String(obterId(usuario))
+    );
+
 
     /*
      * =========================
@@ -98,6 +102,7 @@ function Perfil() {
                         credentials: "include"
                     }
                 );
+
 
                 /*
                  * Se não estiver autenticado,
@@ -205,21 +210,21 @@ function Perfil() {
                 if (!usuarioResponse.ok) {
                     throw new Error(
                         usuarioData.erro ||
-                            "Não foi possível encontrar o usuário."
+                        "Não foi possível encontrar o usuário."
                     );
                 }
 
                 if (!perdidosResponse.ok) {
                     throw new Error(
                         perdidosData.erro ||
-                            "Não foi possível carregar os itens perdidos."
+                        "Não foi possível carregar os itens perdidos."
                     );
                 }
 
                 if (!encontradosResponse.ok) {
                     throw new Error(
                         encontradosData.erro ||
-                            "Não foi possível carregar os itens encontrados."
+                        "Não foi possível carregar os itens encontrados."
                     );
                 }
 
@@ -321,7 +326,7 @@ function Perfil() {
 
                 setErro(
                     error?.message ||
-                        "Ocorreu um erro ao carregar o perfil."
+                    "Ocorreu um erro ao carregar o perfil."
                 );
             } finally {
                 if (ativo) {
@@ -383,6 +388,99 @@ function Perfil() {
         itensPerdidos,
         itensEncontrados
     ]);
+
+    async function excluirItem(item) {
+        if (!podeEditarPerfil) {
+            return;
+        }
+
+        const itemId = obterId(item);
+
+        if (!itemId) {
+            alert("Não foi possível identificar o item.");
+            return;
+        }
+
+        const confirmado = window.confirm(
+            `Tem certeza que deseja excluir "${item.titulo || "este item"}"?`
+        );
+
+        if (!confirmado) {
+            return;
+        }
+
+        try {
+            setExcluindoItemId(itemId);
+            setErroExclusao("");
+
+            const endpoint =
+                item.tipo === "perdido"
+                    ? `${API_URL}/itens-perdidos/${itemId}`
+                    : `${API_URL}/itens-encontrados/${itemId}`;
+
+            const response = await fetch(endpoint, {
+                method: "DELETE",
+                credentials: "include",
+            });
+
+            let data = {};
+
+            const contentType =
+                response.headers.get("content-type");
+
+            if (contentType?.includes("application/json")) {
+                data = await response.json();
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.erro ||
+                    "Não foi possível excluir o item."
+                );
+            }
+
+            /*
+            * Remove o item da lista imediatamente,
+            * sem precisar recarregar a página.
+            */
+
+            if (item.tipo === "perdido") {
+                setItensPerdidos((itens) =>
+                    itens.filter(
+                        (itemAtual) =>
+                            String(obterId(itemAtual)) !==
+                            String(itemId)
+                    )
+                );
+            } else {
+                setItensEncontrados((itens) =>
+                    itens.filter(
+                        (itemAtual) =>
+                            String(obterId(itemAtual)) !==
+                            String(itemId)
+                    )
+                );
+            }
+
+        } catch (error) {
+            console.error(
+                "Erro ao excluir item:",
+                error
+            );
+
+            setErroExclusao(
+                error?.message ||
+                "Não foi possível excluir o item."
+            );
+
+            alert(
+                error?.message ||
+                "Não foi possível excluir o item."
+            );
+        } finally {
+            setExcluindoItemId(null);
+        }
+    }
 
     /*
      * =========================
@@ -645,7 +743,7 @@ function Perfil() {
             if (!response.ok) {
                 throw new Error(
                     data.erro ||
-                        "Não foi possível atualizar seus dados."
+                    "Não foi possível atualizar seus dados."
                 );
             }
 
@@ -686,7 +784,7 @@ function Perfil() {
 
             setErroEdicao(
                 error?.message ||
-                    "Erro ao atualizar perfil."
+                "Erro ao atualizar perfil."
             );
         } finally {
             setSalvandoPerfil(false);
@@ -878,7 +976,7 @@ function Perfil() {
                                 {usuario?.coins !==
                                     undefined &&
                                     usuario?.coins !==
-                                        null && (
+                                    null && (
                                         <p className="coins">
                                             <i className="bi bi-coin"></i>
                                             {usuario.coins}
@@ -1013,186 +1111,185 @@ function Perfil() {
 
                         <div className="perfil-posts">
 
-                            {itens.map(
-                                (item) => {
+                            {itens.map((item) => {
+                                const foto = obterFotoItem(item);
 
-                                    const foto =
-                                        obterFotoItem(
-                                            item
-                                        );
+                                const perdido =
+                                    item.tipo === "perdido";
 
-                                    const perdido =
-                                        item.tipo ===
-                                        "perdido";
+                                const itemId = obterId(item);
 
-                                    const itemId =
-                                        item.id ??
-                                        item._id;
+                                const excluindo =
+                                    excluindoItemId !== null &&
+                                    String(excluindoItemId) ===
+                                    String(itemId);
 
-                                    return (
+                                const abrirItem = () => {
+                                    navigate(
+                                        `/item/${item.tipo}/${itemId}`
+                                    );
+                                };
 
-                                        <article
-                                            className="perfil-post"
-                                            key={`${item.tipo}-${itemId}`}
-                                            onClick={() =>
-                                                navigate(
-                                                    `/item/${item.tipo}?q=${slugify(
-                                                        item.titulo ||
-                                                            ""
-                                                    )}`
-                                                )
+                                return (
+                                    <article
+                                        className="perfil-post"
+                                        key={`${item.tipo}-${itemId}`}
+                                        onClick={abrirItem}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.key === "Enter" ||
+                                                e.key === " "
+                                            ) {
+                                                e.preventDefault();
+
+                                                abrirItem();
                                             }
-                                            role="button"
-                                            tabIndex={0}
-                                            onKeyDown={(
-                                                e
-                                            ) => {
+                                        }}
+                                    >
+                                        {/* =========================
+                IMAGEM
+            ========================= */}
 
-                                                if (
-                                                    e.key ===
-                                                        "Enter" ||
-                                                    e.key ===
-                                                        " "
-                                                ) {
-                                                    e.preventDefault();
-
-                                                    navigate(
-                                                        `/item/${item.tipo}/${itemId}`
-                                                    );
-                                                }
-
-                                            }}
+                                        <div
+                                            className={
+                                                `perfil-post-image ${perdido
+                                                    ? "perfil-lost-image"
+                                                    : "perfil-found-image"
+                                                }`
+                                            }
                                         >
-
-                                            {/* =========================
-                                                IMAGEM
-                                            ========================= */}
-
-                                            <div
-                                                className={
-                                                    `perfil-post-image ${
-                                                        perdido
-                                                            ? "perfil-lost-image"
-                                                            : "perfil-found-image"
-                                                    }`
-                                                }
-                                            >
-
-                                                {foto ? (
-
-                                                    <img
-                                                        src={
-                                                            foto
-                                                        }
-                                                        alt={
-                                                            item.titulo ||
-                                                            "Item publicado"
-                                                        }
-                                                        loading="lazy"
-                                                    />
-
-                                                ) : (
-
-                                                    <div className="perfil-image-placeholder">
-
-                                                        <i
-                                                            className={
-                                                                perdido
-                                                                    ? "fa-solid fa-magnifying-glass"
-                                                                    : "fa-solid fa-hand-holding-heart"
-                                                            }
-                                                        />
-
-                                                    </div>
-
-                                                )}
-
-                                                <span
-                                                    className={
-                                                        `perfil-status ${
-                                                            perdido
-                                                                ? "perfil-lost-status"
-                                                                : "perfil-found-status"
-                                                        }`
+                                            {foto ? (
+                                                <img
+                                                    src={foto}
+                                                    alt={
+                                                        item.titulo ||
+                                                        "Item publicado"
                                                     }
-                                                >
-
+                                                    loading="lazy"
+                                                />
+                                            ) : (
+                                                <div className="perfil-image-placeholder">
                                                     <i
                                                         className={
                                                             perdido
-                                                                ? "fa-solid fa-circle-exclamation"
-                                                                : "fa-solid fa-circle-check"
+                                                                ? "fa-solid fa-magnifying-glass"
+                                                                : "fa-solid fa-hand-holding-heart"
                                                         }
                                                     />
+                                                </div>
+                                            )}
 
-                                                    {perdido
-                                                        ? "Perdido"
-                                                        : "Encontrado"}
+                                            <span
+                                                className={
+                                                    `perfil-status ${perdido
+                                                        ? "perfil-lost-status"
+                                                        : "perfil-found-status"
+                                                    }`
+                                                }
+                                            >
+                                                <i
+                                                    className={
+                                                        perdido
+                                                            ? "fa-solid fa-circle-exclamation"
+                                                            : "fa-solid fa-circle-check"
+                                                    }
+                                                />
 
-                                                </span>
+                                                {perdido
+                                                    ? "Perdido"
+                                                    : "Encontrado"}
+                                            </span>
+                                        </div>
 
-                                            </div>
+                                        {/* =========================
+                CONTEÚDO
+            ========================= */}
 
-                                            {/* =========================
-                                                CONTEÚDO
-                                            ========================= */}
+                                        <div className="perfil-post-content">
 
-                                            <div className="perfil-post-content">
+                                            <div className="perfil-post-top">
 
                                                 <span className="perfil-category">
-
                                                     {item.categoria ||
                                                         "Outros"}
-
                                                 </span>
 
-                                                <h3>
+                                                {/* =========================
+                        EXCLUIR ITEM
+                    ========================= */}
 
-                                                    {item.titulo ||
-                                                        "Item sem título"}
+                                                {podeEditarPerfil && (
+                                                    <button
+                                                        type="button"
+                                                        className="perfil-delete-button"
+                                                        title="Excluir publicação"
+                                                        disabled={excluindo}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
 
-                                                </h3>
-
-                                                <p>
-
-                                                    {item.descricao ||
-                                                        "Sem descrição."}
-
-                                                </p>
-
-                                                <div className="perfil-post-info">
-
-                                                    <span>
-
-                                                        <i className="fa-solid fa-location-dot"></i>
-
-                                                        {item.local ||
-                                                            "Local não informado"}
-
-                                                    </span>
-
-                                                    <span>
-
-                                                        <i className="fa-regular fa-calendar"></i>
-
-                                                        {obterData(
-                                                            item
+                                                            excluirItem(item);
+                                                        }}
+                                                        onKeyDown={(e) => {
+                                                            e.stopPropagation();
+                                                        }}
+                                                    >
+                                                        {excluindo ? (
+                                                            <i className="fa-solid fa-spinner fa-spin"></i>
+                                                        ) : (
+                                                            <i className="fa-solid fa-trash"></i>
                                                         )}
-
-                                                    </span>
-
-                                                </div>
+                                                    </button>
+                                                )}
 
                                             </div>
 
-                                        </article>
+                                            <h3>
+                                                {item.titulo ||
+                                                    "Item sem título"}
+                                            </h3>
 
-                                    );
-                                }
-                            )}
+                                            <p>
+                                                {item.descricao ||
+                                                    "Sem descrição."}
+                                            </p>
+
+                                            <div className="perfil-post-info">
+
+                                                <span>
+                                                    <i className="fa-solid fa-location-dot"></i>
+
+                                                    {item.local ||
+                                                        "Local não informado"}
+                                                </span>
+
+                                                <span>
+                                                    <i className="fa-regular fa-calendar"></i>
+
+                                                    {obterData(item)}
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+                                    </article>
+                                );
+                            })}
 
                         </div>
 
+                    )}
+
+                    {erroExclusao && (
+                        <div className="perfil-modal-error">
+                            <i className="fa-solid fa-circle-exclamation"></i>
+
+                            <span>
+                                {erroExclusao}
+                            </span>
+                        </div>
                     )}
 
                 </div>
