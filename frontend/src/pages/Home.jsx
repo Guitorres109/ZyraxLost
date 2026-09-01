@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react"
-import Navbar from "../components/Navbar"
 import { Helmet } from 'react-helmet-async';
 import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
@@ -27,11 +26,11 @@ function Home() {
 
             try {
                 const [perdidosData, encontradosData, similaridadesData] =
-                await Promise.all([
-                    api("GET", PERDIDOS_ENDPOINT),
-                    api("GET", ENCONTRADOS_ENDPOINT),
-                    api("GET", "/similaridades"),
-                ])
+                    await Promise.all([
+                        api("GET", PERDIDOS_ENDPOINT),
+                        api("GET", ENCONTRADOS_ENDPOINT),
+                        api("GET", "/similaridades"),
+                    ])
 
                 if (!perdidosData && !encontradosData) {
                     setError(true)
@@ -47,8 +46,8 @@ function Home() {
                     : []
 
                 const similaridadesArray = Array.isArray(similaridadesData)
-                ? similaridadesData
-                : []
+                    ? similaridadesData
+                    : []
 
                 setPerdidos(perdidosArray)
                 setEncontrados(encontradosArray)
@@ -139,13 +138,13 @@ function Home() {
         return publicacoes.filter((item) => {
             const texto = search.toLowerCase().trim()
 
-            
-        const correspondeBusca =
-            !texto ||
-            item.titulo?.toLowerCase().includes(texto) ||
-            item.descricao?.toLowerCase().includes(texto) ||
-            item.local?.toLowerCase().includes(texto) ||
-            item.pessoa?.nome?.toLowerCase().includes(texto);
+
+            const correspondeBusca =
+                !texto ||
+                item.titulo?.toLowerCase().includes(texto) ||
+                item.descricao?.toLowerCase().includes(texto) ||
+                item.local?.toLowerCase().includes(texto) ||
+                item.pessoa?.nome?.toLowerCase().includes(texto);
 
 
             const correspondeCategoria =
@@ -169,13 +168,13 @@ function Home() {
                 <title>Zyrax Lost | Home</title>
 
                 <meta
-                name="description"
-                content="Programa de Achados e perdidos para escolas, com o objetivo de ajudar a comunidade escolar a encontrar objetos perdidos e encontrados."
+                    name="description"
+                    content="Programa de Achados e perdidos para escolas, com o objetivo de ajudar a comunidade escolar a encontrar objetos perdidos e encontrados."
                 />
 
                 <meta
-                name="keywords"
-                content=""
+                    name="keywords"
+                    content=""
                 />
 
                 <meta name="author" content="Guilherme Torres" />
@@ -183,8 +182,8 @@ function Home() {
                 <meta property="og:title" content="Zyrax Lost | Home" />
 
                 <meta
-                property="og:description"
-                content="Encontre objetos perdidos e compartilhe com a comunidade."
+                    property="og:description"
+                    content="Encontre objetos perdidos e compartilhe com a comunidade."
                 />
 
                 <meta property="og:type" content="website" />
@@ -195,7 +194,6 @@ function Home() {
 
                 <meta name="robots" content="index, follow" />
             </Helmet>
-            <Navbar />
 
             <main className="instagram-home">
                 <div className="feed-container">
@@ -417,14 +415,14 @@ function PostCard({ item }) {
                     <div className="user-avatar">
                         {primeiraLetra}
                     </div>
-                    <div className="post-user"> 
-                        <strong>{item.pessoa?.nome || "Usuário"}</strong> 
+                    <div className="post-user">
+                        <strong>{item.pessoa?.nome || "Usuário"}</strong>
                         <div className="user-infos">
                             <div className="user-titulo">{item.pessoa.titulo}</div>
                             <span className="coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
-                        </div>   
+                        </div>
                     </div>
-                
+
                 </Link>
 
 

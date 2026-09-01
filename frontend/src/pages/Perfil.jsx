@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
-import Navbar from "../components/Navbar";
 import { API_URL } from "../services/api";
 
 import "../style/pages/Perfil.css";
@@ -806,8 +805,6 @@ function Perfil() {
                     </title>
                 </Helmet>
 
-                <Navbar />
-
                 <main className="perfil-page">
 
                     <div className="perfil-container">
@@ -862,8 +859,6 @@ function Perfil() {
                         Zyrax Lost | Perfil
                     </title>
                 </Helmet>
-
-                <Navbar />
 
                 <main className="perfil-page">
 
@@ -921,8 +916,6 @@ function Perfil() {
                 />
 
             </Helmet>
-
-            <Navbar />
 
             <main className="perfil-page">
 

@@ -1,4 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom";
 
 import Home from "../pages/Home";
 import ItemDetalhes from "../pages/ItemDetalhes";
@@ -8,36 +12,78 @@ import PublicarItem from "../pages/PublicarItem";
 import Perfil from "../pages/Perfil";
 import Cadastro from "../pages/Cadastro";
 
+import Layout from "../components/layout/Layout";
+
 function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
 
-                <Route path="/" element={<Home />} />
+                {/* =========================
+                    ROTAS PÚBLICAS
+                ========================= */}
 
-                <Route path="/Login" element={<Login />} />
 
-                <Route path="/cadastro" element={<Cadastro />} />
+                <Route element={<Layout />}>
 
-                <Route path="/:username" element={<Perfil/>}/>
+                    {/* Perfil público */}
+                    <Route
+                        path="/"
+                        element={<Home />}
+                    />
+
+                </Route>
+
 
                 <Route
-                    path="/item/:tipo/"
-                    element={
-                        <PrivateRoute>
-                            <ItemDetalhes />
-                        </PrivateRoute>
-                    }
+                    path="/login"
+                    element={<Login />}
                 />
 
                 <Route
-                    path="/publicar"
+                    path="/cadastro"
+                    element={<Cadastro />}
+                />
+
+
+                {/* =========================
+                    ROTAS COM LAYOUT
+                ========================= */}
+
+                <Route element={<Layout />}>
+
+                    {/* Perfil público */}
+                    <Route
+                        path="/:username"
+                        element={<Perfil />}
+                    />
+
+                </Route>
+
+
+                {/* =========================
+                    ROTAS PRIVADAS + LAYOUT
+                ========================= */}
+
+                <Route
                     element={
                         <PrivateRoute>
-                            <PublicarItem />
+                            <Layout />
                         </PrivateRoute>
                     }
-                />
+                >
+
+                    <Route
+                        path="/item/:tipo"
+                        element={<ItemDetalhes />}
+                    />
+
+                    <Route
+                        path="/publicar"
+                        element={<PublicarItem />}
+                    />
+
+                </Route>
 
             </Routes>
         </BrowserRouter>

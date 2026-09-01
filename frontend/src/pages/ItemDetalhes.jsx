@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import Navbar from "../components/Navbar";
 import { api, API_URL } from "../services/api";
 import "../style/pages/ItemDetalhes.css";
 import Modal from "../components/Modal";
@@ -13,7 +12,7 @@ function ItemDetalhes() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const itemParams = searchParams.get("q")
-  
+
   const [modalAberto, setModalAberto] = useState(false);
 
   const [item, setItem] = useState(null);
@@ -126,7 +125,6 @@ function ItemDetalhes() {
   if (loading) {
     return (
       <>
-        <Navbar />
 
         <main className="item-detalhes">
           <div className="item-loading">
@@ -141,7 +139,6 @@ function ItemDetalhes() {
   if (error || !item) {
     return (
       <>
-        <Navbar />
 
         <main className="item-detalhes">
           <div className="item-error">
@@ -205,7 +202,6 @@ function ItemDetalhes() {
         <meta name="robots" content="index, follow" />
       </Helmet>
 
-      <Navbar />
 
       <main className="item-detalhes">
         <div className="item-container">
@@ -356,20 +352,20 @@ function ItemDetalhes() {
                 type="button"
                 className="contact-button"
                 onClick={() => {
-                    const params = new URLSearchParams({
-                        tipo: isFound ? "perdido" : "encontrado",
-                        item: item.titulo,
-                        categoria: item.categoria,
-                        descricao: item.descricao,
-                    })
+                  const params = new URLSearchParams({
+                    tipo: isFound ? "perdido" : "encontrado",
+                    item: item.titulo,
+                    categoria: item.categoria,
+                    descricao: item.descricao,
+                  })
 
-                    navigate(`/publicar?${params.toString()}`)
+                  navigate(`/publicar?${params.toString()}`)
                 }}
-            >
+              >
                 {isFound ? "Esse objeto é meu" : "Encontrei este objeto"}
 
                 <i className="bi bi-arrow-right"></i>
-            </button>
+              </button>
             </div>
           </div>
         </div>

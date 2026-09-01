@@ -162,12 +162,14 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
     return res.status(201).json(novoUsuario);
 
   } catch (e) {
-    if (e.message?.includes("UNIQUE")) {
-      return res.status(400).json({ erro: "E-mail já cadastrado" });
+    if (e.message?.includes("E-mail já cadastrado")) {
+      return res.status(400).json({ erro: "Este email já está sendo utilizado" });
+    }
+    if (e.message?.includes("Username já cadastrado")) {
+      return res.status(400).json({ erro: "Este nome de usuario já está sendo utilizado" });
     }
 
     console.error(e)
-    // req.log.error({erro: e},`${req.usuario.nome} tentou criar um usuário`)
     return res.status(500).json({ erro: "Erro ao criar usuário" });
   }
 });

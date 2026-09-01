@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Helmet } from "react-helmet-async"
-import Navbar from "../components/Navbar"
 import { api } from "../services/api"
 import "../style/pages/PublicarItem.css"
 import slugify from "../utils/slugify";
@@ -63,13 +62,13 @@ function PublicarItem() {
     }
 
     function alterarTipo(novoTipo) {
-    setTipo(novoTipo)
+        setTipo(novoTipo)
 
-    setSearchParams((params) => {
-        params.set("tipo", novoTipo)
-        return params
-    })
-}
+        setSearchParams((params) => {
+            params.set("tipo", novoTipo)
+            return params
+        })
+    }
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -144,7 +143,6 @@ function PublicarItem() {
                 <meta name="robots" content="index, follow" />
             </Helmet>
 
-            <Navbar />
 
             <main className="publicar-item">
                 <div className="publicar-container">
@@ -153,7 +151,6 @@ function PublicarItem() {
                         <span className="publicar-eyebrow">
                             Nova publicação
                         </span>
-                        <p className="easter-egg">Pietro + Haras</p>
 
                         <h1>Publicar um item</h1>
 
