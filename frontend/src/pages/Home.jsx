@@ -100,14 +100,14 @@ function Home() {
                     return item
                 }
 
-                const itemSimilar =
-                    item.tipo === "Perdido"
-                        ? similaridade.itemEncontrado
-                        : similaridade.itemPerdido
+                const isPerdido = item.tipo === "Perdido";
+
+                const itemSimilar = isPerdido
+                    ? similaridade.itemEncontrado
+                    : similaridade.itemPerdido;
 
                 return {
                     ...item,
-
                     similaridade: {
                         percentual: similaridade.similaridade,
                         titulo: similaridade.titulo,
@@ -115,8 +115,9 @@ function Home() {
                         local: similaridade.local,
                         data: similaridade.data,
                         item: itemSimilar,
+                        tipo: isPerdido ? "Encontrado" : "Perdido",
                     },
-                }
+                };
             })
             .sort(
                 (a, b) =>
@@ -132,6 +133,7 @@ function Home() {
 
         return ["Todos", ...new Set(lista)]
     }, [publicacoes])
+
 
     const publicacoesFiltradas = useMemo(() => {
         return publicacoes.filter((item) => {
@@ -213,7 +215,7 @@ function Home() {
                                 pela comunidade escolar.
                             </p>
                         </div>
-                        <Link to={"/publicar"} title="Publicar um item">
+                        <Link className="Link" to={"/publicar"} title="Publicar um item">
                             <button className="new-post-button">
                                 <i className="bi bi-plus-lg"></i>
                                 Publicar item
@@ -410,7 +412,7 @@ function PostCard({ item }) {
 
             {/* Cabeçalho do post */}
             <div className="post-header">
-                <Link to={`/${item.pessoa?.username}`} title={`Ir para o perfil de ${item.pessoa?.nome}`} className="user-area">
+                <Link to={`/${item.pessoa?.username}`} title={`Ir para o perfil de ${item.pessoa?.nome}`} className="user-area Link">
                     <div className="user-avatar">
                         {primeiraLetra}
                     </div>
@@ -489,6 +491,7 @@ function PostCard({ item }) {
                 </p>
 
                 {item.similaridade && (
+                    <Link className="Link" to={`item/${item.similaridade.tipo}?q=${slugify(item.similaridade.item?.titulo)}`}>
                         <div className="similarity-suggestion">
                             <div className="similarity-icon">
                                 <i className="bi bi-stars"></i>
@@ -517,6 +520,7 @@ function PostCard({ item }) {
                                 )}
                             </div>
                         </div>
+                    </Link>
                 )}
 
                 <div className="post-info">
@@ -549,7 +553,7 @@ function PostCard({ item }) {
                     </div>
                 </div>
 
-                <Link to={`/item/${isFound ? "encontrado" : "perdido"}?q=${slugify(item.titulo)}`}>
+                <Link className="Link" to={`/item/${isFound ? "encontrado" : "perdido"}?q=${slugify(item.titulo)}`}>
                     <button className="post-contact">
                         Ver Mais
                         <i className="bi bi-arrow-right"></i>

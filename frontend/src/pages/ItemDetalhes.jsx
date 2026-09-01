@@ -290,50 +290,36 @@ function ItemDetalhes() {
                             ========================= */}
 
               {similaridade && (
-                <div className="similarity-suggestion">
-                  <div className="similarity-icon">
-                    <i className="bi bi-stars"></i>
-                  </div>
-
-                  <div className="similarity-content">
-                    <div className="similarity-header">
-                      <strong>Possível correspondência</strong>
-
-                      <span>{Number(similaridade.percentual).toFixed(0)}%</span>
+                <Link className="Link" to={`/item/${isFound ? "perdido" : "encontrado"}?q=${similaridade.item.titulo}`}>
+                  <div className="similarity-suggestion">
+                    <div className="similarity-icon">
+                      <i className="bi bi-stars"></i>
                     </div>
 
-                    <p>Encontramos um item que pode ser o mesmo:</p>
+                    <div className="similarity-content">
+                      <div className="similarity-header">
+                        <strong>Possível correspondência</strong>
 
-                    <strong className="similarity-title">
-                      {similaridade.item?.titulo || "Item semelhante"}
-                    </strong>
+                        <span>{Number(similaridade.percentual).toFixed(0)}%</span>
+                      </div>
 
-                    {similaridade.item?.local && (
-                      <span className="similarity-location">
-                        <i className="bi bi-geo-alt-fill"></i>
+                      <p>Encontramos um item que pode ser o mesmo:</p>
 
-                        {similaridade.item.local}
-                      </span>
-                    )}
+                      <strong className="similarity-title">
+                        {similaridade.item?.titulo || "Item semelhante"}
+                      </strong>
 
-                    {/* Botão para abrir o item semelhante */}
-                    {similaridade.item?.id && (
-                      <button
-                        className="similarity-button"
-                        onClick={() =>
-                          navigate(
-                            `/item/${
-                              isFound ? "perdido" : "encontrado"
-                            }/${similaridade.item.id}`,
-                          )
-                        }
-                      >
-                        Ver item correspondente
-                        <i className="bi bi-arrow-right"></i>
-                      </button>
-                    )}
+                      {similaridade.item?.local && (
+                        <span className="similarity-location">
+                          <i className="bi bi-geo-alt-fill"></i>
+
+                          {similaridade.item.local}
+                        </span>
+                      )}
+
+                    </div>
                   </div>
-                </div>
+                </Link>
               )}
 
               {/* Informações */}

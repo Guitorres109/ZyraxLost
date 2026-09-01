@@ -247,7 +247,7 @@ router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
     res.status(500).json({ erro: "erro ao buscar item" });}
 })
 
-router.post("/itens-perdidos", limiter, auth, upload.single("foto"), setUploadFolder("itens-perdidos"), filtro(["titulo","descricao","local"]), async (req, res) => {
+router.post("/itens-perdidos", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({

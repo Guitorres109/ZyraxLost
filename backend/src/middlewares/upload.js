@@ -14,6 +14,7 @@ function slugify(text) {
 const storage = multer.diskStorage({
   destination(req, file, cb) {
     console.log(file)
+    console.log(req.uploadFolder)
     // Pasta definida na rota
     const folder = req.uploadFolder || "geral";
 

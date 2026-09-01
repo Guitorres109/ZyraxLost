@@ -211,7 +211,7 @@ function PublicarItem() {
                             ) : (
                                 <div className="foto-placeholder">
                                     <i className="bi bi-camera-fill"></i>
-                                    <span>Adicionar foto</span>
+                                    <span>Adicione uma imagem do Item</span>
                                     <small>PNG ou JPG</small>
                                 </div>
                             )}
@@ -228,7 +228,7 @@ function PublicarItem() {
                         <div className="publicar-fields">
 
                             <div className="campo">
-                                <label htmlFor="titulo">Título</label>
+                                <label htmlFor="titulo">Item</label>
 
                                 <input
                                     id="titulo"
@@ -291,7 +291,7 @@ function PublicarItem() {
                                 <input
                                     id="local"
                                     type="text"
-                                    placeholder="Ex: Biblioteca central"
+                                    placeholder="Ex: Pátio"
                                     value={local}
                                     onChange={(e) =>
                                         setLocal(e.target.value)
