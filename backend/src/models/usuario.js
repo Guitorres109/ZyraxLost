@@ -128,15 +128,17 @@ const Usuario = {
     async setCoins(coins, usuarioId, operacao = "somar") {
     await ready;
 
-    if (!Number.isFinite(Number(coins)) || Number(coins) <= 0) {
+    const quantidade = Number(coins);
+
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
         throw new Error("Quantidade de coins inválida.");
     }
 
     if (operacao !== "somar" && operacao !== "subtrair") {
-        throw new Error("Operação inválida. Use 'somar' ou 'subtrair'.");
+        throw new Error(
+            "Operação inválida. Use 'somar' ou 'subtrair'."
+        );
     }
-
-    const operador = operacao === "somar" ? "+" : "-";
 
     const user = await get(
         `SELECT id, coins FROM usuarios WHERE id = ?`,
@@ -147,19 +149,58 @@ const Usuario = {
         throw new Error("Usuário não encontrado.");
     }
 
+    const saldoAtual = Number(user.coins) || 0;
+
+    // Se for subtração e o usuário não tiver coins,
+    // simplesmente não desconta nada.
+    if (operacao === "subtrair" && saldoAtual === 0) {
+        const titulo = await Usuario.definirTitulo(usuarioId);
+
+        return {
+            coins: 0,
+            ...titulo
+        };
+    }
+
+    // Se tiver algumas coins, mas não o suficiente,
+    // também não deixa o saldo ficar negativo.
+    if (
+        operacao === "subtrair" &&
+        saldoAtual < quantidade
+    ) {
+        const novoSaldo = 0;
+
+        await run(
+            `UPDATE usuarios
+             SET coins = ?
+             WHERE id = ?`,
+            [novoSaldo, usuarioId]
+        );
+
+        const titulo = await Usuario.definirTitulo(usuarioId);
+
+        return {
+            coins: novoSaldo,
+            ...titulo
+        };
+    }
+
+    const novoSaldo =
+        operacao === "somar"
+            ? saldoAtual + quantidade
+            : saldoAtual - quantidade;
+
     await run(
-        `UPDATE usuarios 
-         SET coins = coins ${operador} ? 
+        `UPDATE usuarios
+         SET coins = ?
          WHERE id = ?`,
-        [Number(coins), usuarioId]
+        [novoSaldo, usuarioId]
     );
 
-    // Atualiza o título automaticamente
     const titulo = await Usuario.definirTitulo(usuarioId);
 
     return {
-        coins: Number(user.coins) +
-            (operacao === "somar" ? Number(coins) : -Number(coins)),
+        coins: novoSaldo,
         ...titulo
     };
 },
