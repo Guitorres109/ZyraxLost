@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import { API_URL } from "../services/api";
@@ -8,6 +8,7 @@ import "../style/pages/Perfil.css";
 
 function Perfil() {
     const { username } = useParams();
+    console.log(username)
     const navigate = useNavigate();
 
     /*
@@ -25,6 +26,7 @@ function Perfil() {
      */
 
     const [usuarioLogado, setUsuarioLogado] = useState(null);
+    console.log(usuarioLogado)
 
     /*
      * =========================
@@ -990,18 +992,15 @@ function Perfil() {
                             BOTÃO EDITAR PERFIL
                         ========================= */}
 
-                        {podeEditarPerfil && (
-                            <button
-                                type="button"
+                        {usuarioLogado.username === username && (
+                            <Link
+                                to={`/${usuarioLogado.username}/me`}
                                 className="perfil-edit-button"
-                                onClick={
-                                    abrirEdicaoPerfil
-                                }
                             >
                                 <i className="fa-solid fa-pen"></i>
 
                                 Editar perfil
-                            </button>
+                            </Link>
                         )}
 
                         {/* =========================
