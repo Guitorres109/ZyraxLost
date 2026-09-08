@@ -491,76 +491,76 @@ function Perfil() {
         return usuario?.nome || "Usuário";
     }
 
-    function obterInicial() {
-        return obterNomeUsuario()
-            .charAt(0)
-            .toUpperCase();
-    }
+    // function obterInicial() {
+    //     return obterNomeUsuario()
+    //         .charAt(0)
+    //         .toUpperCase();
+    // }
 
-    function obterFotoUsuario() {
-        const foto = usuario?.foto;
+    // function obterFotoUsuario() {
+    //     const foto = usuario?.foto;
 
-        if (
-            !foto ||
-            typeof foto !== "string"
-        ) {
-            return null;
-        }
+    //     if (
+    //         !foto ||
+    //         typeof foto !== "string"
+    //     ) {
+    //         return null;
+    //     }
 
-        const fotoLimpa = foto.trim();
+    //     const fotoLimpa = foto.trim();
 
-        if (!fotoLimpa) {
-            return null;
-        }
+    //     if (!fotoLimpa) {
+    //         return null;
+    //     }
 
-        /*
-         * Já é uma URL completa.
-         */
+    //     /*
+    //      * Já é uma URL completa.
+    //      */
 
-        if (
-            fotoLimpa.startsWith(
-                "http://"
-            ) ||
-            fotoLimpa.startsWith(
-                "https://"
-            )
-        ) {
-            return fotoLimpa;
-        }
+    //     if (
+    //         fotoLimpa.startsWith(
+    //             "http://"
+    //         ) ||
+    //         fotoLimpa.startsWith(
+    //             "https://"
+    //         )
+    //     ) {
+    //         return fotoLimpa;
+    //     }
 
-        /*
-         * Já possui /uploads.
-         */
+    //     /*
+    //      * Já possui /uploads.
+    //      */
 
-        if (
-            fotoLimpa.startsWith(
-                "/uploads/"
-            )
-        ) {
-            return `${API_URL}${fotoLimpa}`;
-        }
+    //     if (
+    //         fotoLimpa.startsWith(
+    //             "/uploads/"
+    //         )
+    //     ) {
+    //         return `${API_URL}${fotoLimpa}`;
+    //     }
 
-        /*
-         * Possui uploads/ sem a barra inicial.
-         */
+    //     /*
+    //      * Possui uploads/ sem a barra inicial.
+    //      */
 
-        if (
-            fotoLimpa.startsWith(
-                "uploads/"
-            )
-        ) {
-            return `${API_URL}/${fotoLimpa}`;
-        }
+    //     if (
+    //         fotoLimpa.startsWith(
+    //             "uploads/"
+    //         )
+    //     ) {
+    //         return `${API_URL}/${fotoLimpa}`;
+    //     }
 
-        /*
-         * Apenas o caminho/nome da foto.
-         */
+    //     /*
+    //      * Apenas o caminho/nome da foto.
+    //      */
 
-        return `${API_URL}/uploads/${fotoLimpa.replace(
-            /^\/+/,
-            ""
-        )}`;
-    }
+    //     return `${API_URL}/uploads/${fotoLimpa.replace(
+    //         /^\/+/,
+    //         ""
+    //     )}`;
+    // }
 
     function obterFotoItem(item) {
         const foto =

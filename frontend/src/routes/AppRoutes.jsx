@@ -13,6 +13,7 @@ import Perfil from "../pages/Perfil";
 import Cadastro from "../pages/Cadastro";
 
 import Layout from "../components/layout/Layout";
+import MeuPerfil from "../pages/meuPerfil";
 
 function AppRoutes() {
     return (
@@ -76,6 +77,11 @@ function AppRoutes() {
                     <Route
                         path="/item/:tipo"
                         element={<ItemDetalhes />}
+                    />
+
+                    <Route
+                        path="/:username/me"
+                        element={<MeuPerfil />}
                     />
 
                     <Route

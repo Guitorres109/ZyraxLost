@@ -63,7 +63,8 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
       {
         id: usuario.id,
         nome: usuario.nome,
-        perfil: usuario.perfil
+        perfil: usuario.perfil,
+        username: usuario.username
       },
       process.env.JWT_SECRET,
       {
