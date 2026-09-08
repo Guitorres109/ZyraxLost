@@ -3,12 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import { API_URL } from "../services/api";
-
 import "../style/pages/Perfil.css";
 
 function Perfil() {
     const { username } = useParams();
-    console.log(username)
     const navigate = useNavigate();
 
     /*
@@ -16,7 +14,6 @@ function Perfil() {
      * USUÁRIO DO PERFIL
      * =========================
      */
-
     const [usuario, setUsuario] = useState(null);
 
     /*
@@ -24,16 +21,13 @@ function Perfil() {
      * USUÁRIO LOGADO
      * =========================
      */
-
     const [usuarioLogado, setUsuarioLogado] = useState(null);
-    console.log(usuarioLogado)
 
     /*
      * =========================
      * PUBLICAÇÕES
      * =========================
      */
-
     const [itensPerdidos, setItensPerdidos] = useState([]);
     const [itensEncontrados, setItensEncontrados] = useState([]);
 
@@ -42,23 +36,21 @@ function Perfil() {
      * ESTADOS
      * =========================
      */
-
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
 
     const [editandoPerfil, setEditandoPerfil] = useState(false);
     const [salvandoPerfil, setSalvandoPerfil] = useState(false);
     const [erroEdicao, setErroEdicao] = useState("");
+
     const [excluindoItemId, setExcluindoItemId] = useState(null);
     const [erroExclusao, setErroExclusao] = useState("");
-
 
     /*
      * =========================
      * FUNÇÃO PARA OBTER ID
      * =========================
      */
-
     function obterId(objeto) {
         if (!objeto) {
             return null;
@@ -71,26 +63,33 @@ function Perfil() {
      * =========================
      * VERIFICAR SE É O PRÓPRIO PERFIL
      * =========================
-     *
-     * A comparação é feita pelo ID.
      */
-
     const podeEditarPerfil = Boolean(
         usuarioLogado &&
         usuario &&
         obterId(usuarioLogado) &&
         obterId(usuario) &&
         String(obterId(usuarioLogado)) ===
-        String(obterId(usuario))
+            String(obterId(usuario))
     );
 
+    /*
+     * =========================
+     * VERIFICAR PELO USERNAME
+     * =========================
+     */
+    const ehProprioPerfil = Boolean(
+        usuarioLogado?.username &&
+        username &&
+        usuarioLogado.username.trim().toLowerCase() ===
+            username.trim().toLowerCase()
+    );
 
     /*
      * =========================
      * CARREGAR USUÁRIO LOGADO
      * =========================
      */
-
     useEffect(() => {
         let ativo = true;
 
@@ -100,15 +99,9 @@ function Perfil() {
                     `${API_URL}/auth/me`,
                     {
                         method: "GET",
-                        credentials: "include"
+                        credentials: "include",
                     }
                 );
-
-
-                /*
-                 * Se não estiver autenticado,
-                 * simplesmente não existe usuário logado.
-                 */
 
                 if (!response.ok) {
                     if (ativo) {
@@ -147,7 +140,6 @@ function Perfil() {
      * CARREGAR PERFIL
      * =========================
      */
-
     useEffect(() => {
         let ativo = true;
 
@@ -172,11 +164,10 @@ function Perfil() {
                  * - itens perdidos
                  * - itens encontrados
                  */
-
                 const [
                     usuarioResponse,
                     perdidosResponse,
-                    encontradosResponse
+                    encontradosResponse,
                 ] = await Promise.all([
                     fetch(
                         `${API_URL}/usuarios/social/${encodeURIComponent(
@@ -190,7 +181,7 @@ function Perfil() {
 
                     fetch(
                         `${API_URL}/itens-encontrados`
-                    )
+                    ),
                 ]);
 
                 const usuarioData =
@@ -207,25 +198,24 @@ function Perfil() {
                  * VALIDAR RESPOSTAS
                  * =========================
                  */
-
                 if (!usuarioResponse.ok) {
                     throw new Error(
                         usuarioData.erro ||
-                        "Não foi possível encontrar o usuário."
+                            "Não foi possível encontrar o usuário."
                     );
                 }
 
                 if (!perdidosResponse.ok) {
                     throw new Error(
                         perdidosData.erro ||
-                        "Não foi possível carregar os itens perdidos."
+                            "Não foi possível carregar os itens perdidos."
                     );
                 }
 
                 if (!encontradosResponse.ok) {
                     throw new Error(
                         encontradosData.erro ||
-                        "Não foi possível carregar os itens encontrados."
+                            "Não foi possível carregar os itens encontrados."
                     );
                 }
 
@@ -238,7 +228,6 @@ function Perfil() {
                 /*
                  * Garante que as respostas sejam arrays.
                  */
-
                 const perdidos = Array.isArray(
                     perdidosData
                 )
@@ -256,7 +245,6 @@ function Perfil() {
                  * FILTRAR PUBLICAÇÕES
                  * =========================
                  */
-
                 const pertenceAoUsuario = (
                     item,
                     tipo
@@ -287,7 +275,6 @@ function Perfil() {
                 /*
                  * Itens perdidos.
                  */
-
                 const meusItensPerdidos =
                     perdidos.filter((item) =>
                         pertenceAoUsuario(
@@ -299,7 +286,6 @@ function Perfil() {
                 /*
                  * Itens encontrados.
                  */
-
                 const meusItensEncontrados =
                     encontrados.filter((item) =>
                         pertenceAoUsuario(
@@ -327,7 +313,7 @@ function Perfil() {
 
                 setErro(
                     error?.message ||
-                    "Ocorreu um erro ao carregar o perfil."
+                        "Ocorreu um erro ao carregar o perfil."
                 );
             } finally {
                 if (ativo) {
@@ -348,27 +334,22 @@ function Perfil() {
      * JUNTAR PUBLICAÇÕES
      * =========================
      */
-
     const itens = useMemo(() => {
         const perdidos =
-            itensPerdidos.map(
-                (item) => ({
-                    ...item,
-                    tipo: "perdido"
-                })
-            );
+            itensPerdidos.map((item) => ({
+                ...item,
+                tipo: "perdido",
+            }));
 
         const encontrados =
-            itensEncontrados.map(
-                (item) => ({
-                    ...item,
-                    tipo: "encontrado"
-                })
-            );
+            itensEncontrados.map((item) => ({
+                ...item,
+                tipo: "encontrado",
+            }));
 
         return [
             ...perdidos,
-            ...encontrados
+            ...encontrados,
         ].sort((a, b) => {
             const dataA =
                 a.createdAt ||
@@ -387,9 +368,14 @@ function Perfil() {
         });
     }, [
         itensPerdidos,
-        itensEncontrados
+        itensEncontrados,
     ]);
 
+    /*
+     * =========================
+     * EXCLUIR ITEM
+     * =========================
+     */
     async function excluirItem(item) {
         if (!podeEditarPerfil) {
             return;
@@ -398,7 +384,10 @@ function Perfil() {
         const itemId = obterId(item);
 
         if (!itemId) {
-            alert("Não foi possível identificar o item.");
+            alert(
+                "Não foi possível identificar o item."
+            );
+
             return;
         }
 
@@ -419,50 +408,58 @@ function Perfil() {
                     ? `${API_URL}/itens-perdidos/${itemId}`
                     : `${API_URL}/itens-encontrados/${itemId}`;
 
-            const response = await fetch(endpoint, {
-                method: "DELETE",
-                credentials: "include",
-            });
+            const response = await fetch(
+                endpoint,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
 
             let data = {};
 
             const contentType =
-                response.headers.get("content-type");
+                response.headers.get(
+                    "content-type"
+                );
 
-            if (contentType?.includes("application/json")) {
+            if (
+                contentType?.includes(
+                    "application/json"
+                )
+            ) {
                 data = await response.json();
             }
 
             if (!response.ok) {
                 throw new Error(
                     data.erro ||
-                    "Não foi possível excluir o item."
+                        "Não foi possível excluir o item."
                 );
             }
 
             /*
-            * Remove o item da lista imediatamente,
-            * sem precisar recarregar a página.
-            */
-
+             * Remove o item da lista imediatamente.
+             */
             if (item.tipo === "perdido") {
                 setItensPerdidos((itens) =>
                     itens.filter(
                         (itemAtual) =>
-                            String(obterId(itemAtual)) !==
-                            String(itemId)
+                            String(
+                                obterId(itemAtual)
+                            ) !== String(itemId)
                     )
                 );
             } else {
                 setItensEncontrados((itens) =>
                     itens.filter(
                         (itemAtual) =>
-                            String(obterId(itemAtual)) !==
-                            String(itemId)
+                            String(
+                                obterId(itemAtual)
+                            ) !== String(itemId)
                     )
                 );
             }
-
         } catch (error) {
             console.error(
                 "Erro ao excluir item:",
@@ -471,12 +468,12 @@ function Perfil() {
 
             setErroExclusao(
                 error?.message ||
-                "Não foi possível excluir o item."
+                    "Não foi possível excluir o item."
             );
 
             alert(
                 error?.message ||
-                "Não foi possível excluir o item."
+                    "Não foi possível excluir o item."
             );
         } finally {
             setExcluindoItemId(null);
@@ -488,81 +485,9 @@ function Perfil() {
      * UTILITÁRIOS
      * =========================
      */
-
     function obterNomeUsuario() {
         return usuario?.nome || "Usuário";
     }
-
-    // function obterInicial() {
-    //     return obterNomeUsuario()
-    //         .charAt(0)
-    //         .toUpperCase();
-    // }
-
-    // function obterFotoUsuario() {
-    //     const foto = usuario?.foto;
-
-    //     if (
-    //         !foto ||
-    //         typeof foto !== "string"
-    //     ) {
-    //         return null;
-    //     }
-
-    //     const fotoLimpa = foto.trim();
-
-    //     if (!fotoLimpa) {
-    //         return null;
-    //     }
-
-    //     /*
-    //      * Já é uma URL completa.
-    //      */
-
-    //     if (
-    //         fotoLimpa.startsWith(
-    //             "http://"
-    //         ) ||
-    //         fotoLimpa.startsWith(
-    //             "https://"
-    //         )
-    //     ) {
-    //         return fotoLimpa;
-    //     }
-
-    //     /*
-    //      * Já possui /uploads.
-    //      */
-
-    //     if (
-    //         fotoLimpa.startsWith(
-    //             "/uploads/"
-    //         )
-    //     ) {
-    //         return `${API_URL}${fotoLimpa}`;
-    //     }
-
-    //     /*
-    //      * Possui uploads/ sem a barra inicial.
-    //      */
-
-    //     if (
-    //         fotoLimpa.startsWith(
-    //             "uploads/"
-    //         )
-    //     ) {
-    //         return `${API_URL}/${fotoLimpa}`;
-    //     }
-
-    //     /*
-    //      * Apenas o caminho/nome da foto.
-    //      */
-
-    //     return `${API_URL}/uploads/${fotoLimpa.replace(
-    //         /^\/+/,
-    //         ""
-    //     )}`;
-    // }
 
     function obterFotoItem(item) {
         const foto =
@@ -578,18 +503,32 @@ function Perfil() {
             return null;
         }
 
-        if (
-            foto.startsWith(
-                "http://"
-            ) ||
-            foto.startsWith(
-                "https://"
-            )
-        ) {
-            return foto;
+        const fotoLimpa = foto.trim();
+
+        if (!fotoLimpa) {
+            return null;
         }
 
-        return `${API_URL}/uploads/${foto.replace(
+        if (
+            fotoLimpa.startsWith("http://") ||
+            fotoLimpa.startsWith("https://")
+        ) {
+            return fotoLimpa;
+        }
+
+        if (
+            fotoLimpa.startsWith("/uploads/")
+        ) {
+            return `${API_URL}${fotoLimpa}`;
+        }
+
+        if (
+            fotoLimpa.startsWith("uploads/")
+        ) {
+            return `${API_URL}/${fotoLimpa}`;
+        }
+
+        return `${API_URL}/uploads/${fotoLimpa.replace(
             /^\/+/,
             ""
         )}`;
@@ -606,12 +545,11 @@ function Perfil() {
             return "Data não informada";
         }
 
-        const dataFormatada =
-            new Date(
-                data.includes("T")
-                    ? data
-                    : `${data}T00:00:00`
-            );
+        const dataFormatada = new Date(
+            data.includes("T")
+                ? data
+                : `${data}T00:00:00`
+        );
 
         if (
             Number.isNaN(
@@ -631,28 +569,22 @@ function Perfil() {
      * ABRIR EDIÇÃO
      * =========================
      */
+    // function abrirEdicaoPerfil() {
+    //     if (!podeEditarPerfil) {
+    //         return;
+    //     }
 
-    function abrirEdicaoPerfil() {
-        if (!podeEditarPerfil) {
-            return;
-        }
-
-        setErroEdicao("");
-        setEditandoPerfil(true);
-    }
+    //     setErroEdicao("");
+    //     setEditandoPerfil(true);
+    // }
 
     /*
      * =========================
      * SALVAR PERFIL
      * =========================
      */
-
     async function salvarPerfil(e) {
         e.preventDefault();
-
-        /*
-         * Segurança adicional no frontend.
-         */
 
         if (!podeEditarPerfil) {
             return;
@@ -662,19 +594,27 @@ function Perfil() {
             setSalvandoPerfil(true);
             setErroEdicao("");
 
-            const form =
-                new FormData(
-                    e.currentTarget
-                );
+            const form = new FormData(
+                e.currentTarget
+            );
 
             const nome =
-                form.get("nome")?.toString().trim();
+                form
+                    .get("nome")
+                    ?.toString()
+                    .trim();
 
             const email =
-                form.get("email")?.toString().trim();
+                form
+                    .get("email")
+                    ?.toString()
+                    .trim();
 
             const turma =
-                form.get("turma")?.toString().trim();
+                form
+                    .get("turma")
+                    ?.toString()
+                    .trim();
 
             if (!nome) {
                 setErroEdicao(
@@ -692,8 +632,9 @@ function Perfil() {
                 return;
             }
 
-            const id =
-                obterId(usuarioLogado);
+            const id = obterId(
+                usuarioLogado
+            );
 
             if (!id) {
                 throw new Error(
@@ -702,41 +643,28 @@ function Perfil() {
             }
 
             /*
-             * Apenas campos que o usuário
-             * pode alterar.
-             *
-             * Não enviamos:
-             * - id
-             * - username
-             * - perfil
-             * - ativo
-             * - coins
-             * - usuarioId
+             * Apenas campos permitidos.
              */
-
             const dados = {
                 nome,
                 email,
-                turma
+                turma,
             };
 
-            const response =
-                await fetch(
-                    `${API_URL}/usuarios/${id}`,
-                    {
-                        method: "PUT",
-                        credentials: "include",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body: JSON.stringify(
-                            dados
-                        )
-                    }
-                );
+            const response = await fetch(
+                `${API_URL}/usuarios/${id}`,
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+                    },
+                    body: JSON.stringify(
+                        dados
+                    ),
+                }
+            );
 
             const data =
                 await response.json();
@@ -744,39 +672,33 @@ function Perfil() {
             if (!response.ok) {
                 throw new Error(
                     data.erro ||
-                    "Não foi possível atualizar seus dados."
+                        "Não foi possível atualizar seus dados."
                 );
             }
 
             /*
-             * Atualiza os dados exibidos
-             * no perfil.
+             * Atualiza o perfil.
              */
-
             setUsuario((atual) => ({
                 ...atual,
                 ...data,
                 nome,
                 email,
-                turma
+                turma,
             }));
 
             /*
              * Atualiza também o usuário logado.
              */
-
-            setUsuarioLogado(
-                (atual) => ({
-                    ...atual,
-                    ...data,
-                    nome,
-                    email,
-                    turma
-                })
-            );
+            setUsuarioLogado((atual) => ({
+                ...atual,
+                ...data,
+                nome,
+                email,
+                turma,
+            }));
 
             setEditandoPerfil(false);
-
         } catch (error) {
             console.error(
                 "Erro ao atualizar perfil:",
@@ -785,7 +707,7 @@ function Perfil() {
 
             setErroEdicao(
                 error?.message ||
-                "Erro ao atualizar perfil."
+                    "Erro ao atualizar perfil."
             );
         } finally {
             setSalvandoPerfil(false);
@@ -797,7 +719,6 @@ function Perfil() {
      * CARREGANDO
      * =========================
      */
-
     if (carregando) {
         return (
             <>
@@ -808,40 +729,26 @@ function Perfil() {
                 </Helmet>
 
                 <main className="perfil-page">
-
                     <div className="perfil-container">
-
                         <div className="perfil-card perfil-skeleton-card">
-
-                            <div className="perfil-skeleton-avatar skeleton"></div>
+                            <div className="perfil-skeleton-avatar skeleton" />
 
                             <div className="perfil-skeleton-info">
-
-                                <div className="perfil-skeleton-name skeleton"></div>
-
-                                <div className="perfil-skeleton-line skeleton"></div>
-
-                                <div className="perfil-skeleton-line-small skeleton"></div>
-
+                                <div className="perfil-skeleton-name skeleton" />
+                                <div className="perfil-skeleton-line skeleton" />
+                                <div className="perfil-skeleton-line-small skeleton" />
                             </div>
-
                         </div>
 
                         <div className="perfil-skeleton-posts">
-
-                            {[1, 2].map(
-                                (item) => (
-                                    <div
-                                        className="perfil-item-skeleton skeleton"
-                                        key={item}
-                                    />
-                                )
-                            )}
-
+                            {[1, 2].map((item) => (
+                                <div
+                                    className="perfil-item-skeleton skeleton"
+                                    key={item}
+                                />
+                            ))}
                         </div>
-
                     </div>
-
                 </main>
             </>
         );
@@ -852,7 +759,6 @@ function Perfil() {
      * ERRO
      * =========================
      */
-
     if (erro) {
         return (
             <>
@@ -863,22 +769,17 @@ function Perfil() {
                 </Helmet>
 
                 <main className="perfil-page">
-
                     <div className="perfil-container">
-
                         <div className="perfil-empty error-state">
-
                             <div className="perfil-empty-icon">
-                                <i className="fa-solid fa-circle-exclamation"></i>
+                                <i className="fa-solid fa-circle-exclamation" />
                             </div>
 
                             <h2>
                                 Não foi possível carregar o perfil
                             </h2>
 
-                            <p>
-                                {erro}
-                            </p>
+                            <p>{erro}</p>
 
                             <button
                                 type="button"
@@ -888,11 +789,8 @@ function Perfil() {
                             >
                                 Voltar
                             </button>
-
                         </div>
-
                     </div>
-
                 </main>
             </>
         );
@@ -903,11 +801,9 @@ function Perfil() {
      * PERFIL
      * =========================
      */
-
     return (
         <>
             <Helmet>
-
                 <title>
                     {obterNomeUsuario()} | Zyrax Lost
                 </title>
@@ -916,40 +812,15 @@ function Perfil() {
                     name="description"
                     content={`Perfil de ${obterNomeUsuario()} no Zyrax Lost.`}
                 />
-
             </Helmet>
 
             <main className="perfil-page">
-
                 <div className="perfil-container">
 
-                    {/* =========================
-                        CABEÇALHO
-                    ========================= */}
-
+                    {/* CABEÇALHO */}
                     <section className="perfil-card">
 
-                        {/*
-                        <div className="perfil-avatar">
-
-                            {obterFotoUsuario() ? (
-
-                                <img
-                                    src={obterFotoUsuario()}
-                                    alt={`Foto de ${obterNomeUsuario()}`}
-                                />
-
-                            ) : (
-
-                                obterInicial()
-
-                            )}
-
-                        </div>
-                        */}
-
                         <div className="perfil-info">
-
                             <h1>
                                 {obterNomeUsuario()}
                             </h1>
@@ -971,13 +842,12 @@ function Perfil() {
                                 {usuario?.coins !==
                                     undefined &&
                                     usuario?.coins !==
-                                    null && (
+                                        null && (
                                         <p className="coins">
-                                            <i className="bi bi-coin"></i>
+                                            <i className="bi bi-coin" />
                                             {usuario.coins}
                                         </p>
                                     )}
-
                             </div>
 
                             {usuario?.titulo && (
@@ -985,32 +855,23 @@ function Perfil() {
                                     {usuario.titulo}
                                 </p>
                             )}
-
                         </div>
 
-                        {/* =========================
-                            BOTÃO EDITAR PERFIL
-                        ========================= */}
-
-                        {usuarioLogado.username === username && (
+                        {/* BOTÃO EDITAR PERFIL */}
+                        {ehProprioPerfil && (
                             <Link
                                 to={`/${usuarioLogado.username}/me`}
                                 className="perfil-edit-button"
                             >
-                                <i className="fa-solid fa-pen"></i>
-
+                                <i class="bi bi-pencil-square"></i>
                                 Editar perfil
                             </Link>
                         )}
 
-                        {/* =========================
-                            ESTATÍSTICAS
-                        ========================= */}
-
+                        {/* ESTATÍSTICAS */}
                         <div className="perfil-stats">
 
                             <div className="perfil-stat">
-
                                 <strong>
                                     {itens.length}
                                 </strong>
@@ -1018,49 +879,34 @@ function Perfil() {
                                 <span>
                                     Publicações
                                 </span>
-
                             </div>
 
                             <div className="perfil-stat lost">
-
                                 <strong>
-                                    {
-                                        itensPerdidos.length
-                                    }
+                                    {itensPerdidos.length}
                                 </strong>
 
                                 <span>
                                     Perdidos
                                 </span>
-
                             </div>
 
                             <div className="perfil-stat found">
-
                                 <strong>
-                                    {
-                                        itensEncontrados.length
-                                    }
+                                    {itensEncontrados.length}
                                 </strong>
 
                                 <span>
                                     Encontrados
                                 </span>
-
                             </div>
 
                         </div>
-
                     </section>
 
-                    {/* =========================
-                        PUBLICAÇÕES
-                    ========================= */}
-
+                    {/* PUBLICAÇÕES */}
                     <header className="perfil-header">
-
                         <div>
-
                             <h2>
                                 Publicações
                             </h2>
@@ -1069,23 +915,15 @@ function Perfil() {
                                 Itens publicados por{" "}
                                 {obterNomeUsuario()}.
                             </p>
-
                         </div>
-
                     </header>
 
-                    {/* =========================
-                        SEM PUBLICAÇÕES
-                    ========================= */}
-
+                    {/* SEM PUBLICAÇÕES */}
                     {itens.length === 0 ? (
-
                         <div className="perfil-empty">
 
                             <div className="perfil-empty-icon">
-
-                                <i className="fa-solid fa-box-open"></i>
-
+                                <i className="fa-solid fa-box-open" />
                             </div>
 
                             <h2>
@@ -1098,27 +936,31 @@ function Perfil() {
                             </p>
 
                         </div>
-
                     ) : (
-
                         <div className="perfil-posts">
 
                             {itens.map((item) => {
-                                const foto = obterFotoItem(item);
+                                const foto =
+                                    obterFotoItem(item);
 
                                 const perdido =
-                                    item.tipo === "perdido";
+                                    item.tipo ===
+                                    "perdido";
 
-                                const itemId = obterId(item);
+                                const itemId =
+                                    obterId(item);
 
                                 const excluindo =
-                                    excluindoItemId !== null &&
-                                    String(excluindoItemId) ===
-                                    String(itemId);
+                                    excluindoItemId !==
+                                        null &&
+                                    String(
+                                        excluindoItemId
+                                    ) ===
+                                        String(itemId);
 
                                 const abrirItem = () => {
                                     navigate(
-                                        `/item/${item.tipo}/${itemId}`
+                                        `/item/${item.tipo}?q=${item.titulo}`
                                     );
                                 };
 
@@ -1126,31 +968,31 @@ function Perfil() {
                                     <article
                                         className="perfil-post"
                                         key={`${item.tipo}-${itemId}`}
-                                        onClick={abrirItem}
+                                        onClick={
+                                            abrirItem
+                                        }
                                         role="button"
                                         tabIndex={0}
                                         onKeyDown={(e) => {
                                             if (
-                                                e.key === "Enter" ||
-                                                e.key === " "
+                                                e.key ===
+                                                    "Enter" ||
+                                                e.key ===
+                                                    " "
                                             ) {
                                                 e.preventDefault();
-
                                                 abrirItem();
                                             }
                                         }}
                                     >
-                                        {/* =========================
-                IMAGEM
-            ========================= */}
 
+                                        {/* IMAGEM */}
                                         <div
-                                            className={
-                                                `perfil-post-image ${perdido
+                                            className={`perfil-post-image ${
+                                                perdido
                                                     ? "perfil-lost-image"
                                                     : "perfil-found-image"
-                                                }`
-                                            }
+                                            }`}
                                         >
                                             {foto ? (
                                                 <img
@@ -1174,12 +1016,11 @@ function Perfil() {
                                             )}
 
                                             <span
-                                                className={
-                                                    `perfil-status ${perdido
+                                                className={`perfil-status ${
+                                                    perdido
                                                         ? "perfil-lost-status"
                                                         : "perfil-found-status"
-                                                    }`
-                                                }
+                                                }`}
                                             >
                                                 <i
                                                     className={
@@ -1195,10 +1036,7 @@ function Perfil() {
                                             </span>
                                         </div>
 
-                                        {/* =========================
-                CONTEÚDO
-            ========================= */}
-
+                                        {/* CONTEÚDO */}
                                         <div className="perfil-post-content">
 
                                             <div className="perfil-post-top">
@@ -1208,30 +1046,31 @@ function Perfil() {
                                                         "Outros"}
                                                 </span>
 
-                                                {/* =========================
-                        EXCLUIR ITEM
-                    ========================= */}
-
+                                                {/* EXCLUIR ITEM */}
                                                 {podeEditarPerfil && (
                                                     <button
                                                         type="button"
                                                         className="perfil-delete-button"
                                                         title="Excluir publicação"
-                                                        disabled={excluindo}
+                                                        disabled={
+                                                            excluindo
+                                                        }
                                                         onClick={(e) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
 
-                                                            excluirItem(item);
+                                                            excluirItem(
+                                                                item
+                                                            );
                                                         }}
                                                         onKeyDown={(e) => {
                                                             e.stopPropagation();
                                                         }}
                                                     >
                                                         {excluindo ? (
-                                                            <i className="fa-solid fa-spinner fa-spin"></i>
+                                                            <i className="fa-solid fa-spinner fa-spin" />
                                                         ) : (
-                                                            <i className="fa-solid fa-trash"></i>
+                                                            <i className="fa-solid fa-trash" />
                                                         )}
                                                     </button>
                                                 )}
@@ -1251,63 +1090,57 @@ function Perfil() {
                                             <div className="perfil-post-info">
 
                                                 <span>
-                                                    <i className="fa-solid fa-location-dot"></i>
+                                                    <i className="fa-solid fa-location-dot" />
 
                                                     {item.local ||
                                                         "Local não informado"}
                                                 </span>
 
                                                 <span>
-                                                    <i className="fa-regular fa-calendar"></i>
+                                                    <i className="fa-regular fa-calendar" />
 
-                                                    {obterData(item)}
+                                                    {obterData(
+                                                        item
+                                                    )}
                                                 </span>
 
                                             </div>
-
                                         </div>
+
                                     </article>
                                 );
                             })}
 
                         </div>
-
                     )}
 
                     {erroExclusao && (
                         <div className="perfil-modal-error">
-                            <i className="fa-solid fa-circle-exclamation"></i>
+                            <i className="fa-solid fa-circle-exclamation" />
 
                             <span>
                                 {erroExclusao}
                             </span>
                         </div>
                     )}
-
                 </div>
-
             </main>
 
             {/* ==================================================
                 MODAL — EDITAR PERFIL
             ================================================== */}
-
             {editandoPerfil &&
                 podeEditarPerfil && (
-
                     <div
                         className="perfil-modal-overlay"
                         onClick={() => {
-                            if (
-                                !salvandoPerfil
-                            ) {
+                            if (!salvandoPerfil) {
                                 setEditandoPerfil(
                                     false
                                 );
                             }
                         }}
                     >
-
                         <div
                             className="perfil-modal"
                             onClick={(e) =>
@@ -1315,14 +1148,10 @@ function Perfil() {
                             }
                         >
 
-                            {/* =========================
-                                CABEÇALHO DO MODAL
-                            ========================= */}
-
+                            {/* CABEÇALHO */}
                             <div className="perfil-modal-header">
 
                                 <div>
-
                                     <h2>
                                         Editar perfil
                                     </h2>
@@ -1330,7 +1159,6 @@ function Perfil() {
                                     <p>
                                         Atualize suas informações pessoais.
                                     </p>
-
                                 </div>
 
                                 <button
@@ -1344,15 +1172,12 @@ function Perfil() {
                                         salvandoPerfil
                                     }
                                 >
-                                    <i className="fa-solid fa-xmark"></i>
+                                    <i className="fa-solid fa-xmark" />
                                 </button>
 
                             </div>
 
-                            {/* =========================
-                                FORMULÁRIO
-                            ========================= */}
-
+                            {/* FORMULÁRIO */}
                             <form
                                 onSubmit={
                                     salvarPerfil
@@ -1362,19 +1187,16 @@ function Perfil() {
                                 {erroEdicao && (
                                     <div className="perfil-modal-error">
 
-                                        <i className="fa-solid fa-circle-exclamation"></i>
+                                        <i className="fa-solid fa-circle-exclamation" />
 
                                         <span>
-                                            {
-                                                erroEdicao
-                                            }
+                                            {erroEdicao}
                                         </span>
 
                                     </div>
                                 )}
 
                                 <div className="perfil-form-group">
-
                                     <label htmlFor="perfil-nome">
                                         Nome
                                     </label>
@@ -1393,11 +1215,9 @@ function Perfil() {
                                             salvandoPerfil
                                         }
                                     />
-
                                 </div>
 
                                 <div className="perfil-form-group">
-
                                     <label htmlFor="perfil-email">
                                         E-mail
                                     </label>
@@ -1416,11 +1236,9 @@ function Perfil() {
                                             salvandoPerfil
                                         }
                                     />
-
                                 </div>
 
                                 <div className="perfil-form-group">
-
                                     <label htmlFor="perfil-turma">
                                         Turma
                                     </label>
@@ -1437,17 +1255,12 @@ function Perfil() {
                                             salvandoPerfil
                                         }
                                     />
-
                                 </div>
 
-                                {/* =========================
-                                    INFORMAÇÕES NÃO EDITÁVEIS
-                                ========================= */}
-
+                                {/* INFORMAÇÕES NÃO EDITÁVEIS */}
                                 <div className="perfil-form-readonly">
 
                                     <div>
-
                                         <span>
                                             Usuário
                                         </span>
@@ -1458,7 +1271,6 @@ function Perfil() {
                                                 usuario?.username
                                             }
                                         </strong>
-
                                     </div>
 
                                     <small>
@@ -1467,10 +1279,7 @@ function Perfil() {
 
                                 </div>
 
-                                {/* =========================
-                                    AÇÕES
-                                ========================= */}
-
+                                {/* AÇÕES */}
                                 <div className="perfil-modal-actions">
 
                                     <button
@@ -1495,28 +1304,22 @@ function Perfil() {
                                     >
                                         {salvandoPerfil ? (
                                             <>
-                                                <i className="fa-solid fa-spinner fa-spin"></i>
-
+                                                <i className="fa-solid fa-spinner fa-spin" />
                                                 Salvando...
                                             </>
                                         ) : (
                                             <>
-                                                <i className="fa-solid fa-check"></i>
-
+                                                <i className="fa-solid fa-check" />
                                                 Salvar alterações
                                             </>
                                         )}
                                     </button>
 
                                 </div>
-
                             </form>
-
                         </div>
-
                     </div>
                 )}
-
         </>
     );
 }

@@ -13,7 +13,7 @@ import Perfil from "../pages/Perfil";
 import Cadastro from "../pages/Cadastro";
 
 import Layout from "../components/layout/Layout";
-import MeuPerfil from "../pages/meuPerfil";
+import MeuPerfil from "../pages/MeuPerfil";
 
 function AppRoutes() {
     return (

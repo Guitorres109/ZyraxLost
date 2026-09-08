@@ -13,6 +13,7 @@ export default function MeuPerfil() {
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
+    const [usernameUpdate, setUsernameUpdate] = useState("");
     const [turma, setTurma] = useState("");
 
     const [senha, setSenha] = useState("");
@@ -53,13 +54,25 @@ export default function MeuPerfil() {
                 setCarregando(true);
                 setErro("");
 
-                const response = await fetch(
+                const user = await fetch(
                     `${API_URL}/auth/me`,
                     {
                         method: "GET",
                         credentials: "include"
                     }
                 );
+
+                const userData = await user.json();
+
+                const response = await fetch(
+                    `${API_URL}/usuarios/${userData.id}`,
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                console.log(user)
 
                 const data = await response.json();
 
@@ -85,6 +98,7 @@ export default function MeuPerfil() {
                 setNome(data.nome || "");
                 setEmail(data.email || "");
                 setTurma(data.turma || "");
+                setUsernameUpdate(data.username || "")
             } catch (error) {
                 console.error(
                     "Erro ao carregar usuário:",
@@ -134,6 +148,7 @@ export default function MeuPerfil() {
 
         const nomeLimpo = nome.trim();
         const emailLimpo = email.trim();
+        const usernameLimpo = usernameUpdate.trim();
         const turmaLimpa = turma.trim();
 
         if (!nomeLimpo) {
@@ -143,6 +158,11 @@ export default function MeuPerfil() {
 
         if (!emailLimpo) {
             setErro("Informe seu e-mail.");
+            return;
+        }
+
+        if (!usernameLimpo) {
+            setErro("Informe seu nome de usuario.");
             return;
         }
 
@@ -162,6 +182,7 @@ export default function MeuPerfil() {
             const dados = {
                 nome: nomeLimpo,
                 email: emailLimpo,
+                username: usernameLimpo,
                 turma: turmaLimpa
             };
 
@@ -204,6 +225,7 @@ export default function MeuPerfil() {
                 ...data,
                 nome: nomeLimpo,
                 email: emailLimpo,
+                username: usernameLimpo,
                 turma: turmaLimpa
             }));
 
@@ -422,7 +444,7 @@ export default function MeuPerfil() {
                             <div className="meu-perfil-section-title">
 
                                 <div className="meu-perfil-section-icon">
-                                    <i className="fa-solid fa-user"></i>
+                                    <i class="bi bi-person-circle"></i>
                                 </div>
 
                                 <div>
@@ -525,10 +547,10 @@ export default function MeuPerfil() {
 
                             {/* USERNAME */}
 
-                            <div className="meu-perfil-readonly">
+                            {/* <div className="meu-perfil-readonly">
 
                                 <div className="meu-perfil-readonly-icon">
-                                    <i className="fa-solid fa-at"></i>
+                                    <i class="bi bi-person-badge-fill"></i>
                                 </div>
 
                                 <div>
@@ -547,6 +569,31 @@ export default function MeuPerfil() {
 
                                 </div>
 
+                            </div> */}
+
+                            <div className="meu-perfil-field">
+
+                                <label htmlFor="meu-perfil-turma">
+                                    Nome de usuário
+                                </label>
+
+                                <div className="meu-perfil-input-wrapper">
+
+                                    <i className="fa-solid fa-graduation-cap"></i>
+
+                                    <input
+                                        id="meu-perfil-username"
+                                        type="text"
+                                        value={usuario?.username || "não informado"}
+                                        onChange={(e) =>
+                                            setUsernameUpdate(e.target.value)
+                                        }
+                                        disabled={salvando}
+                                        placeholder="Seu Nome de Usuario"
+                                    />
+
+                                </div>
+
                             </div>
 
                             {/* =========================
@@ -556,7 +603,7 @@ export default function MeuPerfil() {
                             <div className="meu-perfil-section-title senha-section">
 
                                 <div className="meu-perfil-section-icon">
-                                    <i className="fa-solid fa-lock"></i>
+                                   <i class="bi bi-lock-fill"></i>
                                 </div>
 
                                 <div>
@@ -752,7 +799,7 @@ export default function MeuPerfil() {
                     <section className="meu-perfil-account">
 
                         <div className="meu-perfil-account-icon">
-                            <i className="fa-solid fa-shield-halved"></i>
+                            <i class="bi bi-shield-fill-check"></i>
                         </div>
 
                         <div>

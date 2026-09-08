@@ -176,7 +176,8 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
 
 router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
-    const { nome, email, senha, perfil, ativo, usuarioId } = req.body;
+    console.log(req.body)
+    const { nome, email, username, senha} = req.body;
 
     const usuarioAtual = await Usuario.findById(req.params.id);
     if (!usuarioAtual) {
@@ -186,17 +187,16 @@ router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), a
     const u = await Usuario.update(req.params.id, {
       nome,
       email,
+      username,
       senha,
-      perfil,
-      ativo,
-      usuarioId
     });
 
     res.json(u);
     req.log.info(`${req.usuario.nome} atualizou seus próprios dados`)
 
   } catch (e) {
-    req.log.error({erro: e},`${req.usuario.nome} tentou atualizar seus próprios dados`)
+    console.error(e)
+    req.log.error(`${req.usuario.nome} tentou atualizar seus próprios dados`)
     res.status(500).json({ erro: "Erro ao atualizar usuário" });
   }
 });

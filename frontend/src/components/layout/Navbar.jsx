@@ -295,21 +295,23 @@ function Navbar() {
                         ================================= */
 
                         <>
-                            <Link
-                                to="/login"
-                                className="navbar-login Link"
-                            >
-                                Entrar
-                            </Link>
+                            <div className="navbar-buttons">
+                                <Link
+                                    to="/login"
+                                    className="navbar-login Link"
+                                >
+                                    Entrar
+                                </Link>
 
-                            <Link
-                                to="/cadastro"
-                                className="navbar-register Link"
-                            >
-                                <i className="bi bi-plus-circle"></i>
+                                <Link
+                                    to="/cadastro"
+                                    className="navbar-register Link"
+                                >
+                                    <i className="bi bi-plus-circle"></i>
 
-                                Criar conta
-                            </Link>
+                                    Criar conta
+                                </Link>
+                            </div>
                         </>
 
                     )}

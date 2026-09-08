@@ -307,7 +307,7 @@ async definirTitulo(usuarioId) {
 
 
   //Atualizar usuarios
-  async update(id, { nome, email, username, senha, perfil, ativo, usuarioId }) {
+  async update(id, { nome, email, username, senha}) {
       await ready;
 
       const atual = await get(
@@ -335,6 +335,18 @@ async definirTitulo(usuarioId) {
         emailFinal = email;
       }
 
+      if (username && username !== atual.username) {
+        const existente = await get(
+          'SELECT id FROM usuarios WHERE username = ? AND id != ?',
+          [username, id]
+        );
+
+        if (existente) {
+          throw new Error('Username já cadastrado');
+          console.error("E-mail já cadastrado:", email);
+        }
+      }
+
       // 🔐 SENHA
       let senhaFinal = atual.senha;
 
@@ -347,9 +359,7 @@ async definirTitulo(usuarioId) {
         nome: nome ?? atual.nome,
         username: username ?? atual.username,
         email: emailFinal,
-        senha: senhaFinal,
-        perfil: perfil ?? atual.perfil,
-        ativo: ativo,
+        senha: senhaFinal
       };
 
       // 🔄 UPDATE SEGURO (sem undefined)
@@ -359,8 +369,6 @@ async definirTitulo(usuarioId) {
           email      = ?,
           username   = ?,
           senha      = ?,
-          perfil     = ?,
-          ativo      = ?,
           updated_at = datetime('now')
         WHERE id = ?
       `, [
@@ -368,14 +376,11 @@ async definirTitulo(usuarioId) {
         dados.email,
         dados.username,
         dados.senha,
-        dados.perfil,
-        dados.ativo,
         id
       ]);
 
       // 📝 ATIVIDADE
       const nomeFinal = dados.nome.trim();
-
 
       return await this.findById(id);
     },
