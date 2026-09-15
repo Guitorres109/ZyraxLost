@@ -426,9 +426,9 @@ function PostCard({ item }) {
                 </Link>
 
 
-                <button className="post-menu">
+                {/* <button className="post-menu">
                     <i className="bi bi-three-dots"></i>
-                </button>
+                </button> */}
             </div>
 
             {/* Imagem */}

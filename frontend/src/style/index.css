@@ -68,7 +68,7 @@
   --surface-0: #FFFFFF;
   --surface-1: var(--color-neutral-50);
   --surface-2: var(--color-neutral-100);
-  --backdrop-nav: #dfe4eb8f;
+  --backdrop-nav: rgba(13, 15, 18, 0.65);
 
   /* Texto */
   --text-primary: var(--color-neutral-900);
@@ -137,8 +137,8 @@
 .user-titulo {
     display: inline-flex;
     align-items: center;
-    max-width: 150px;
     min-height: 24px;
+    height: auto;
     padding: 3px 10px;
 
     background: rgba(124, 92, 255, 0.15);
