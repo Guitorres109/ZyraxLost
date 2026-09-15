@@ -46,6 +46,10 @@ function Perfil() {
     const [excluindoItemId, setExcluindoItemId] = useState(null);
     const [erroExclusao, setErroExclusao] = useState("");
 
+    const [itensSimilares, setItensSimilares] = useState([]);
+    const [carregandoSimilares, setCarregandoSimilares] = useState(false);
+    const [erroSimilares, setErroSimilares] = useState("");
+
     /*
      * =========================
      * FUNÇÃO PARA OBTER ID
@@ -168,6 +172,7 @@ function Perfil() {
                     usuarioResponse,
                     perdidosResponse,
                     encontradosResponse,
+                    similaresResponse,
                 ] = await Promise.all([
                     fetch(
                         `${API_URL}/usuarios/social/${encodeURIComponent(
@@ -182,6 +187,10 @@ function Perfil() {
                     fetch(
                         `${API_URL}/itens-encontrados`
                     ),
+
+                    fetch(
+                        `${API_URL}/similaridades`
+                    ),
                 ]);
 
                 const usuarioData =
@@ -193,6 +202,9 @@ function Perfil() {
                 const encontradosData =
                     await encontradosResponse.json();
 
+                const similaresData =
+                    await similaresResponse.json();
+
                 /*
                  * =========================
                  * VALIDAR RESPOSTAS
@@ -202,6 +214,13 @@ function Perfil() {
                     throw new Error(
                         usuarioData.erro ||
                             "Não foi possível encontrar o usuário."
+                    );
+                }
+
+                if (!similaresResponse.ok) {
+                    throw new Error(
+                        similaresData.erro ||
+                            "Não foi possível carregar os itens similares."
                     );
                 }
 
@@ -294,6 +313,63 @@ function Perfil() {
                         )
                     );
 
+                /*
+                * =========================
+                * FILTRAR SIMILARIDADES
+                * =========================
+                */
+
+                const similares = Array.isArray(
+                    similaresData
+                )
+                    ? similaresData
+                    : [];
+
+                const idsPerdidos = new Set(
+                    meusItensPerdidos.map((item) =>
+                        String(obterId(item))
+                    )
+                );
+
+                const idsEncontrados = new Set(
+                    meusItensEncontrados.map((item) =>
+                        String(obterId(item))
+                    )
+                );
+
+                const minhasSimilaridades = similares
+                    .filter((similar) => {
+                        const idPerdido =
+                            similar?.itemPerdido
+                                ? String(
+                                    obterId(
+                                        similar.itemPerdido
+                                    )
+                                )
+                                : null;
+
+                        const idEncontrado =
+                            similar?.itemEncontrado
+                                ? String(
+                                    obterId(
+                                        similar.itemEncontrado
+                                    )
+                                )
+                                : null;
+
+                        return (
+                            idsPerdidos.has(idPerdido) ||
+                            idsEncontrados.has(idEncontrado)
+                        );
+                    })
+                    .sort(
+                        (a, b) =>
+                            Number(b.similaridade || 0) -
+                            Number(a.similaridade || 0)
+                    );
+
+                setItensSimilares(minhasSimilaridades);
+
                 setItensPerdidos(
                     meusItensPerdidos
                 );
@@ -301,6 +377,8 @@ function Perfil() {
                 setItensEncontrados(
                     meusItensEncontrados
                 );
+
+                
             } catch (error) {
                 console.error(
                     "Erro ao carregar perfil:",
@@ -377,7 +455,7 @@ function Perfil() {
      * =========================
      */
     async function excluirItem(item) {
-        if (!podeEditarPerfil) {
+        if (!ehProprioPerfil) {
             return;
         }
 
@@ -479,6 +557,120 @@ function Perfil() {
             setExcluindoItemId(null);
         }
     }
+
+    /*
+ * =========================
+ * CARREGAR ITENS SIMILARES
+ * =========================
+ */
+    async function carregarItensSimilares(
+        itensPerdidosUsuario,
+        itensEncontradosUsuario
+    ) {
+        try {
+            setCarregandoSimilares(true);
+            setErroSimilares("");
+
+            const response = await fetch(
+                `${API_URL}/similaridades`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.erro ||
+                        "Não foi possível carregar os itens similares."
+                );
+            }
+
+            const similares = Array.isArray(data)
+                ? data
+                : [];
+
+            /*
+            * IDs dos itens publicados pelo usuário.
+            */
+            const idsPerdidos = new Set(
+                itensPerdidosUsuario.map((item) =>
+                    String(obterId(item))
+                )
+            );
+
+            const idsEncontrados = new Set(
+                itensEncontradosUsuario.map((item) =>
+                    String(obterId(item))
+                )
+            );
+
+            /*
+            * A API retorna:
+            *
+            * {
+            *   similaridade,
+            *   itemPerdido,
+            *   itemEncontrado
+            * }
+            *
+            * Aqui descobrimos se o usuário
+            * participa daquela correspondência.
+            */
+            const correspondencias = similares
+                .filter((similar) => {
+                    const idPerdido =
+                        similar?.itemPerdido
+                            ? String(
+                                obterId(
+                                    similar.itemPerdido
+                                )
+                            )
+                            : null;
+
+                    const idEncontrado =
+                        similar?.itemEncontrado
+                            ? String(
+                                obterId(
+                                    similar.itemEncontrado
+                                )
+                            )
+                            : null;
+
+                    return (
+                        idsPerdidos.has(idPerdido) ||
+                        idsEncontrados.has(idEncontrado)
+                    );
+                })
+                /*
+                * Maior similaridade primeiro.
+                */
+                .sort(
+                    (a, b) =>
+                        Number(
+                            b.similaridade || 0
+                        ) -
+                        Number(
+                            a.similaridade || 0
+                        )
+                );
+
+            setItensSimilares(correspondencias);
+        } catch (error) {
+            console.error(
+                "Erro ao carregar itens similares:",
+                error
+            );
+
+            setErroSimilares(
+                error?.message ||
+                    "Não foi possível carregar os itens similares."
+            );
+
+            setItensSimilares([]);
+        } finally {
+            setCarregandoSimilares(false);
+        }
+    }
+
 
     /*
      * =========================
@@ -903,6 +1095,245 @@ function Perfil() {
 
                         </div>
                     </section>
+                    {ehProprioPerfil && itensSimilares.length > 0 && (
+                        <section className="perfil-similares">
+                            <div className="perfil-similares-header">
+                                <div className="perfil-similares-icon">
+                                    <i class="bi bi-stars"></i>
+                                </div>
+
+                                <div>
+                                    <h2>
+                                        Encontramos possíveis correspondências
+                                    </h2>
+
+                                    <p>
+                                        Encontramos{" "}
+                                        <strong>
+                                            {itensSimilares.length}
+                                        </strong>{" "}
+                                        item
+                                        {itensSimilares.length !== 1
+                                            ? "ens"
+                                            : ""}{" "}
+                                        semelhante
+                                        {itensSimilares.length !== 1
+                                            ? "s"
+                                            : ""}{" "}
+                                        às suas publicações.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="perfil-similares-lista">
+                                {itensSimilares.map(
+                                    (similar, index) => {
+                                        const perdido =
+                                            similar.itemPerdido;
+
+                                        const encontrado =
+                                            similar.itemEncontrado;
+
+                                        const idPerdido =
+                                            obterId(perdido);
+
+                                        const idEncontrado =
+                                            obterId(encontrado);
+
+                                        /*
+                                        * Descobre qual dos dois itens
+                                        * pertence ao usuário do perfil.
+                                        */
+                                        const itemDoUsuario =
+                                            itensPerdidos.some(
+                                                (item) =>
+                                                    String(
+                                                        obterId(item)
+                                                    ) ===
+                                                    String(
+                                                        idPerdido
+                                                    )
+                                            )
+                                                ? perdido
+                                                : encontrado;
+
+                                        const outroItem =
+                                            itemDoUsuario === perdido
+                                                ? encontrado
+                                                : perdido;
+
+                                        const outroTipo =
+                                            itemDoUsuario === perdido
+                                                ? "encontrado"
+                                                : "perdido";
+
+                                        const pessoaOutroItem =
+                                            outroTipo === "encontrado"
+                                                ? outroItem?.pessoa_encontrou
+                                                : outroItem?.pessoa_perdeu;
+
+
+                                        const similaridade =
+                                            Number(
+                                                similar.similaridade ||
+                                                    0
+                                            );
+
+                                        return (
+                                            <article
+                                                className="perfil-similar-card"
+                                                key={
+                                                    `${idPerdido}-${idEncontrado}-${index}`
+                                                }
+                                            >
+                                                <div className="perfil-similar-card-main">
+
+                                                    <div className="perfil-similar-card-info">
+                                                        <span className="perfil-similar-label">
+                                                            Possível correspondência
+                                                        </span>
+
+                                                        <h3>
+                                                            {outroItem?.titulo ||
+                                                                "Item sem título"}
+                                                        </h3>
+
+                                                        <p>
+                                                            {outroItem?.descricao ||
+                                                                "Sem descrição."}
+                                                        </p>
+
+                                                        <div className="perfil-similar-meta">
+                                                            {outroItem?.categoria && (
+                                                                <span>
+                                                                    <i className="fa-solid fa-tag" />
+                                                                    {
+                                                                        outroItem.categoria
+                                                                    }
+                                                                </span>
+                                                            )}
+
+                                                            {outroItem?.local && (
+                                                                <span>
+                                                                    <i className="fa-solid fa-location-dot" />
+                                                                    {
+                                                                        outroItem.local
+                                                                    }
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <small>
+                                                            {outroTipo === "encontrado"
+                                                                ? "Item encontrado por "
+                                                                : "Item perdido por "}      
+
+                                                            {pessoaOutroItem?.nome || "usuário desconhecido"}
+                                                        </small>
+                                                    </div>
+
+                                                    <div className="perfil-similar-score">
+                                                        <strong>
+                                                            {similaridade.toFixed(
+                                                                0
+                                                            )}
+                                                            %
+                                                        </strong>
+
+                                                        <span>
+                                                            similar
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="perfil-similar-detalhes">
+
+                                                    <div>
+                                                        <span>
+                                                            Título
+                                                        </span>
+
+                                                        <strong>
+                                                            {Number(
+                                                                similar.titulo ||
+                                                                    0
+                                                            ).toFixed(0)}
+                                                            %
+                                                        </strong>
+                                                    </div>
+
+                                                    <div>
+                                                        <span>
+                                                            Descrição
+                                                        </span>
+
+                                                        <strong>
+                                                            {Number(
+                                                                similar.descricao ||
+                                                                    0
+                                                            ).toFixed(0)}
+                                                            %
+                                                        </strong>
+                                                    </div>
+
+                                                    <div>
+                                                        <span>
+                                                            Local
+                                                        </span>
+
+                                                        <strong>
+                                                            {Number(
+                                                                similar.local ||
+                                                                    0
+                                                            ).toFixed(0)}
+                                                            %
+                                                        </strong>
+                                                    </div>
+
+                                                    <div>
+                                                        <span>
+                                                            Data
+                                                        </span>
+
+                                                        <strong>
+                                                            {Number(
+                                                                similar.data ||
+                                                                    0
+                                                            ).toFixed(0)}
+                                                            %
+                                                        </strong>
+                                                    </div>
+
+
+
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    className="perfil-similar-button"
+                                                    onClick={() => {
+                                                        if (
+                                                            outroItem
+                                                        ) {
+                                                            navigate(
+                                                                `/item/${outroTipo}?q=${encodeURIComponent(
+                                                                    outroItem.titulo ||
+                                                                        ""
+                                                                )}`
+                                                            );
+                                                        }
+                                                    }}
+                                                >
+                                                    Ver possível correspondência
+
+                                                    <i class="bi bi-arrow-right"></i>
+                                                </button>
+                                            </article>
+                                        );
+                                    }
+                                )}
+                            </div>
+                        </section>
+                    )}
 
                     {/* PUBLICAÇÕES */}
                     <header className="perfil-header">
@@ -1047,7 +1478,7 @@ function Perfil() {
                                                 </span>
 
                                                 {/* EXCLUIR ITEM */}
-                                                {podeEditarPerfil && (
+                                                {ehProprioPerfil && (
                                                     <button
                                                         type="button"
                                                         className="perfil-delete-button"
@@ -1067,11 +1498,7 @@ function Perfil() {
                                                             e.stopPropagation();
                                                         }}
                                                     >
-                                                        {excluindo ? (
-                                                            <i className="fa-solid fa-spinner fa-spin" />
-                                                        ) : (
-                                                            <i className="fa-solid fa-trash" />
-                                                        )}
+                                                        <i class="bi bi-trash3-fill"></i>
                                                     </button>
                                                 )}
 
@@ -1125,201 +1552,6 @@ function Perfil() {
                     )}
                 </div>
             </main>
-
-            {/* ==================================================
-                MODAL — EDITAR PERFIL
-            ================================================== */}
-            {editandoPerfil &&
-                podeEditarPerfil && (
-                    <div
-                        className="perfil-modal-overlay"
-                        onClick={() => {
-                            if (!salvandoPerfil) {
-                                setEditandoPerfil(
-                                    false
-                                );
-                            }
-                        }}
-                    >
-                        <div
-                            className="perfil-modal"
-                            onClick={(e) =>
-                                e.stopPropagation()
-                            }
-                        >
-
-                            {/* CABEÇALHO */}
-                            <div className="perfil-modal-header">
-
-                                <div>
-                                    <h2>
-                                        Editar perfil
-                                    </h2>
-
-                                    <p>
-                                        Atualize suas informações pessoais.
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setEditandoPerfil(
-                                            false
-                                        )
-                                    }
-                                    disabled={
-                                        salvandoPerfil
-                                    }
-                                >
-                                    <i className="fa-solid fa-xmark" />
-                                </button>
-
-                            </div>
-
-                            {/* FORMULÁRIO */}
-                            <form
-                                onSubmit={
-                                    salvarPerfil
-                                }
-                            >
-
-                                {erroEdicao && (
-                                    <div className="perfil-modal-error">
-
-                                        <i className="fa-solid fa-circle-exclamation" />
-
-                                        <span>
-                                            {erroEdicao}
-                                        </span>
-
-                                    </div>
-                                )}
-
-                                <div className="perfil-form-group">
-                                    <label htmlFor="perfil-nome">
-                                        Nome
-                                    </label>
-
-                                    <input
-                                        id="perfil-nome"
-                                        type="text"
-                                        name="nome"
-                                        defaultValue={
-                                            usuario?.nome ||
-                                            ""
-                                        }
-                                        autoComplete="name"
-                                        required
-                                        disabled={
-                                            salvandoPerfil
-                                        }
-                                    />
-                                </div>
-
-                                <div className="perfil-form-group">
-                                    <label htmlFor="perfil-email">
-                                        E-mail
-                                    </label>
-
-                                    <input
-                                        id="perfil-email"
-                                        type="email"
-                                        name="email"
-                                        defaultValue={
-                                            usuario?.email ||
-                                            ""
-                                        }
-                                        autoComplete="email"
-                                        required
-                                        disabled={
-                                            salvandoPerfil
-                                        }
-                                    />
-                                </div>
-
-                                <div className="perfil-form-group">
-                                    <label htmlFor="perfil-turma">
-                                        Turma
-                                    </label>
-
-                                    <input
-                                        id="perfil-turma"
-                                        type="text"
-                                        name="turma"
-                                        defaultValue={
-                                            usuario?.turma ||
-                                            ""
-                                        }
-                                        disabled={
-                                            salvandoPerfil
-                                        }
-                                    />
-                                </div>
-
-                                {/* INFORMAÇÕES NÃO EDITÁVEIS */}
-                                <div className="perfil-form-readonly">
-
-                                    <div>
-                                        <span>
-                                            Usuário
-                                        </span>
-
-                                        <strong>
-                                            @
-                                            {
-                                                usuario?.username
-                                            }
-                                        </strong>
-                                    </div>
-
-                                    <small>
-                                        O nome de usuário não pode ser alterado.
-                                    </small>
-
-                                </div>
-
-                                {/* AÇÕES */}
-                                <div className="perfil-modal-actions">
-
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setEditandoPerfil(
-                                                false
-                                            )
-                                        }
-                                        disabled={
-                                            salvandoPerfil
-                                        }
-                                    >
-                                        Cancelar
-                                    </button>
-
-                                    <button
-                                        type="submit"
-                                        disabled={
-                                            salvandoPerfil
-                                        }
-                                    >
-                                        {salvandoPerfil ? (
-                                            <>
-                                                <i className="fa-solid fa-spinner fa-spin" />
-                                                Salvando...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <i className="fa-solid fa-check" />
-                                                Salvar alterações
-                                            </>
-                                        )}
-                                    </button>
-
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                )}
         </>
     );
 }

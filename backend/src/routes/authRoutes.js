@@ -142,7 +142,6 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     console.error(e)
 
     logError(
-      { erro: e },
       'Erro no Login'
     );
 

@@ -12,9 +12,9 @@ function PublicarItem() {
     const tipoParams = searchParams.get("tipo") || "perdido"
     const itemParams = searchParams.get("item") || ""
     const catParams = searchParams.get("categoria") || ""
-    const descParams = searchParams.get("descricao") || ""
-    const localParams = searchParams.get("local") || ""
-    const dataParams = searchParams.get("data") || ""
+    const descParams = ""
+    const localParams = ""
+    const dataParams = ""
 
     const [tipo, setTipo] = useState(
         tipoParams === "encontrado" ? "encontrado" : "perdido"
