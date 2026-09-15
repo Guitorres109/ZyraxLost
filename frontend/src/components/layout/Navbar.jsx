@@ -10,7 +10,6 @@ function Navbar() {
     const navigate = useNavigate();
 
     const [usuario, setUsuario] = useState(null);
-    console.log(usuario)
     const [infos, setInfos] = useState(null);
 
     // Importante:

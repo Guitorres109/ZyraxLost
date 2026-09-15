@@ -61,7 +61,7 @@ backup.iniciarBackupAutomatico();
 const allowedOrigins = [
     "http://localhost:5173",
     "https://vcfjgsdw-5173.brs.devtunnels.ms",
-    "http://10.106.208.25:5173",
+    "http://10.106.208.27:5173",
     "http://10.0.2.15:5173"
 ];
 

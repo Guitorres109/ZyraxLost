@@ -1,19 +1,20 @@
-const express = require('express');
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
-const authRoute = express.Router();
-const auth = require('../middlewares/auth');
-const Usuario = require('../models/usuario');
-const Sessao = require('../models/sessao');
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import auth from '../middlewares/auth.js';
+import Usuario from '../models/usuario.js';
+import Sessao from '../models/sessao.js';
+import logger, { logInfo, logWarn, logError, logDebug } from "../utils/logger.js";
+import { limiter, loginLimiter } from '../utils/limiters.js';
 
-const { limiter, loginLimiter } = require('../utils/limiters')
+const authRoute = express.Router();
 
 authRoute.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, senha } = req.body;
 
     if (!email || !senha) {
-      req.log.warn('Tentativa de Login sem email ou sem senha');
+      logWarn('Tentativa de Login sem email ou sem senha');
 
       return res.status(400).json({
         erro: 'E-mail e senha são obrigatórios'
@@ -23,7 +24,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     const usuario = await Usuario.findByEmail(email);
 
     if (!usuario) {
-      req.log.warn('Tentativa de Login com credenciais inválidas');
+      logWarn('Tentativa de Login com credenciais inválidas');
 
       return res.status(401).json({
         erro: 'Credenciais inválidas'
@@ -31,8 +32,8 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     }
 
     if (usuario.ativo === 0) {
-      req.log.warn(
-        `Tentativa de Login de um usuario inativo. ID: ${usuario.id}`
+      logWarn(
+        `Tentativa de Login do usuario inativo ${usuario.nome}`
       );
 
       return res.status(400).json({
@@ -46,7 +47,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     );
 
     if (!ok) {
-      req.log.warn(
+      logWarn(
         `Tentativa de Login com credenciais inválidas. ID: ${usuario.id}`
       );
 
@@ -115,7 +116,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     // 6. REGISTRA O LOGIN
     // =====================================================
 
-    req.log.info(
+    logInfo(
       `${usuario.nome} fez login no sistema`
     );
 
@@ -123,7 +124,6 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     // 7. NÃO DEVOLVE O TOKEN
     // =====================================================
 
-    console.log("Set-Cookie:", res.getHeader("Set-Cookie"));
     return res.json({
       usuario: {
         id: usuario.id,
@@ -139,7 +139,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
 
     console.error(e)
 
-    req.log.error(
+    logError(
       { erro: e },
       'Erro no Login'
     );
@@ -170,7 +170,7 @@ authRoute.post("/logout", async (req, res) => {
         });
 
     } catch (erro) {
-        console.error("Erro ao realizar logout:", erro);
+        console.error(erro);
 
         return res.status(500).json({
             erro: "Erro ao realizar logout",
@@ -181,4 +181,4 @@ authRoute.get("/me", limiter, auth, (req, res) => {
     return res.status(200).json(req.usuario);
 });
 
-module.exports = authRoute
+export default authRoute
