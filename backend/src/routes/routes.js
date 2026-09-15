@@ -1,24 +1,18 @@
-import express from 'express';
-import jwt from 'jsonwebtoken';
-import crypto from 'crypto';
-import auth from '../middlewares/auth.js';
-import { Op } from 'sequelize';
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import logger, { logInfo, logWarn, logError, logDebug } from "../utils/logger.js";
-import QRCode from 'qrcode';
-import Usuario, { update } from '../models/usuario.js';
-import itemPerdido from '../models/itemPerdido.js';
-import itemEncontrado from '../models/itemEncontrado.js';
-import itemDevolvido from '../models/itemDevolvido.js';
-import Similaridade from '../services/similaridadeService.js';
-import backup from '../services/backupService.js';
-import { upload, deleteImage, setUploadFolder } from "../middlewares/upload.js";
-import { unslugify } from '../utils/slugify.js';
-import filtro from '../middlewares/filtro.js';
-import { limiter } from '../utils/limiters.js';
-import Sessao from '../models/sessao.js';
+const express = require('express');
+const auth = require('../middlewares/auth');
+const logger = require('../utils/logger');
+const { logInfo, logWarn, logError, logDebug } = require('../utils/logger');
+const QRCode = require('qrcode');
+const Usuario = require('../models/usuario');
+const itemPerdido = require('../models/itemPerdido');
+const itemEncontrado = require('../models/itemEncontrado');
+const itemDevolvido = require('../models/itemDevolvido');
+const Similaridade = require('../services/similaridadeService');
+const backup = require('../services/backupService');
+const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
+const { unslugify } = require('../utils/slugify');
+const filtro = require('../middlewares/filtro')
+const { limiter } = require('../utils/limiters')
 
 const router = express.Router();
 
@@ -548,5 +542,4 @@ router.delete("/itens-devolvidos/:id", limiter, auth, async (req, res) => {
   }
 });
 
-
-export default router
+module.exports = router

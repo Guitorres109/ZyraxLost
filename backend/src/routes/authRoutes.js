@@ -1,11 +1,13 @@
-import express from 'express';
-import jwt from 'jsonwebtoken';
-import crypto from 'crypto';
-import auth from '../middlewares/auth.js';
-import Usuario from '../models/usuario.js';
-import Sessao from '../models/sessao.js';
-import logger, { logInfo, logWarn, logError, logDebug } from "../utils/logger.js";
-import { limiter, loginLimiter } from '../utils/limiters.js';
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const auth = require('../middlewares/auth');
+const logger = require('../utils/logger');
+const { logInfo, logWarn, logError, logDebug } = require('../utils/logger');
+const Usuario = require('../models/usuario');
+const Sessao = require('../models/sessao');
+
+const { limiter, loginLimiter } = require('../utils/limiters')
 
 const authRoute = express.Router();
 
@@ -181,4 +183,4 @@ authRoute.get("/me", limiter, auth, (req, res) => {
     return res.status(200).json(req.usuario);
 });
 
-export default authRoute
+module.exports = authRoute
