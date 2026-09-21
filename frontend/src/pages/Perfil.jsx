@@ -39,17 +39,11 @@ function Perfil() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
 
-    const [editandoPerfil, setEditandoPerfil] = useState(false);
-    const [salvandoPerfil, setSalvandoPerfil] = useState(false);
-    const [erroEdicao, setErroEdicao] = useState("");
-
     const [excluindoItemId, setExcluindoItemId] = useState(null);
     const [erroExclusao, setErroExclusao] = useState("");
 
     const [itensSimilares, setItensSimilares] = useState([]);
-    const [carregandoSimilares, setCarregandoSimilares] = useState(false);
-    const [erroSimilares, setErroSimilares] = useState("");
-
+    
     /*
      * =========================
      * FUNÇÃO PARA OBTER ID
@@ -67,15 +61,7 @@ function Perfil() {
      * =========================
      * VERIFICAR SE É O PRÓPRIO PERFIL
      * =========================
-     */
-    const podeEditarPerfil = Boolean(
-        usuarioLogado &&
-        usuario &&
-        obterId(usuarioLogado) &&
-        obterId(usuario) &&
-        String(obterId(usuarioLogado)) ===
-            String(obterId(usuario))
-    );
+     *
 
     /*
      * =========================
@@ -331,11 +317,11 @@ function Perfil() {
                     )
                 );
 
-                const idsEncontrados = new Set(
-                    meusItensEncontrados.map((item) =>
-                        String(obterId(item))
-                    )
-                );
+                // const idsEncontrados = new Set(
+                //     meusItensEncontrados.map((item) =>
+                //         String(obterId(item))
+                //     )
+                // );
 
                 const minhasSimilaridades = similares
                     .filter((similar) => {
@@ -348,18 +334,17 @@ function Perfil() {
                                 )
                                 : null;
 
-                        const idEncontrado =
-                            similar?.itemEncontrado
-                                ? String(
-                                    obterId(
-                                        similar.itemEncontrado
-                                    )
-                                )
-                                : null;
+                        // const idEncontrado =
+                        //     similar?.itemEncontrado
+                        //         ? String(
+                        //             obterId(
+                        //                 similar.itemEncontrado
+                        //             )
+                        //         )
+                        //         : null;
 
                         return (
-                            idsPerdidos.has(idPerdido) ||
-                            idsEncontrados.has(idEncontrado)
+                            idsPerdidos.has(idPerdido)
                         );
                     })
                     .sort(
@@ -562,114 +547,7 @@ function Perfil() {
  * =========================
  * CARREGAR ITENS SIMILARES
  * =========================
- */
-    async function carregarItensSimilares(
-        itensPerdidosUsuario,
-        itensEncontradosUsuario
-    ) {
-        try {
-            setCarregandoSimilares(true);
-            setErroSimilares("");
 
-            const response = await fetch(
-                `${API_URL}/similaridades`
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.erro ||
-                        "Não foi possível carregar os itens similares."
-                );
-            }
-
-            const similares = Array.isArray(data)
-                ? data
-                : [];
-
-            /*
-            * IDs dos itens publicados pelo usuário.
-            */
-            const idsPerdidos = new Set(
-                itensPerdidosUsuario.map((item) =>
-                    String(obterId(item))
-                )
-            );
-
-            const idsEncontrados = new Set(
-                itensEncontradosUsuario.map((item) =>
-                    String(obterId(item))
-                )
-            );
-
-            /*
-            * A API retorna:
-            *
-            * {
-            *   similaridade,
-            *   itemPerdido,
-            *   itemEncontrado
-            * }
-            *
-            * Aqui descobrimos se o usuário
-            * participa daquela correspondência.
-            */
-            const correspondencias = similares
-                .filter((similar) => {
-                    const idPerdido =
-                        similar?.itemPerdido
-                            ? String(
-                                obterId(
-                                    similar.itemPerdido
-                                )
-                            )
-                            : null;
-
-                    const idEncontrado =
-                        similar?.itemEncontrado
-                            ? String(
-                                obterId(
-                                    similar.itemEncontrado
-                                )
-                            )
-                            : null;
-
-                    return (
-                        idsPerdidos.has(idPerdido) ||
-                        idsEncontrados.has(idEncontrado)
-                    );
-                })
-                /*
-                * Maior similaridade primeiro.
-                */
-                .sort(
-                    (a, b) =>
-                        Number(
-                            b.similaridade || 0
-                        ) -
-                        Number(
-                            a.similaridade || 0
-                        )
-                );
-
-            setItensSimilares(correspondencias);
-        } catch (error) {
-            console.error(
-                "Erro ao carregar itens similares:",
-                error
-            );
-
-            setErroSimilares(
-                error?.message ||
-                    "Não foi possível carregar os itens similares."
-            );
-
-            setItensSimilares([]);
-        } finally {
-            setCarregandoSimilares(false);
-        }
-    }
 
 
     /*
@@ -754,156 +632,6 @@ function Perfil() {
         return dataFormatada.toLocaleDateString(
             "pt-BR"
         );
-    }
-
-    /*
-     * =========================
-     * ABRIR EDIÇÃO
-     * =========================
-     */
-    // function abrirEdicaoPerfil() {
-    //     if (!podeEditarPerfil) {
-    //         return;
-    //     }
-
-    //     setErroEdicao("");
-    //     setEditandoPerfil(true);
-    // }
-
-    /*
-     * =========================
-     * SALVAR PERFIL
-     * =========================
-     */
-    async function salvarPerfil(e) {
-        e.preventDefault();
-
-        if (!podeEditarPerfil) {
-            return;
-        }
-
-        try {
-            setSalvandoPerfil(true);
-            setErroEdicao("");
-
-            const form = new FormData(
-                e.currentTarget
-            );
-
-            const nome =
-                form
-                    .get("nome")
-                    ?.toString()
-                    .trim();
-
-            const email =
-                form
-                    .get("email")
-                    ?.toString()
-                    .trim();
-
-            const turma =
-                form
-                    .get("turma")
-                    ?.toString()
-                    .trim();
-
-            if (!nome) {
-                setErroEdicao(
-                    "Informe seu nome."
-                );
-
-                return;
-            }
-
-            if (!email) {
-                setErroEdicao(
-                    "Informe seu e-mail."
-                );
-
-                return;
-            }
-
-            const id = obterId(
-                usuarioLogado
-            );
-
-            if (!id) {
-                throw new Error(
-                    "Não foi possível identificar o usuário."
-                );
-            }
-
-            /*
-             * Apenas campos permitidos.
-             */
-            const dados = {
-                nome,
-                email,
-                turma,
-            };
-
-            const response = await fetch(
-                `${API_URL}/usuarios/${id}`,
-                {
-                    method: "PUT",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type":
-                            "application/json",
-                    },
-                    body: JSON.stringify(
-                        dados
-                    ),
-                }
-            );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.erro ||
-                        "Não foi possível atualizar seus dados."
-                );
-            }
-
-            /*
-             * Atualiza o perfil.
-             */
-            setUsuario((atual) => ({
-                ...atual,
-                ...data,
-                nome,
-                email,
-                turma,
-            }));
-
-            /*
-             * Atualiza também o usuário logado.
-             */
-            setUsuarioLogado((atual) => ({
-                ...atual,
-                ...data,
-                nome,
-                email,
-                turma,
-            }));
-
-            setEditandoPerfil(false);
-        } catch (error) {
-            console.error(
-                "Erro ao atualizar perfil:",
-                error
-            );
-
-            setErroEdicao(
-                error?.message ||
-                    "Erro ao atualizar perfil."
-            );
-        } finally {
-            setSalvandoPerfil(false);
-        }
     }
 
     /*
@@ -1109,75 +837,38 @@ function Perfil() {
 
                                     <p>
                                         Encontramos{" "}
-                                        <strong>
-                                            {itensSimilares.length}
-                                        </strong>{" "}
-                                        item
-                                        {itensSimilares.length !== 1
-                                            ? "ens"
-                                            : ""}{" "}
-                                        semelhante
-                                        {itensSimilares.length !== 1
-                                            ? "s"
-                                            : ""}{" "}
-                                        às suas publicações.
+                                        <strong>{itensSimilares.length}</strong>{" "}
+                                        {itensSimilares.length === 1
+                                            ? "item semelhante"
+                                            : "itens semelhantes"}{" "}
+                                        às suas publicações de itens perdidos.
                                     </p>
+
                                 </div>
                             </div>
 
                             <div className="perfil-similares-lista">
                                 {itensSimilares.map(
                                     (similar, index) => {
-                                        const perdido =
-                                            similar.itemPerdido;
+                                        const perdido = similar.itemPerdido;
+                                        const encontrado = similar.itemEncontrado;
 
-                                        const encontrado =
-                                            similar.itemEncontrado;
-
-                                        const idPerdido =
-                                            obterId(perdido);
-
-                                        const idEncontrado =
-                                            obterId(encontrado);
+                                        const idPerdido = obterId(perdido);
+                                        const idEncontrado = obterId(encontrado);
 
                                         /*
-                                        * Descobre qual dos dois itens
-                                        * pertence ao usuário do perfil.
+                                        * Neste componente, o item perdido é sempre
+                                        * o item publicado pelo usuário.
                                         */
-                                        const itemDoUsuario =
-                                            itensPerdidos.some(
-                                                (item) =>
-                                                    String(
-                                                        obterId(item)
-                                                    ) ===
-                                                    String(
-                                                        idPerdido
-                                                    )
-                                            )
-                                                ? perdido
-                                                : encontrado;
-
-                                        const outroItem =
-                                            itemDoUsuario === perdido
-                                                ? encontrado
-                                                : perdido;
-
-                                        const outroTipo =
-                                            itemDoUsuario === perdido
-                                                ? "encontrado"
-                                                : "perdido";
+                                        const outroItem = encontrado;
+                                        const outroTipo = "encontrado";
 
                                         const pessoaOutroItem =
-                                            outroTipo === "encontrado"
-                                                ? outroItem?.pessoa_encontrou
-                                                : outroItem?.pessoa_perdeu;
-
+                                            outroItem?.pessoa_encontrou;
 
                                         const similaridade =
-                                            Number(
-                                                similar.similaridade ||
-                                                    0
-                                            );
+                                            Number(similar.similaridade || 0);
+
 
                                         return (
                                             <article
@@ -1206,7 +897,7 @@ function Perfil() {
                                                         <div className="perfil-similar-meta">
                                                             {outroItem?.categoria && (
                                                                 <span>
-                                                                    <i className="fa-solid fa-tag" />
+                                                                    <i class="bi bi-tag-fill"></i>
                                                                     {
                                                                         outroItem.categoria
                                                                     }
@@ -1215,7 +906,7 @@ function Perfil() {
 
                                                             {outroItem?.local && (
                                                                 <span>
-                                                                    <i className="fa-solid fa-location-dot" />
+                                                                    <i class="bi bi-geo-alt-fill"></i>
                                                                     {
                                                                         outroItem.local
                                                                     }
@@ -1323,7 +1014,7 @@ function Perfil() {
                                                         }
                                                     }}
                                                 >
-                                                    Ver possível correspondência
+                                                    Retirar este item
 
                                                     <i class="bi bi-arrow-right"></i>
                                                 </button>
@@ -1439,8 +1130,8 @@ function Perfil() {
                                                     <i
                                                         className={
                                                             perdido
-                                                                ? "fa-solid fa-magnifying-glass"
-                                                                : "fa-solid fa-hand-holding-heart"
+                                                                ? "bi bi-check-circle-fill"
+                                                                : "bi bi-check-circle-fill"
                                                         }
                                                     />
                                                 </div>

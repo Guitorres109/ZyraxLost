@@ -480,7 +480,7 @@ function PostCard({ item }) {
             <div className="post-content">
 
                 <div className="post-category">
-                    {item.categoria || "Outros"}
+                    <i class="bi bi-tag-fill"></i> {item.categoria || "Outros"}
                 </div>
 
                 <h2>{item.titulo}</h2>
