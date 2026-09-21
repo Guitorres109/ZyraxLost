@@ -1,0 +1,431 @@
+/* src/style/pages/Retirada.css */
+
+/* =========================
+   RETIRADA
+========================= */
+
+.retirada {
+    min-height: 100vh;
+    padding: 90px 0 80px;
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            rgba(124, 92, 255, 0.10),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(0, 174, 255, 0.08),
+            transparent 25%
+        ),
+        var(--background-color, #0d0f14);
+
+    color: white;
+}
+
+.retirada-container {
+    width: min(100% - 32px, 720px);
+    margin: 0 auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.retirada-header {
+    margin-bottom: 26px;
+    text-align: center;
+}
+
+.retirada-eyebrow {
+    display: inline-block;
+
+    margin-bottom: 10px;
+
+    color: var(--color-primary-500);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.retirada-header h1 {
+    margin: 0 0 8px;
+
+    color: white;
+
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 800;
+
+    letter-spacing: -0.04em;
+}
+
+.retirada-header p {
+    max-width: 480px;
+    margin: 0 auto;
+
+    color: rgba(255, 255, 255, 0.45);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.retirada-card {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    padding: 30px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+
+    background: rgba(18, 20, 27, 0.9);
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    backdrop-filter: blur(20px);
+
+    animation: retiradaAppear 0.35s ease both;
+}
+
+@keyframes retiradaAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================
+   INFORMAÇÕES DO ITEM
+========================= */
+
+.retirada-item {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    padding-bottom: 24px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.retirada-item-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.retirada-item-header h2 {
+    margin: 0;
+
+    color: white;
+
+    font-size: 22px;
+    font-weight: 800;
+
+    letter-spacing: -0.03em;
+}
+
+.retirada-item-header span {
+    color: var(--color-primary-500);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* =========================
+   GRID DE INFORMAÇÕES
+========================= */
+
+.retirada-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+}
+
+.retirada-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 13px;
+
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.retirada-info-full {
+    grid-column: 1 / -1;
+}
+
+.retirada-info-label {
+    color: rgba(255, 255, 255, 0.35);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.retirada-info-value {
+    color: rgba(255, 255, 255, 0.85);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================
+   QR CODE
+========================= */
+
+.retirada-qrcode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 14px;
+
+    text-align: center;
+}
+
+.retirada-qrcode h2 {
+    margin: 0;
+
+    color: white;
+
+    font-size: 17px;
+    font-weight: 800;
+
+    letter-spacing: -0.02em;
+}
+
+.retirada-qrcode p {
+    max-width: 390px;
+    margin: -5px 0 4px;
+
+    color: rgba(255, 255, 255, 0.42);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================
+   QR CODE BOX
+========================= */
+
+.retirada-qrcode-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 240px;
+    height: 240px;
+
+    padding: 10px;
+
+    border: 1px solid rgba(124, 92, 255, 0.25);
+    border-radius: 10px;
+
+    background: white;
+
+    box-shadow:
+        0 0 0 6px rgba(124, 92, 255, 0.04),
+        0 15px 40px rgba(0, 0, 0, 0.3);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.retirada-qrcode-box img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+/* =========================
+   AVISO DE RETIRADA
+========================= */
+
+.retirada-aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 13px 14px;
+
+    border: 1px solid rgba(124, 92, 255, 0.18);
+    border-radius: 11px;
+
+    background: rgba(124, 92, 255, 0.06);
+
+    color: rgba(255, 255, 255, 0.55);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.retirada-aviso i {
+    flex-shrink: 0;
+
+    margin-top: 1px;
+
+    color: var(--color-primary-500);
+
+    font-size: 14px;
+}
+
+/* =========================
+   LOADING
+========================= */
+
+.retirada-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 50vh;
+
+    gap: 14px;
+
+    color: rgba(255, 255, 255, 0.45);
+
+    font-size: 13px;
+}
+
+.retirada-spinner {
+    width: 24px;
+    height: 24px;
+
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--color-primary-500);
+
+    border-radius: 50%;
+
+    animation: retiradaSpin 0.7s linear infinite;
+}
+
+@keyframes retiradaSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================
+   ERRO
+========================= */
+
+.retirada-erro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 45vh;
+
+    gap: 10px;
+
+    text-align: center;
+}
+
+.retirada-erro i {
+    margin-bottom: 4px;
+
+    color: #ff8fa3;
+
+    font-size: 28px;
+}
+
+.retirada-erro h2 {
+    margin: 0;
+
+    color: white;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.retirada-erro p {
+    max-width: 400px;
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.4);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .retirada {
+        padding-top: 72px;
+        padding-bottom: 50px;
+    }
+
+    .retirada-container {
+        width: min(100% - 20px, 600px);
+    }
+
+    .retirada-card {
+        padding: 22px 16px;
+
+        border-radius: 14px;
+    }
+
+    .retirada-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .retirada-info-full {
+        grid-column: auto;
+    }
+
+    .retirada-qrcode-box {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .retirada-header h1 {
+        font-size: 25px;
+    }
+
+    .retirada-card {
+        padding: 18px 13px;
+    }
+
+    .retirada-qrcode-box {
+        width: 100%;
+        height: 100%;
+    }
+}

@@ -1006,10 +1006,7 @@ function Perfil() {
                                                             outroItem
                                                         ) {
                                                             navigate(
-                                                                `/item/${outroTipo}?q=${encodeURIComponent(
-                                                                    outroItem.titulo ||
-                                                                        ""
-                                                                )}`
+                                                                `/retirada/${outroItem.id}`
                                                             );
                                                         }
                                                     }}

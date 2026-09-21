@@ -69,16 +69,21 @@ const itemEncontrado = {
     return formatar(row);
   },
 
-  async getToken(){
-    await ready
-
-    const row = get(
-      'SELECT * FROM itens_encontrados WHERE id = ?',
+  async getToken(id) {
+    const rows = await query(
+      `SELECT token_retirada
+      FROM itens_encontrados
+      WHERE id = ?`,
       [id]
     );
 
-    return formatar(row);
+    if (!rows || rows.length === 0) {
+      return null;
+    }
+
+    return rows[0].token_retirada;
   },
+
 
 
   // ---------------------
@@ -86,26 +91,13 @@ const itemEncontrado = {
   // ---------------------
   async create({ pessoa_encontrou_id, titulo, categoria = '', descricao = '', local, data_encontro, foto }) {
     await ready;
-    function gerarToken() {
-      const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let token = '';
-
-      for (let i = 0; i < 6; i++) {
-        token += caracteres.charAt(
-          Math.floor(Math.random() * caracteres.length)
-        );
-      }
-
-      return token;
-    }
 
     const fotoFinal = foto || 'itens-encontrados/default.svg';
-    const TOKEN_RETIRADA = gerarToken()
 
     const info = run(
       `INSERT INTO itens_encontrados
-      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto, token_retirada)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         pessoa_encontrou_id,
         titulo,
@@ -114,7 +106,6 @@ const itemEncontrado = {
         local,
         data_encontro,
         fotoFinal,
-        TOKEN_RETIRADA
       ]
     );
 

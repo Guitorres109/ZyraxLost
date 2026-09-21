@@ -14,6 +14,7 @@ import Cadastro from "../pages/Cadastro";
 
 import Layout from "../components/layout/Layout";
 import MeuPerfil from "../pages/MeuPerfil";
+import Retirada from "../pages/Retirada";
 
 function AppRoutes() {
     return (
@@ -77,6 +78,11 @@ function AppRoutes() {
                     <Route
                         path="/item/:tipo"
                         element={<ItemDetalhes />}
+                    />
+
+                    <Route
+                        path="/retirada/:id"
+                        element={<Retirada />}
                     />
 
                     <Route

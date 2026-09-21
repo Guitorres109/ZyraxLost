@@ -17,30 +17,44 @@ const { limiter } = require('../utils/limiters')
 const router = express.Router();
 
 
-router.get('/item/retirar/qrcode', async (req, res) => {
+router.get('/itens-encontrados/retirar/qrcode/:id', async (req, res) => {
   try {
-    const link = req.query.q;
+    const { id } = req.params;
 
-    if (!link) {
-      return res.status(400).json({ error: 'URL não informada' });
+    if (!id) {
+      return res.status(400).json({
+        error: 'ID do item não informado'
+      });
     }
 
-    const qrBuffer = await QRCode.toBuffer(link);
+    const item_token = await itemEncontrado.getToken(id);
 
-    res.writeHead(200, {
-      'Content-Type': 'image/png'
+    if (!item_token) {
+      return res.status(404).json({
+        error: 'Este item não existe ou ainda não possui um token de retirada'
+      });
+    }
+
+    const qrBuffer = await QRCode.toBuffer(String(item_token));
+
+    res.set({
+      'Content-Type': 'image/png',
+      'Content-Length': qrBuffer.length
     });
 
-    res.end(qrBuffer);
+    return res.send(qrBuffer);
 
   } catch (err) {
-    logError(
-      `Erro ao enviar qrcode`
-    )
-    console.error(err)
-    res.status(500).json({ error: 'Erro ao gerar QR Code' });
-    }
+    logError('Erro ao gerar QR Code de retirada');
+
+    console.error(err);
+
+    return res.status(500).json({
+      error: 'Erro ao gerar QR Code'
+    });
+  }
 });
+
 
 router.get("/similaridades", limiter, async (req, res) => {
 
@@ -338,17 +352,17 @@ router.get('/itens-encontrados', limiter, async (req, res) => {
   }
 })
 
-// router.get('/itens-encontrados/:id', async (req, res) => {
-//   try{
-//     const item = await itemEncontrado.findById(req.params.id);
-//     if (!item) {
-//       return res.status(404).json({ erro: 'Item não encontrado' });
-//     }
-//     res.json(item);
-//   } catch(e){
-//     req.log.error({erro: e},`Erro ao fornecer itens encontrados`)
-//     res.status(500).json({ erro: "Erro ao buscar item" });}
-// })
+router.get('/itens-encontrados/id/:id', async (req, res) => {
+  try{
+    const item = await itemEncontrado.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: 'Item não encontrado' });
+    }
+    res.json(item);
+  } catch(e){
+    req.log.error({erro: e},`Erro ao fornecer itens encontrados`)
+    res.status(500).json({ erro: "Erro ao buscar item" });}
+})
 
 router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
   try{
@@ -479,7 +493,7 @@ router.post("/itens-devolvidos", limiter, filtro(["titulo","descricao","local"])
       ...req.body,
     });
 
-    logInfo(`UM item perdido foi devolvido! ID: ${item._id}`)
+    logInfo(`Um item perdido foi devolvido! ID: ${item._id}`)
 
     res.status(201).json(item);
 

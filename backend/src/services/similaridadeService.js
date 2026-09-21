@@ -1,4 +1,5 @@
 const stringSimilarity = require("string-similarity");
+const createToken = require("./createToken");
 const ItemPerdido = require("../models/itemPerdido");
 const ItemEncontrado = require("../models/itemEncontrado");
 
@@ -13,12 +14,10 @@ const Similaridade = {
 
     for (const perdido of itensPerdidos) {
 
-      // Ignora itens que já foram encontrados
       if (perdido.encontrado == 1) continue;
 
       for (const encontrado of itensEncontrados) {
 
-        // Ignora itens que já foram devolvidos
         if (encontrado.devolvido == 1) continue;
 
         // Categoria obrigatoriamente igual
@@ -47,7 +46,7 @@ const Similaridade = {
           (encontrado.local || "").toLowerCase()
         );
 
-        // Similaridade da data (mesmo dia = 100%)
+        // Similaridade da data
         let data = 0;
 
         if (perdido.data_perda && encontrado.data_encontro) {
@@ -62,38 +61,40 @@ const Similaridade = {
           else if (dias <= 7) data = 0.6;
           else if (dias <= 15) data = 0.4;
           else data = 0.2;
-
         }
 
-        // Peso de cada campo
+        // Nota final
         const notaFinal =
           titulo * 0.40 +
           descricao * 0.35 +
           local * 0.15 +
           data * 0.10;
 
+        // Existe similaridade suficiente
         if (notaFinal >= 0.65) {
 
+          const token = await createToken(encontrado);
+
+
           resultados.push({
+            token,
+
             similaridade: Number((notaFinal * 100).toFixed(2)),
             titulo: Number((titulo * 100).toFixed(2)),
             descricao: Number((descricao * 100).toFixed(2)),
             local: Number((local * 100).toFixed(2)),
             data: Number((data * 100).toFixed(2)),
+
             itemPerdido: perdido,
             itemEncontrado: encontrado
           });
-
         }
-
       }
-
     }
 
     resultados.sort((a, b) => b.similaridade - a.similaridade);
 
     return resultados;
-
   }
 
 };
