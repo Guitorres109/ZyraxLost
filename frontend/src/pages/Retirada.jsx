@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import "../style/pages/Retirada.css";
 
@@ -20,10 +19,24 @@ export default function Retirada() {
                 setLoading(true);
                 setErro("");
 
+                // Busca o item
                 const data = await api(
                     "GET",
                     `/itens-encontrados/id/${id}`
                 );
+
+                // Verifica se existe QR Code
+                const qrcodeUrl = `/api/itens-encontrados/retirar/qrcode/${id}`;
+
+                const respostaQRCode = await fetch(qrcodeUrl, {
+                    method: "HEAD"
+                });
+
+                if (!respostaQRCode.ok) {
+                    throw new Error(
+                        "Este item não possui um QR Code disponível para retirada."
+                    );
+                }
 
                 setItem(data);
 
@@ -35,6 +48,8 @@ export default function Retirada() {
                     error.message || "Não foi possível carregar o item."
                 );
 
+                setItem(null);
+
             } finally {
 
                 setLoading(false);
@@ -44,6 +59,9 @@ export default function Retirada() {
 
         if (id) {
             buscarItem();
+        } else {
+            setErro("ID do item não informado.");
+            setLoading(false);
         }
 
     }, [id]);
@@ -53,11 +71,13 @@ export default function Retirada() {
             <main className="retirada">
                 <div className="retirada-container">
                     <div className="retirada-loading">
+
                         <div className="retirada-spinner"></div>
 
                         <span>
                             Carregando informações do item...
                         </span>
+
                     </div>
                 </div>
             </main>
@@ -72,9 +92,13 @@ export default function Retirada() {
 
                         <i className="fa-solid fa-circle-exclamation"></i>
 
-                        <h2>Não foi possível carregar o item</h2>
+                        <h2>
+                            Não foi possível carregar o item
+                        </h2>
 
-                        <p>{erro}</p>
+                        <p>
+                            {erro}
+                        </p>
 
                     </div>
                 </div>
@@ -90,7 +114,9 @@ export default function Retirada() {
 
                         <i className="fa-solid fa-box-open"></i>
 
-                        <h2>Item não encontrado</h2>
+                        <h2>
+                            Item não encontrado
+                        </h2>
 
                         <p>
                             O item solicitado não existe ou não está
@@ -114,7 +140,9 @@ export default function Retirada() {
                         Retirada
                     </span>
 
-                    <h1>Retire seu item</h1>
+                    <h1>
+                        Retire seu item
+                    </h1>
 
                     <p>
                         Confira as informações abaixo e apresente
@@ -127,15 +155,6 @@ export default function Retirada() {
 
                     <section className="retirada-qrcode">
 
-                        <h2>
-                            QR Code para retirada
-                        </h2>
-
-                        <p>
-                            Apresente este QR Code ao responsável
-                            para confirmar a retirada do item.
-                        </p>
-
                         <div className="retirada-qrcode-box">
 
                             <img
@@ -145,11 +164,20 @@ export default function Retirada() {
 
                         </div>
 
+                        <h2>
+                            QR Code para retirada
+                        </h2>
+
+                        <p>
+                            Apresente este QR Code
+                            para confirmar a retirada do item.
+                        </p>
+
                     </section>
 
                     <div className="retirada-aviso">
 
-                        <i class="bi bi-info-circle-fill"></i>
+                        <i className="bi bi-info-circle-fill"></i>
 
                         <span>
                             Mantenha este QR Code disponível durante
@@ -211,8 +239,12 @@ export default function Retirada() {
 
                             </div>
 
-                            <div className="nome-pessoa">Encontrado por 
-                                <Link className="link-perfil" to={`/${item.pessoa_encontrou.username}`}>
+                            <div className="nome-pessoa">
+                                Encontrado por{" "}
+                                <Link
+                                    className="link-perfil"
+                                    to={`/${item.pessoa_encontrou.username}`}
+                                >
                                     {item.pessoa_encontrou.nome}
                                 </Link>
                             </div>

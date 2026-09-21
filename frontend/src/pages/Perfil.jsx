@@ -642,12 +642,6 @@ function Perfil() {
     if (carregando) {
         return (
             <>
-                <Helmet>
-                    <title>
-                        Zyrax Lost | Carregando perfil
-                    </title>
-                </Helmet>
-
                 <main className="perfil-page">
                     <div className="perfil-container">
                         <div className="perfil-card perfil-skeleton-card">
@@ -725,7 +719,7 @@ function Perfil() {
         <>
             <Helmet>
                 <title>
-                    {obterNomeUsuario()} | Zyrax Lost
+                    Zyrax Lost | Perfil
                 </title>
 
                 <meta
