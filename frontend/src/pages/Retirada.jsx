@@ -1,164 +1,230 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import { api } from "../services/api";
 import "../style/pages/Retirada.css";
 
-
 export default function Retirada() {
-  const { id } = useParams();
 
-  const [item, setItem] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [erro, setErro] = useState("");
+    const { id } = useParams();
 
-  // URL da sua API
-  const API_URL = "http://localhost:3000/api";
+    const [item, setItem] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState("");
 
-  useEffect(() => {
-    async function buscarItem() {
-      try {
-        setLoading(true);
-        setErro("");
+    useEffect(() => {
 
-        // Busca o item pelo ID
-        const response = await fetch(
-          `${API_URL}/itens-encontrados/id/${id}`
-        );
+        async function buscarItem() {
 
-        if (!response.ok) {
-          throw new Error("Item não encontrado");
+            try {
+                setLoading(true);
+                setErro("");
+
+                const data = await api(
+                    "GET",
+                    `/itens-encontrados/id/${id}`
+                );
+
+                setItem(data);
+
+            } catch (error) {
+
+                console.error(error);
+
+                setErro(
+                    error.message || "Não foi possível carregar o item."
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
         }
 
-        const data = await response.json();
+        if (id) {
+            buscarItem();
+        }
 
-        setItem(data);
+    }, [id]);
 
-      } catch (error) {
-        console.error(error);
-        setErro("Não foi possível carregar o item.");
-      } finally {
-        setLoading(false);
-      }
+    if (loading) {
+        return (
+            <main className="retirada">
+                <div className="retirada-container">
+                    <div className="retirada-loading">
+                        <div className="retirada-spinner"></div>
+
+                        <span>
+                            Carregando informações do item...
+                        </span>
+                    </div>
+                </div>
+            </main>
+        );
     }
 
-    if (id) {
-      buscarItem();
+    if (erro) {
+        return (
+            <main className="retirada">
+                <div className="retirada-container">
+                    <div className="retirada-erro">
+
+                        <i className="fa-solid fa-circle-exclamation"></i>
+
+                        <h2>Não foi possível carregar o item</h2>
+
+                        <p>{erro}</p>
+
+                    </div>
+                </div>
+            </main>
+        );
     }
-  }, [id]);
 
-  if (loading) {
+    if (!item) {
+        return (
+            <main className="retirada">
+                <div className="retirada-container">
+                    <div className="retirada-erro">
+
+                        <i className="fa-solid fa-box-open"></i>
+
+                        <h2>Item não encontrado</h2>
+
+                        <p>
+                            O item solicitado não existe ou não está
+                            mais disponível.
+                        </p>
+
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
     return (
-      <div>
-        <h2>Carregando...</h2>
-      </div>
-    );
-  }
+        <main className="retirada">
 
-  if (erro) {
-    return (
-      <div>
-        <h2>Erro</h2>
-        <p>{erro}</p>
-      </div>
-    );
-  }
+            <div className="retirada-container">
 
-  if (!item) {
-    return (
-      <div>
-        <h2>Item não encontrado</h2>
-      </div>
-    );
-  }
+                <header className="retirada-header">
 
-  return (
-    <div className="retirada">
-    <div className="retirada-container">
+                    <span className="retirada-eyebrow">
+                        Retirada
+                    </span>
 
-        <header className="retirada-header">
-            <span className="retirada-eyebrow">
-                Retirada
-            </span>
+                    <h1>Retire seu item</h1>
 
-            <h1>Retire seu item</h1>
+                    <p>
+                        Confira as informações abaixo e apresente
+                        o QR Code para realizar a retirada.
+                    </p>
 
-            <p>
-                Confira as informações abaixo e apresente
-                o QR Code para realizar a retirada.
-            </p>
-        </header>
+                </header>
 
-        <div className="retirada-card">
+                <div className="retirada-card">
 
-            <section className="retirada-qrcode">
+                    <section className="retirada-qrcode">
 
-                <h2>QR Code para retirada</h2>
+                        <h2>
+                            QR Code para retirada
+                        </h2>
 
-                <p>
-                    Apresente este QR Code para retirar do item.
-                </p>
+                        <p>
+                            Apresente este QR Code ao responsável
+                            para confirmar a retirada do item.
+                        </p>
 
-                <div className="retirada-qrcode-box">
-                    <img
-                        src={`${API_URL}/itens-encontrados/retirar/qrcode/${id}`}
-                        alt="QR Code para retirada"
-                    />
+                        <div className="retirada-qrcode-box">
+
+                            <img
+                                src={`/api/itens-encontrados/retirar/qrcode/${id}`}
+                                alt="QR Code para retirada"
+                            />
+
+                        </div>
+
+                    </section>
+
+                    <div className="retirada-aviso">
+
+                        <i class="bi bi-info-circle-fill"></i>
+
+                        <span>
+                            Mantenha este QR Code disponível durante
+                            a retirada. Ele será utilizado para
+                            identificar o item e confirmar a entrega.
+                        </span>
+
+                    </div>
+
+                    <section className="retirada-item">
+
+                        <div className="retirada-item-header">
+
+                            <span>
+                                Item encontrado
+                            </span>
+
+                            <h2>
+                                {item.titulo}
+                            </h2>
+
+                        </div>
+
+                        <div className="retirada-info-grid">
+
+                            <div className="retirada-info">
+
+                                <span className="retirada-info-label">
+                                    Categoria
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.categoria}
+                                </span>
+
+                            </div>
+
+                            <div className="retirada-info">
+
+                                <span className="retirada-info-label">
+                                    Local
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.local}
+                                </span>
+
+                            </div>
+
+                            <div className="retirada-info retirada-info-full">
+
+                                <span className="retirada-info-label">
+                                    Descrição
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.descricao}
+                                </span>
+
+                            </div>
+
+                            <div className="nome-pessoa">Encontrado por 
+                                <Link className="link-perfil" to={`/${item.pessoa_encontrou.username}`}>
+                                    {item.pessoa_encontrou.nome}
+                                </Link>
+                            </div>
+
+                        </div>
+
+                    </section>
+
                 </div>
 
-            </section>
-
-            <div className="retirada-aviso">
-                <i class="bi bi-info-circle-fill"></i>
-                <span>
-                    Mantenha este QR Code disponível durante
-                    a retirada. Ele é utilizado para identificar
-                    o item e confirmar a entrega.
-                </span>
             </div>
 
-            <section className="retirada-item">
-
-                <div className="retirada-item-header">
-                    <span>Item encontrado</span>
-                    <h2>{item.titulo}</h2>
-                </div>
-
-                <div className="retirada-info-grid">
-
-                    <div className="retirada-info">
-                        <span className="retirada-info-label">
-                            Categoria
-                        </span>
-
-                        <span className="retirada-info-value">
-                            {item.categoria}
-                        </span>
-                    </div>
-
-                    <div className="retirada-info">
-                        <span className="retirada-info-label">
-                            Local
-                        </span>
-
-                        <span className="retirada-info-value">
-                            {item.local}
-                        </span>
-                    </div>
-
-                    <div className="retirada-info retirada-info-full">
-                        <span className="retirada-info-label">
-                            Descrição
-                        </span>
-
-                        <span className="retirada-info-value">
-                            {item.descricao}
-                        </span>
-                    </div>
-
-                </div>
-
-            </section>
-        </div>
-    </div>
-</div>
-  );
+        </main>
+    );
 }

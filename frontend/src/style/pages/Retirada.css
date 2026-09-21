@@ -117,7 +117,7 @@
     flex-direction: column;
     gap: 18px;
 
-    padding-bottom: 24px;
+    padding-bottom: 15px;
 
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
@@ -377,6 +377,14 @@
 
     font-size: 12px;
     line-height: 1.6;
+}
+
+.nome-pessoa{
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 /* =========================

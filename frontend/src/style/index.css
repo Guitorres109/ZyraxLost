@@ -133,6 +133,12 @@
   }
 }
 
+.link-perfil{
+  color: var(--color-primary-500);
+  font-weight: bold;
+  text-decoration: none;
+}
+
 /* Título do usuário */
 .user-titulo {
     display: inline-flex;

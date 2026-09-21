@@ -17,7 +17,7 @@ const { limiter } = require('../utils/limiters')
 const router = express.Router();
 
 
-router.get('/itens-encontrados/retirar/qrcode/:id', async (req, res) => {
+router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -34,8 +34,14 @@ router.get('/itens-encontrados/retirar/qrcode/:id', async (req, res) => {
         error: 'Este item não existe ou ainda não possui um token de retirada'
       });
     }
+    const qrData = {
+      usuarioId: req.usuario.id,
+      token: item_token
+    };
 
-    const qrBuffer = await QRCode.toBuffer(String(item_token));
+    const qrBuffer = await QRCode.toBuffer(
+      JSON.stringify(qrData)
+    );
 
     res.set({
       'Content-Type': 'image/png',
