@@ -11,6 +11,7 @@ function Home() {
     const [perdidos, setPerdidos] = useState([])
     const [encontrados, setEncontrados] = useState([])
     const [similaridades, setSimilaridades] = useState([])
+    const [usuarioLogado, setUsuarioLogado] = useState(null)
 
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
@@ -62,6 +63,49 @@ function Home() {
         }
 
         carregarPublicacoes()
+
+        let ativo = true;
+
+        async function carregarUsuarioLogado() {
+            try {
+                const response = await fetch(
+                    `${API_URL}/auth/me`,
+                    {
+                        method: "GET",
+                        credentials: "include",
+                    }
+                );
+
+                if (!response.ok) {
+                    if (ativo) {
+                        setUsuarioLogado(null);
+                    }
+
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (ativo) {
+                    setUsuarioLogado(data);
+                }
+            } catch (error) {
+                console.error(
+                    "Erro ao carregar usuário logado:",
+                    error
+                );
+
+                if (ativo) {
+                    setUsuarioLogado(null);
+                }
+            }
+        }
+
+        carregarUsuarioLogado();
+
+        return () => {
+            ativo = false;
+        };
     }, [])
 
     /*
@@ -162,6 +206,27 @@ function Home() {
         })
     }, [publicacoes, search, categoria, tipo])
 
+    const itensPerdidosComSimilaridade = useMemo(() => {
+        if (!usuarioLogado?.username || !Array.isArray(similaridades)) {
+            return []
+        }
+
+        return similaridades
+            .filter((similaridade) => {
+                const usernamePerdeu =
+                    similaridade.itemPerdido?.pessoa_perdeu?.username
+
+                return usernamePerdeu === usuarioLogado.username
+            })
+            .map((similaridade) => similaridade.itemPerdido)
+    }, [similaridades, usuarioLogado])
+
+    const quantidadeSimilaridades = itensPerdidosComSimilaridade.length
+
+    const h = new Date().getHours();
+    const s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    const saudacao = `${s}, ${usuarioLogado?.nome || "usuário"}.`
+
     return (
         <>
             <Helmet>
@@ -209,8 +274,7 @@ function Home() {
                             <img id="logo-hero" src="/Zyrax-Lost-Logo-2.png" alt="" />
 
                             <p>
-                                Veja os últimos objetos perdidos e encontrados
-                                pela comunidade escolar.
+                                {`${saudacao} Bem-vindo ao Zyrax Lost! Encontre e devolva itens perdidos com facilidade.`}
                             </p>
                         </div>
                         <Link className="Link" to={"/publicar"} title="Publicar um item">
@@ -223,6 +287,31 @@ function Home() {
 
                     {/* Barra de busca */}
                     <section className="feed-search">
+                        {usuarioLogado && quantidadeSimilaridades > 0 && 
+                            <Link to={`/${usuarioLogado.username}`} className="similaridades-notification Link">
+                                    <div className="similaridades-notification-icon">
+                                        <i class="bi bi-stars"></i>
+                                    </div>
+
+                                    <div className="similaridades-notification-content">
+                                        <h2>
+                                            Encontramos possíveis correspondências
+                                        </h2>
+
+                                        <p>
+                                            Encontramos{" "}
+                                            <strong>{quantidadeSimilaridades}</strong>{" "}
+                                            {quantidadeSimilaridades === 1
+                                                ? "item semelhante"
+                                                : "itens semelhantes"}{" "}
+                                            às suas publicações de itens perdidos.
+                                        </p>
+
+                                        <span className="similaridades-ver-mais">Ver Mais <i class="bi bi-arrow-right"></i></span>
+
+                                    </div>
+                                </Link>
+                        }
                         <div className="feed-search-input">
                             <i className="bi bi-search"></i>
 

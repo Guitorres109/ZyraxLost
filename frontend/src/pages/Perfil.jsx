@@ -910,9 +910,10 @@ function Perfil() {
                                                         <small>
                                                             {outroTipo === "encontrado"
                                                                 ? "Item encontrado por "
-                                                                : "Item perdido por "}      
-
-                                                            {pessoaOutroItem?.nome || "usuário desconhecido"}
+                                                                : "Item perdido por "}  
+                                                            <Link className="link-perfil" to={`/${pessoaOutroItem.username}`}>
+                                                                {pessoaOutroItem?.nome || "usuário desconhecido"}   
+                                                            </Link>    
                                                         </small>
                                                     </div>
 
@@ -1036,7 +1037,7 @@ function Perfil() {
                         <div className="perfil-empty">
 
                             <div className="perfil-empty-icon">
-                                <i className="fa-solid fa-box-open" />
+                                <i class="bi bi-box-seam-fill"></i>
                             </div>
 
                             <h2>

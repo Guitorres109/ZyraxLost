@@ -8,13 +8,12 @@ export default function Retirada() {
     const { id } = useParams();
 
     const [item, setItem] = useState(null);
+    const [token, setToken] = useState(null)
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
 
     useEffect(() => {
-
         async function buscarItem() {
-
             try {
                 setLoading(true);
                 setErro("");
@@ -27,9 +26,10 @@ export default function Retirada() {
 
                 // Verifica se existe QR Code
                 const qrcodeUrl = `/api/itens-encontrados/retirar/qrcode/${id}`;
+                const tokenUrl = `/itens-encontrados/retirar/token/${id}`;
 
                 const respostaQRCode = await fetch(qrcodeUrl, {
-                    method: "HEAD"
+                    method: "HEAD",
                 });
 
                 if (!respostaQRCode.ok) {
@@ -38,10 +38,13 @@ export default function Retirada() {
                     );
                 }
 
+                // Busca o token
+                const dataToken = await api("GET", tokenUrl);
+
                 setItem(data);
+                setToken(dataToken.item_token);
 
             } catch (error) {
-
                 console.error(error);
 
                 setErro(
@@ -49,11 +52,8 @@ export default function Retirada() {
                 );
 
                 setItem(null);
-
             } finally {
-
                 setLoading(false);
-
             }
         }
 
@@ -63,8 +63,8 @@ export default function Retirada() {
             setErro("ID do item não informado.");
             setLoading(false);
         }
-
     }, [id]);
+
 
     if (loading) {
         return (
@@ -165,7 +165,7 @@ export default function Retirada() {
                         </div>
 
                         <h2>
-                            QR Code para retirada
+                            {token}
                         </h2>
 
                         <p>

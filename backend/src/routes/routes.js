@@ -17,51 +17,6 @@ const { limiter } = require('../utils/limiters')
 const router = express.Router();
 
 
-router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!id) {
-      return res.status(400).json({
-        error: 'ID do item não informado'
-      });
-    }
-
-    const item_token = await itemEncontrado.getToken(id);
-
-    if (!item_token) {
-      return res.status(404).json({
-        error: 'Este item não existe ou ainda não possui um token de retirada'
-      });
-    }
-    const qrData = {
-      usuarioId: req.usuario.id,
-      token: item_token
-    };
-
-    const qrBuffer = await QRCode.toBuffer(
-      JSON.stringify(qrData)
-    );
-
-    res.set({
-      'Content-Type': 'image/png',
-      'Content-Length': qrBuffer.length
-    });
-
-    return res.send(qrBuffer);
-
-  } catch (err) {
-    logError('Erro ao gerar QR Code de retirada');
-
-    console.error(err);
-
-    return res.status(500).json({
-      error: 'Erro ao gerar QR Code'
-    });
-  }
-});
-
-
 router.get("/similaridades", limiter, async (req, res) => {
 
   const resultados = await Similaridade.buscarSemelhantes();
@@ -382,6 +337,80 @@ router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
     console.error(e)
     logError(`Erro ao fornecer itens encontrados`)
     res.status(500).json({ erro: "Erro ao buscar item" });}
+})
+
+router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        error: 'ID do item não informado'
+      });
+    }
+
+    const item_token = await itemEncontrado.getToken(id);
+
+    if (!item_token) {
+      return res.status(404).json({
+        error: 'Este item não existe ou ainda não possui um token de retirada'
+      });
+    }
+    const qrData = {
+      usuarioId: req.usuario.id,
+      token: item_token
+    };
+
+    const qrBuffer = await QRCode.toBuffer(
+      JSON.stringify(qrData)
+    );
+
+    res.set({
+      'Content-Type': 'image/png',
+      'Content-Length': qrBuffer.length
+    });
+
+    return res.send(qrBuffer);
+
+  } catch (err) {
+    logError('Erro ao gerar QR Code de retirada');
+
+    console.error(err);
+
+    return res.status(500).json({
+      error: 'Erro ao gerar QR Code'
+    });
+  }
+});
+
+router.get("/itens-encontrados/retirar/token/:id", auth, async (req, res) => {
+  try{
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        error: 'ID do item não informado'
+      });
+    }
+    
+    const item_token = await itemEncontrado.getToken(id)
+
+    if (!item_token) {
+      return res.status(404).json({
+        error: 'Este item não existe ou ainda não possui um token de retirada'
+      });
+    }
+
+    res.json({item_token})
+  }catch(e){
+    logError('Erro ao enviar token de retirada');
+
+    console.error(e);
+
+    return res.status(500).json({
+      error: 'Erro ao enviar token'
+    });
+  }
 })
 
 router.post("/itens-encontrados", limiter, auth, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {

@@ -12,7 +12,7 @@ async function createToken(itemEncontrado) {
     return rows[0].token_retirada;
   }
 
-  const token = crypto.randomBytes(16).toString("hex");
+const token = crypto.randomBytes(3).toString("hex").toUpperCase();
 
   await run(
     `UPDATE itens_encontrados

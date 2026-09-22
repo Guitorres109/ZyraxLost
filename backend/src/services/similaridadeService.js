@@ -77,8 +77,6 @@ const Similaridade = {
 
 
           resultados.push({
-            token,
-
             similaridade: Number((notaFinal * 100).toFixed(2)),
             titulo: Number((titulo * 100).toFixed(2)),
             descricao: Number((descricao * 100).toFixed(2)),
