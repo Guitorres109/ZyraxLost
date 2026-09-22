@@ -4,6 +4,7 @@ const { response } = require('express');
 const fs = require('fs');
 const path = require('path');
 const titulos = require('../json/titulos.json');
+const Sessao = require('./sessao');
 
 function formatarUsuario(row, social = false) {
   if (!row) return null;
@@ -393,6 +394,7 @@ async definirTitulo(usuarioId) {
 
       if (senha) {
         senhaFinal = await bcrypt.hash(senha, 10);
+        Sessao.excluirDoUsuario(id)
       }
 
       // 🔒 GARANTIA ANTI-UNDEFINED (ESSENCIAL)

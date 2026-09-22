@@ -4,12 +4,15 @@ import { api } from "../services/api";
 import "../style/pages/Retirada.css";
 
 export default function Retirada() {
-
     const { id } = useParams();
 
     const [item, setItem] = useState(null);
-    const [token, setToken] = useState(null)
+    const [token, setToken] = useState(null);
+
     const [loading, setLoading] = useState(true);
+    const [liberando, setLiberando] = useState(false);
+    const [confirmado, setConfirmado] = useState(false);
+
     const [erro, setErro] = useState("");
 
     useEffect(() => {
@@ -18,15 +21,16 @@ export default function Retirada() {
                 setLoading(true);
                 setErro("");
 
-                // Busca o item
+                // Busca somente as informações do item.
+                // O token NÃO é buscado neste momento.
                 const data = await api(
                     "GET",
                     `/itens-encontrados/id/${id}`
                 );
 
-                // Verifica se existe QR Code
-                const qrcodeUrl = `/api/itens-encontrados/retirar/qrcode/${id}`;
-                const tokenUrl = `/itens-encontrados/retirar/token/${id}`;
+                // Verifica se o QR Code está disponível.
+                const qrcodeUrl =
+                    `/api/itens-encontrados/retirar/qrcode/${id}`;
 
                 const respostaQRCode = await fetch(qrcodeUrl, {
                     method: "HEAD",
@@ -38,17 +42,13 @@ export default function Retirada() {
                     );
                 }
 
-                // Busca o token
-                const dataToken = await api("GET", tokenUrl);
-
                 setItem(data);
-                setToken(dataToken.item_token);
-
             } catch (error) {
                 console.error(error);
 
                 setErro(
-                    error.message || "Não foi possível carregar o item."
+                    error.message ||
+                    "Não foi possível carregar o item."
                 );
 
                 setItem(null);
@@ -65,6 +65,30 @@ export default function Retirada() {
         }
     }, [id]);
 
+    async function confirmarRetirada() {
+        try {
+            setLiberando(true);
+            setErro("");
+
+            // O token só é solicitado após a confirmação.
+            const dataToken = await api(
+                "GET",
+                `/itens-encontrados/retirar/token/${id}`
+            );
+
+            setToken(dataToken.item_token);
+            setConfirmado(true);
+        } catch (error) {
+            console.error(error);
+
+            setErro(
+                error.message ||
+                "Não foi possível liberar o QR Code para retirada."
+            );
+        } finally {
+            setLiberando(false);
+        }
+    }
 
     if (loading) {
         return (
@@ -84,13 +108,13 @@ export default function Retirada() {
         );
     }
 
-    if (erro) {
+    if (erro && !item) {
         return (
             <main className="retirada">
                 <div className="retirada-container">
                     <div className="retirada-erro">
 
-                        <i className="fa-solid fa-circle-exclamation"></i>
+                        <i class="bi bi-info-circle-fill"></i>
 
                         <h2>
                             Não foi possível carregar o item
@@ -141,119 +165,294 @@ export default function Retirada() {
                     </span>
 
                     <h1>
-                        Retire seu item
+                        {confirmado
+                            ? "Retirada liberada"
+                            : "Confirme a retirada"}
                     </h1>
 
                     <p>
-                        Confira as informações abaixo e apresente
-                        o QR Code para realizar a retirada.
+                        {confirmado
+                            ? "Apresente o QR Code abaixo para confirmar a retirada do item."
+                            : "Confira cuidadosamente as informações do item antes de liberar o código de retirada."
+                        }
                     </p>
 
                 </header>
 
-                <div className="retirada-card">
+                {!confirmado ? (
 
-                    <section className="retirada-qrcode">
+                    /*
+                     * ==========================================
+                     * TELA DE CONFIRMAÇÃO
+                     * ==========================================
+                     */
 
-                        <div className="retirada-qrcode-box">
+                    <div className="retirada-card retirada-confirmacao">
 
-                            <img
-                                src={`/api/itens-encontrados/retirar/qrcode/${id}`}
-                                alt="QR Code para retirada"
-                            />
-
+                        <div className="retirada-confirmacao-icon">
+                            <i class="bi bi-shield-fill-check"></i>
                         </div>
 
-                        <h2>
-                            {token}
-                        </h2>
+                        <div className="retirada-confirmacao-content">
 
-                        <p>
-                            Apresente este QR Code
-                            para confirmar a retirada do item.
-                        </p>
-
-                    </section>
-
-                    <div className="retirada-aviso">
-
-                        <i className="bi bi-info-circle-fill"></i>
-
-                        <span>
-                            Mantenha este QR Code disponível durante
-                            a retirada. Ele será utilizado para
-                            identificar o item e confirmar a entrega.
-                        </span>
-
-                    </div>
-
-                    <section className="retirada-item">
-
-                        <div className="retirada-item-header">
-
-                            <span>
-                                Item encontrado
+                            <span className="retirada-confirmacao-eyebrow">
+                                Antes de continuar
                             </span>
 
                             <h2>
-                                {item.titulo}
+                                Confirme e confira o item antes de liberar o código
                             </h2>
 
-                        </div>
+                            <p>
+                                Ao confirmar a retirada, você declara que o item apresentado corresponde ao item que deseja recuperar e que ele é, de fato, seu.
 
-                        <div className="retirada-info-grid">
-
-                            <div className="retirada-info">
-
-                                <span className="retirada-info-label">
-                                    Categoria
-                                </span>
-
-                                <span className="retirada-info-value">
-                                    {item.categoria}
-                                </span>
-
-                            </div>
-
-                            <div className="retirada-info">
-
-                                <span className="retirada-info-label">
-                                    Local
-                                </span>
-
-                                <span className="retirada-info-value">
-                                    {item.local}
-                                </span>
-
-                            </div>
-
-                            <div className="retirada-info retirada-info-full">
-
-                                <span className="retirada-info-label">
-                                    Descrição
-                                </span>
-
-                                <span className="retirada-info-value">
-                                    {item.descricao}
-                                </span>
-
-                            </div>
-
-                            <div className="nome-pessoa">
-                                Encontrado por{" "}
-                                <Link
-                                    className="link-perfil"
-                                    to={`/${item.pessoa_encontrou.username}`}
-                                >
-                                    {item.pessoa_encontrou.nome}
-                                </Link>
-                            </div>
+                                Esta confirmação ficará registrada no sistema e seu usuário será vinculado à retirada deste item. Seus dados serão associados ao processo de retirada para fins de identificação, registro e confirmação da entrega. 
+                            </p>
 
                         </div>
 
-                    </section>
+                        <section className="retirada-item">
 
-                </div>
+                            <div className="retirada-item-header">
+
+                                <span>
+                                    Item encontrado
+                                </span>
+
+                                <h2>
+                                    {item.titulo}
+                                </h2>
+
+                            </div>
+
+                            <div className="retirada-info-grid">
+
+                                <div className="retirada-info">
+
+                                    <span className="retirada-info-label">
+                                        Categoria
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.categoria}
+                                    </span>
+
+                                </div>
+
+                                <div className="retirada-info">
+
+                                    <span className="retirada-info-label">
+                                        Local
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.local}
+                                    </span>
+
+                                </div>
+
+                                <div className="retirada-info retirada-info-full">
+
+                                    <span className="retirada-info-label">
+                                        Descrição
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.descricao}
+                                    </span>
+
+                                </div>
+
+                                <div className="nome-pessoa">
+                                    Encontrado por{" "}
+
+                                    <Link
+                                        className="link-perfil"
+                                        to={`/${item.pessoa_encontrou.username}`}
+                                    >
+                                        {item.pessoa_encontrou.nome}
+                                    </Link>
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <div className="retirada-confirmacao-check">
+
+                            <i className="fa-solid fa-circle-info"></i>
+
+                            <span>
+                                O código de retirada é exclusivo para este
+                                item. Após liberá-lo, apresente o QR Code no
+                                momento da retirada.
+                            </span>
+
+                        </div>
+
+                        {erro && (
+                            <div className="retirada-confirmacao-erro">
+
+                                <i className="fa-solid fa-circle-exclamation"></i>
+
+                                <span>
+                                    {erro}
+                                </span>
+
+                            </div>
+                        )}
+
+                        <button
+                            type="button"
+                            className="retirada-confirmar-btn"
+                            onClick={confirmarRetirada}
+                            disabled={liberando}
+                        >
+                            {liberando ? (
+                                <>
+                                    <span className="retirada-button-spinner"></span>
+                                    Liberando código...
+                                </>
+                            ) : (
+                                <>
+                                    <i className="fa-solid fa-lock-open"></i>
+                                    Confirmar e liberar retirada
+                                </>
+                            )}
+                        </button>
+
+                    </div>
+
+                ) : (
+
+                    /*
+                     * ==========================================
+                     * QR CODE LIBERADO
+                     * ==========================================
+                     */
+
+                    <div className="retirada-card">
+
+                        <section className="retirada-qrcode">
+
+                            <div className="retirada-qrcode-status">
+                                <i className="fa-solid fa-circle-check"></i>
+
+                                <span>
+                                    Retirada liberada
+                                </span>
+                            </div>
+
+                            <div className="retirada-qrcode-box">
+
+                                <img
+                                    src={`/api/itens-encontrados/retirar/qrcode/${id}`}
+                                    alt="QR Code para retirada"
+                                />
+
+                            </div>
+
+                            <div className="retirada-token">
+
+                                <span>
+                                    Token de retirada
+                                </span>
+
+                                <strong>
+                                    {token}
+                                </strong>
+
+                            </div>
+
+                            <p>
+                                Apresente este QR Code para confirmar
+                                a retirada do item.
+                            </p>
+
+                        </section>
+
+                        <div className="retirada-aviso">
+
+                            <i className="bi bi-info-circle-fill"></i>
+
+                            <span>
+                                Mantenha este QR Code disponível durante
+                                a retirada. Ele será utilizado para
+                                identificar o item e confirmar a entrega.
+                            </span>
+
+                        </div>
+
+                        <section className="retirada-item">
+
+                            <div className="retirada-item-header">
+
+                                <span>
+                                    Item encontrado
+                                </span>
+
+                                <h2>
+                                    {item.titulo}
+                                </h2>
+
+                            </div>
+
+                            <div className="retirada-info-grid">
+
+                                <div className="retirada-info">
+
+                                    <span className="retirada-info-label">
+                                        Categoria
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.categoria}
+                                    </span>
+
+                                </div>
+
+                                <div className="retirada-info">
+
+                                    <span className="retirada-info-label">
+                                        Local
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.local}
+                                    </span>
+
+                                </div>
+
+                                <div className="retirada-info retirada-info-full">
+
+                                    <span className="retirada-info-label">
+                                        Descrição
+                                    </span>
+
+                                    <span className="retirada-info-value">
+                                        {item.descricao}
+                                    </span>
+
+                                </div>
+
+                                <div className="nome-pessoa">
+                                    Encontrado por{" "}
+
+                                    <Link
+                                        className="link-perfil"
+                                        to={`/${item.pessoa_encontrou.username}`}
+                                    >
+                                        {item.pessoa_encontrou.nome}
+                                    </Link>
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                )}
 
             </div>
 

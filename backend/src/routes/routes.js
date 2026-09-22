@@ -289,6 +289,8 @@ router.delete("/itens-perdidos/:id", limiter, auth, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
+    
+    if (item.pessoa_perdeu.id != req.usuario.id) return res.status(403).json("Não autorizado")
     logWarn(`${req.usuario.nome} excluiu o item "${item.titulo}"`)
     deleteImage(itemPerdido.foto);
     await itemPerdido.delete(req.params.id);
@@ -483,6 +485,7 @@ router.delete("/itens-encontrados/:id", limiter, auth, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
+    if (item.pessoa_encontrou.id != req.usuario.id) return res.status(403).json("Não autorizado")
     logWarn(`${req.usuario.nome} excluiu o item ${item.titulo}`)
     deleteImage(itemEncontrado.foto);
     await itemEncontrado.delete(req.params.id);

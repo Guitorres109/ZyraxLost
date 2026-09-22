@@ -1026,8 +1026,10 @@ function Perfil() {
                             </h2>
 
                             <p>
-                                Itens publicados por{" "}
-                                {obterNomeUsuario()}.
+                                {ehProprioPerfil
+                                    ? "Veja as suas Publicações"
+                                    : `Itens publicados por ${obterNomeUsuario()}.`
+                                }
                             </p>
                         </div>
                     </header>

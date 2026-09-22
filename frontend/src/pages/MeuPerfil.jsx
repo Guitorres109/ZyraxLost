@@ -239,6 +239,7 @@ export default function MeuPerfil() {
             setSucesso(
                 "Seus dados foram atualizados com sucesso."
             );
+            navigate(`/${usuario.username}`)
         } catch (error) {
             console.error(
                 "Erro ao atualizar perfil:",
