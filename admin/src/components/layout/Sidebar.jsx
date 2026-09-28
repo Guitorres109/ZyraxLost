@@ -7,6 +7,7 @@ function Sidebar() {
   const [perfil, setPerfil] = useState("");
   const [usuario, setUsuario] = useState(null);
   const [open, setOpen] = useState(false);
+  console.log(usuario)
 
   useEffect(() => {
       async function carregarUsuario() {

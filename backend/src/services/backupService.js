@@ -25,6 +25,38 @@ function nomeArquivo() {
     return `backup-${ano}-${mes}-${dia}_${hora}-${minuto}-${segundo}.db`;
 }
 
+function listarBackups() {
+    try {
+        garantirPasta();
+
+        const arquivos = fs.readdirSync(BACKUP_DIR)
+            .filter(nome => nome.endsWith(".db"))
+            .map(nome => {
+                const caminho = path.join(BACKUP_DIR, nome);
+                const stats = fs.statSync(caminho);
+
+                return {
+                    nome,
+                    data: stats.mtime.toISOString()
+                };
+            })
+            .sort((a, b) =>
+                new Date(b.data) - new Date(a.data)
+            );
+
+        return {
+            backups: arquivos
+        };
+
+    } catch (e) {
+        console.error("Erro ao listar backups:", e);
+
+        return {
+            backups: []
+        };
+    }
+}
+
 function criarBackup() {
 
     try {
@@ -43,9 +75,7 @@ function criarBackup() {
         limparBackups();
 
     } catch (err) {
-
         console.error('Erro ao criar backup:', err);
-
     }
 
 }
@@ -100,6 +130,7 @@ function iniciarBackupAutomatico() {
 }
 
 module.exports = {
+    listarBackups,
     criarBackup,
     iniciarBackupAutomatico
 };

@@ -1,6 +1,7 @@
 const express = require('express');
 const auth = require('../middlewares/auth');
 const logger = require('../utils/logger');
+const {obterLogs} = require('../services/logService')
 const { logInfo, logWarn, logError, logDebug } = require('../utils/logger');
 const QRCode = require('qrcode');
 const Usuario = require('../models/usuario');
@@ -23,6 +24,41 @@ router.get("/similaridades", limiter, async (req, res) => {
 
   res.json(resultados);
 
+});
+
+router.get("/logs", auth, limiter, async (req, res) => {
+  try {
+    if (req.usuario?.perfil !== "Administrador")
+      return res.status(403).json({ erro: "Acesso restrito" });
+    const logs = await obterLogs();
+    res.json({
+      logs,
+    });
+  } catch (err) {
+    console.error("Erro ao obter logs:", err);
+    res.status(500).json({
+      erro: "Erro ao obter logs",
+    });
+  }
+});
+
+router.get("/backups", auth, async (req, res) => {
+  try {
+    if (req.usuario?.perfil !== "Administrador") {
+      return res.status(403).json({
+        erro: "Acesso restrito",
+      });
+    }
+    const backups = backup.listarBackups();
+
+    res.json(backups);
+  } catch (err) {
+    console.error("Erro ao listar backups:", err);
+
+    res.status(500).json({
+      erro: "Erro ao listar backups",
+    });
+  }
 });
 
 router.post('/backup', limiter, auth, (req, res) => {

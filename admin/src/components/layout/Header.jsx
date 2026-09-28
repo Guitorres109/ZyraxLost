@@ -53,6 +53,27 @@ function Header() {
         },
 
         {
+            path: "/retirada",
+            title: "Retirada",
+            subtitle:
+                "Gerencie a retirada de itens do achados e perdidos",
+        },
+
+        {
+            path: "/itens-perdidos",
+            title: "Itens Perdidos",
+            subtitle:
+                "Gerencie e visualize os itens perdidos pelos usuarios do sistema.",
+        },
+
+        {
+            path: "/itens-encontrados",
+            title: "Itens Encontrados",
+            subtitle:
+                "Gerencie e visualize os itens encontrados pelos usuarios do sistema.",
+        },
+
+        {
             path: "/painel-de-controle",
             title: "Painel de Controle",
             subtitle:

@@ -441,23 +441,10 @@ aside nav a.active i {
     border: 1px solid transparent;
     border-radius: 13px;
 
-    background: rgba(255, 255, 255, 0.025);
 
     transition:
         background 0.2s ease,
         border-color 0.2s ease;
-}
-
-.user-card:hover {
-    background:
-        linear-gradient(
-            135deg,
-            rgba(124, 92, 255, 0.08),
-            rgba(0, 174, 255, 0.035)
-        );
-
-    border-color:
-        rgba(255, 255, 255, 0.06);
 }
 
 
@@ -578,9 +565,13 @@ aside nav a.active i {
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 11px;
 
-    background: rgba(255, 255, 255, 0.025);
+    color: #ff7b90;
 
-    color: rgba(255, 255, 255, 0.4);
+    background:
+        rgba(255, 91, 112, 0.07);
+
+    border-color:
+        rgba(255, 91, 112, 0.16);
 
     font-family: inherit;
 
@@ -590,28 +581,20 @@ aside nav a.active i {
     cursor: pointer;
 
     transition:
-        color 0.2s ease,
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+        color 0.5s ease,
+        background 0.5s ease,
+        border-color 0.5s ease,
+        transform 0.5s ease;
 }
 
 .nav-footer > button i {
     font-size: 13px;
 
     transition:
-        transform 0.2s ease;
+        transform 0.5s ease;
 }
 
 .nav-footer > button:hover {
-    color: #ff7b90;
-
-    background:
-        rgba(255, 91, 112, 0.07);
-
-    border-color:
-        rgba(255, 91, 112, 0.16);
-
     transform: translateY(-1px);
 }
 

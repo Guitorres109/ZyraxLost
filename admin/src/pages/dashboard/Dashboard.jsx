@@ -91,8 +91,8 @@ useEffect(() => {
 
             const [itens_encontradosData, itens_perdidosData] =
                 await Promise.all([
-                    api("GET", "/itens-perdidos"),
-                    api("GET", "/itens-encontrados"),
+                  api("GET", "/itens-encontrados"),
+                  api("GET", "/itens-perdidos"),
                 ]);
 
             if (!ativo) return;
@@ -161,9 +161,6 @@ useEffect(() => {
         ? itens_encontrados
         : [];
 
-    console.log("ITENS PERDIDOS:", perdidosArray);
-    console.log("ITENS ENCONTRADOS:", encontradosArray);
-
     const resultado = meses.map((mes, index) => {
 
         const perdidos = perdidosArray.reduce((total, item) => {
@@ -204,8 +201,6 @@ useEffect(() => {
             encontrados
         };
     });
-
-    console.log("DADOS DO GRÁFICO:", resultado);
 
     return resultado;
 }, [itens_perdidos, itens_encontrados]);
@@ -430,7 +425,7 @@ useEffect(() => {
                             </tr>
                         </thead>
                         <tbody>
-                            {itens_encontrados.length === 0 ? (
+                            {itens_perdidos.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan="2"
@@ -441,7 +436,7 @@ useEffect(() => {
                                 </tr>
                             ) : (
 
-                                [...itens_encontrados]
+                                [...itens_perdidos]
                                     .sort((a, b) => {
 
                                         if (!a.createdAt) return 1;
@@ -478,7 +473,7 @@ useEffect(() => {
 
                                                 <span className="td-value">
 
-                                                    {noticia.createdAt
+                                                    {noticia.data_perda
                                                         ? new Date(
                                                               noticia.createdAt.replace(
                                                                   " ",

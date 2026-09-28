@@ -72,7 +72,7 @@ function Login() {
       <form className="login-form" onSubmit={fazerLogin}>
 
         <div className="forms-title">
-          <img src="/Zyrax-Lost-Logo-icon.svg" alt="" />
+          <img src="/Zyrax Lost Logo icon adm.svg" alt="" />
 
           <div className="forms-title-content">
             <h2>Login</h2>

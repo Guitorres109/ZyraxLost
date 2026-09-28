@@ -9,6 +9,10 @@ import Layout from "../components/layout/Layout";
 // Páginas
 import Login from "../pages/auth/Login";
 import Dashboard from "../pages/dashboard/Dashboard";
+import ItensEncontrados from "../pages/itens/ItensEncontrados";
+import ItensPerdidos from "../pages/itens/ItensPerdidos";
+import Retirada from "../pages/retirada/Retirada";
+import Painel_de_controle from "../pages/painel-de-controle/Painel";
 
 import Usuarios from "../pages/usuarios/Usuarios";
 
@@ -39,15 +43,16 @@ function AppRoutes() {
             }
           />
           
-          {/* <Route
+          <Route
             path="retirada"
             element={
               <RoleRoute roles={["Administrador"]}>
                 <Retirada />
               </RoleRoute>
             }
-          /> */}
-          {/* <Route
+          />
+
+          <Route
             path="itens-perdidos"
             element={
               <RoleRoute roles={["Administrador"]}>
@@ -55,6 +60,7 @@ function AppRoutes() {
               </RoleRoute>
             }
           />
+
           <Route
             path="itens-encontrados"
             element={
@@ -62,7 +68,16 @@ function AppRoutes() {
                 <ItensEncontrados />
               </RoleRoute>
             }
-          /> */}
+          />
+
+          <Route
+            path="painel-de-controle"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Painel_de_controle />
+              </RoleRoute>
+            }
+          />
 
         </Route>
 
