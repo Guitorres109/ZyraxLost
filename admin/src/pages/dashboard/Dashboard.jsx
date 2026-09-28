@@ -421,7 +421,7 @@ useEffect(() => {
                         <thead>
                             <tr>
                                 <th>Item</th>
-                                <th>Data</th>
+                                <th>Data da Perda</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -514,7 +514,7 @@ useEffect(() => {
                           <thead>
                               <tr>
                                   <th>Item</th>
-                                  <th>Data</th>
+                                  <th>Data do Encontro</th>
                               </tr>
                           </thead>
 

@@ -74,6 +74,31 @@ function Header() {
         },
 
         {
+            path: "/similaridades",
+            title: "Similaridades",
+            subtitle:
+                "Visualize as similaridades de itens do sistema",
+        },
+        {
+            path: "/locais-retirada",
+            title: "Locais para Retirada",
+            subtitle:
+                "Gerencie os locais para retirada de itens",
+        },
+        {
+            path: "/turmas",
+            title: "Turmas",
+            subtitle:
+                "Visualize e cadastre as turmas disponiveis no sistema",
+        },
+        {
+            path: "/locais",
+            title: "Locais",
+            subtitle:
+                "Visualize o mapa da escola e edite os locais",
+        },
+
+        {
             path: "/painel-de-controle",
             title: "Painel de Controle",
             subtitle:

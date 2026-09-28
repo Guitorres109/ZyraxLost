@@ -15,6 +15,7 @@ import Retirada from "../pages/retirada/Retirada";
 import Painel_de_controle from "../pages/painel-de-controle/Painel";
 
 import Usuarios from "../pages/usuarios/Usuarios";
+import Similaridades from "../pages/similaridades/Similaridades";
 
 function AppRoutes() {
   return (
@@ -75,6 +76,40 @@ function AppRoutes() {
             element={
               <RoleRoute roles={["Administrador"]}>
                 <Painel_de_controle />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="similaridades"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Similaridades/>
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="locais-retirada"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Similaridades/>
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="turmas"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Similaridades/>
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="locais"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Similaridades/>
               </RoleRoute>
             }
           />

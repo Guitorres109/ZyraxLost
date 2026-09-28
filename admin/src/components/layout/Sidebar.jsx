@@ -55,8 +55,9 @@ function Sidebar() {
 
           {(perfil === "Administrador") && (
             <>
-              <div className="sidebar-section-title"><i className="bi bi-info-circle-fill"></i> Ações</div>
-              <NavLink to="/retirada"><i class="bi bi-shield-fill-check"></i> Realizar Retirada</NavLink>            
+              <div className="sidebar-section-title"><i class="bi bi-gear-fill"></i> Gerenciamento</div>
+              <NavLink to="/retirada"><i class="bi bi-shield-fill-check"></i> Retirada de Itens</NavLink>                       
+              <NavLink to="/locais-retirada"><i class="bi bi-geo-fill"></i> Locais para Retirada</NavLink>                       
             </>
           )}
           
@@ -68,6 +69,15 @@ function Sidebar() {
           {(perfil === "Administrador") && (
             <NavLink to="/itens-encontrados"><i class="bi bi-box-seam-fill"></i> Itens Encontrados</NavLink>
           )}
+
+
+          <div className="sidebar-section-title"><i class="bi bi-info-circle-fill"></i> Informações</div>
+
+          {(perfil === "Administrador") && (<>
+            <NavLink to="/similaridades"><i class="bi bi-stars"></i> Similaridades</NavLink>
+            <NavLink to="/turmas"><i class="bi bi-people-fill"></i>Turmas</NavLink>            
+              <NavLink to="/locais"><i class="bi bi-geo-alt-fill"></i>Locais</NavLink> 
+          </>)}
 
 
           {perfil === "Administrador" && (

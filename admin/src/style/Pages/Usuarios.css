@@ -594,6 +594,161 @@
     animation: usuariosSpinner 0.75s linear infinite;
 }
 
+/* ===================================================
+   TÍTULO DA SEÇÃO
+=================================================== */
+
+.usuarios-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 18px 22px;
+
+    position: relative;
+
+    border-bottom: none;
+
+    border-radius: 18px 18px 0 0;
+
+    color: var(--text);
+}
+
+/* Barra superior */
+
+.usuarios-section-title::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    border-radius: 18px 18px 0 0;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+}
+
+/* ===================================================
+   ÍCONE
+=================================================== */
+
+.usuarios-section-title > i {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: rgba(139, 34, 55, .08);
+
+    color: var(--primary);
+
+    font-size: 18px;
+
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+/* ===================================================
+   TÍTULO
+=================================================== */
+
+.usuarios-section-title h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.1rem;
+    font-weight: 700;
+
+    line-height: 1.2;
+}
+
+/* ===================================================
+   CONTADOR
+=================================================== */
+
+.usuarios-section-count {
+    min-width: 28px;
+    height: 28px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 9px;
+
+    margin-left: 2px;
+
+    border-radius: 999px;
+
+    background: var(--card-hover);
+
+    border: 1px solid var(--border);
+
+    color: var(--primary);
+
+    font-size: .78rem;
+    font-weight: 700;
+
+    line-height: 1;
+
+    transition:
+        background .2s ease,
+        color .2s ease;
+}
+
+/* ===================================================
+   RESPONSIVO
+=================================================== */
+
+@media (max-width: 768px) {
+
+    .usuarios-section-title {
+        padding: 16px 18px;
+
+        gap: 10px;
+    }
+
+    .usuarios-section-title > i {
+        width: 36px;
+        height: 36px;
+
+        font-size: 16px;
+
+        border-radius: 10px;
+    }
+
+    .usuarios-section-title h2 {
+        font-size: 1rem;
+    }
+
+    .usuarios-section-count {
+        min-width: 26px;
+        height: 26px;
+
+        padding: 0 8px;
+
+        font-size: .75rem;
+    }
+
+}
+
+
 /* =========================================================
    USUÁRIO INATIVO
 ========================================================= */
@@ -606,9 +761,7 @@
 
 .usuario-inativo:hover {
     opacity: 1;
-}
-
-/* =========================================================
+}/* =========================================================
    ANIMAÇÃO
 ========================================================= */
 

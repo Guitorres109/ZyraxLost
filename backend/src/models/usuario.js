@@ -40,65 +40,106 @@ function formatarUsuario(row, social = false) {
 
 const Usuario = {
 
-  //Pegar todos os usuarios
-  async findAll(social = false) {
-    await ready;
-    const rows = query(`
-      SELECT * FROM usuarios ORDER BY created_at DESC
-    `);
-    if (!social) return rows.map(formatarUsuario);
-    if (social) return rows.map(formatarUsuario(true));
-  },
+  /// Pegar todos os usuarios
+async findAll(social = false) {
+  await ready;
 
-  
-  //Buscar usuarios pore email
-  async findByEmail(email) {
-    await ready;
-    return get('SELECT * FROM usuarios WHERE email = ?', [email.toLowerCase().trim()]);
-  },
+  const rows = query(`
+    SELECT * FROM usuarios ORDER BY created_at DESC
+  `);
 
-  async findByUsername(username, social = false) {
-      await ready;
+  if (!social) {
+    return rows.map((row) => formatarUsuario(row));
+  }
 
-      const rows = query(
-          `
-          SELECT
-              id,
-              nome,
-              email,
-              username,
-              turma,
-              perfil,
-              coins,
-              titulo,
-              ativo,
-              foto,
-              created_at,
-              updated_at
-          FROM usuarios
-          WHERE username = ?
-          LIMIT 1
-          `,
-          [username.trim().toLowerCase()]
-      );
+  if (social) {
+    return rows.map((row) => formatarUsuario(row, true));
+  }
+},
 
-      if (!rows.length) {
-          return null;
-      }
 
-      return formatarUsuario(rows[0], social);
-  },
-  
-  //Buscar usuarios por ID
-  async findById(id, social = false) {
-    await ready;
-    const row = get(`
-      SELECT id, nome, username, email, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
-      FROM usuarios WHERE id = ?
-      `, [id]);
-      if (!social) return formatarUsuario(row);
-      if (social) return formatarUsuario(row, true)
-    },
+// Buscar usuarios por email
+async findByEmail(email) {
+  await ready;
+
+  return get(
+    'SELECT * FROM usuarios WHERE email = ?',
+    [email.toLowerCase().trim()]
+  );
+},
+
+
+async findByUsername(username, social = false) {
+  await ready;
+
+  const rows = query(
+    `
+    SELECT
+        id,
+        nome,
+        email,
+        username,
+        turma,
+        perfil,
+        coins,
+        titulo,
+        ativo,
+        foto,
+        created_at,
+        updated_at
+    FROM usuarios
+    WHERE username = ?
+    LIMIT 1
+    `,
+    [username.trim().toLowerCase()]
+  );
+
+  if (!rows.length) {
+    return null;
+  }
+
+  return formatarUsuario(rows[0], social);
+},
+
+
+// Buscar usuarios por ID
+async findById(id, social = false) {
+  await ready;
+
+  const row = get(
+    `
+    SELECT
+        id,
+        nome,
+        username,
+        email,
+        turma,
+        perfil,
+        coins,
+        titulo,
+        ativo,
+        foto,
+        created_at,
+        updated_at
+    FROM usuarios
+    WHERE id = ?
+    `,
+    [id]
+  );
+
+  if (!row) {
+    return null;
+  }
+
+  if (!social) {
+    return formatarUsuario(row);
+  }
+
+  if (social) {
+    return formatarUsuario(row, true);
+  }
+},
+
     
     verificarSenha(senhaDigitada, hashSalvo) {
       return bcrypt.compare(senhaDigitada, hashSalvo);

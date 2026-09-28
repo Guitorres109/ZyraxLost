@@ -1,0 +1,552 @@
+/* ===================================================
+   ITENS ENCONTRADOS
+=================================================== */
+
+.itens-encontrados {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    min-height: 100vh;
+}
+
+/* ===================================================
+   CABEÇALHO
+=================================================== */
+
+.itens-header {
+    position: relative;
+
+    padding: 22px 25px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+
+    overflow: hidden;
+}
+
+.itens-header::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+}
+
+.itens-header h1 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.itens-header p {
+    margin: 7px 0 0;
+
+    color: var(--text-muted);
+
+    font-size: .95rem;
+}
+
+/* ===================================================
+   GRID
+=================================================== */
+
+.itens-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(280px, 1fr));
+
+    gap: 22px;
+}
+
+/* ===================================================
+   CARD
+=================================================== */
+
+.item-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+
+    animation: itemFadeUp .45s ease;
+}
+
+.item-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+
+    z-index: 2;
+}
+
+.item-card:hover {
+    transform: translateY(-5px);
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 12px 28px rgba(15, 23, 42, .10);
+}
+
+/* ===================================================
+   IMAGEM
+=================================================== */
+
+.item-image-container {
+    position: relative;
+
+    width: 100%;
+    height: 220px;
+
+    overflow: hidden;
+
+    background: var(--card-hover);
+}
+
+.item-image {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition: transform .35s ease;
+}
+
+.item-card:hover .item-image {
+    transform: scale(1.04);
+}
+
+.item-image-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--card-hover);
+
+    color: var(--text-muted);
+
+    font-size: 3rem;
+}
+
+/* ===================================================
+   CATEGORIA
+=================================================== */
+
+.item-category {
+    position: absolute;
+
+    top: 15px;
+    right: 15px;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    background: var(--card);
+
+    color: var(--primary);
+
+    font-size: .78rem;
+    font-weight: 700;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, .12);
+}
+
+/* ===================================================
+   CONTEÚDO
+=================================================== */
+
+.item-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 20px;
+}
+
+.item-content h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    text-transform: capitalize;
+}
+
+.item-description {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .9rem;
+    line-height: 1.5;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+/* ===================================================
+   INFORMAÇÕES
+=================================================== */
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border);
+}
+
+.item-info-row {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    color: var(--text-muted);
+
+    font-size: .88rem;
+}
+
+.item-info-row strong {
+    color: var(--text);
+
+    font-weight: 600;
+}
+
+.item-info-icon {
+    width: 18px;
+
+    flex-shrink: 0;
+
+    color: var(--primary);
+
+    text-align: center;
+}
+
+/* ===================================================
+   PESSOA QUE ENCONTROU
+=================================================== */
+
+.item-found-by {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding-top: 14px;
+
+    border-top: 1px solid var(--border);
+}
+
+.item-found-avatar-placeholder {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--card-hover);
+
+    color: var(--primary);
+
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.item-found-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.item-found-label {
+    color: var(--text-muted);
+
+    font-size: .75rem;
+}
+
+.item-found-name {
+    color: var(--text);
+
+    font-size: .9rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+/* ===================================================
+   LOADING
+=================================================== */
+
+.itens-loading {
+    width: 100%;
+    min-height: 70vh;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+}
+
+.itens-loading p {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: 15px;
+}
+
+.itens-spinner {
+    width: 42px;
+    height: 42px;
+
+    border: 4px solid var(--border);
+
+    border-top-color: #8b2237;
+
+    border-radius: 50%;
+
+    animation: itensSpin .8s linear infinite;
+}
+
+@keyframes itensSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===================================================
+   VAZIO
+=================================================== */
+
+.itens-empty {
+    min-height: 300px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 35px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+}
+
+.itens-empty-icon {
+    font-size: 3rem;
+
+    opacity: .5;
+}
+
+.itens-empty h3 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.1rem;
+}
+
+.itens-empty p {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .9rem;
+}
+
+/* ===================================================
+   ERRO
+=================================================== */
+
+.itens-error {
+    padding: 25px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    color: var(--text-muted);
+
+    text-align: center;
+}
+
+/* ===================================================
+   ANIMAÇÃO
+=================================================== */
+
+@keyframes itemFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===================================================
+   RESPONSIVO
+=================================================== */
+
+@media (max-width: 1100px) {
+
+    .itens-grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(260px, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .itens-encontrados {
+        gap: 18px;
+    }
+
+    .itens-header {
+        padding: 20px;
+    }
+
+    .itens-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .itens-grid {
+        grid-template-columns: 1fr;
+
+        gap: 18px;
+    }
+
+    .item-card {
+        border-radius: 16px;
+    }
+
+    .item-image-container {
+        height: 230px;
+    }
+
+    .item-content {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .itens-header {
+        border-radius: 16px;
+    }
+
+    .itens-header h1 {
+        font-size: 1.35rem;
+    }
+
+    .item-image-container {
+        height: 210px;
+    }
+
+    .item-content h2 {
+        font-size: 1.15rem;
+    }
+
+    .item-content {
+        padding: 16px;
+    }
+
+}
