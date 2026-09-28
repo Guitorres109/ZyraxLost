@@ -18,12 +18,13 @@ import {
 } from "recharts";
 
 const COLORS = [
-    "#8b2237",
-    "#d97706",
-    "#2563eb",
-    "#16a34a",
-    "#9333ea"
+    "#6366F1",
+    "#818CF8",
+    "#A5B4FC",
+    "#C7D2FE",
+    "#E0E7FF",
 ];
+
 
 const meses = [
     "Jan",
@@ -44,14 +45,12 @@ function Dashboard() {
 
     const [usuario, setUsuario] = useState(null);
     const [stats, setStats] = useState({
-        noticias: 0,
-        pastorais: 0,
-        intencoes: 0
+        itens_perdidos: 0,
+        itens_encontrados: 0,
     });
 
-    const [noticias, setNoticias] = useState([]);
-    const [pastorais, setPastorais] = useState([]);
-    const [intencoes, setIntencoes] = useState([]);
+    const [itens_perdidos, setItens_perdidos] = useState([]);
+    const [itens_encontrados, setItens_encontrados] = useState([]);
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -90,29 +89,20 @@ useEffect(() => {
         try {
             setCarregando(true);
 
-            const podeVerIntencoes =
-                usuario.perfil === "Administrador" ||
-                usuario.perfil === "Secretaria";
-
-            const [noticiasData, pastoraisData, intencoesData] =
+            const [itens_encontradosData, itens_perdidosData] =
                 await Promise.all([
-                    api("GET", "/noticias"),
-                    api("GET", "/pastorais"),
-                    podeVerIntencoes
-                        ? api("GET", "/intencoes")
-                        : Promise.resolve([])
+                    api("GET", "/itens-perdidos"),
+                    api("GET", "/itens-encontrados"),
                 ]);
 
             if (!ativo) return;
 
-            setNoticias(noticiasData || []);
-            setPastorais(pastoraisData || []);
-            setIntencoes(intencoesData || []);
+            setItens_encontrados(itens_encontradosData || []);
+            setItens_perdidos(itens_perdidosData || []);
 
             setStats({
-                noticias: noticiasData?.length || 0,
-                pastorais: pastoraisData?.length || 0,
-                intencoes: intencoesData?.length || 0
+                itens_encontrados: itens_encontradosData?.length || 0,
+                itens_perdidos: itens_perdidosData?.length || 0,
             });
 
         } catch (error) {
@@ -138,50 +128,89 @@ useEffect(() => {
     */
 
     const dadosPizza = useMemo(() => {
+        const locais = {};
 
-        const tipos = {};
+        (itens_perdidos || []).forEach((item) => {
+            const local = item?.local?.trim();
 
-        intencoes.forEach((i) => {
+            if (!local) return;
 
-            tipos[i.tipo] = (tipos[i.tipo] || 0) + 1;
-
+            locais[local] = (locais[local] || 0) + 1;
         });
 
-        return Object.entries(tipos).map(([name, value]) => ({
-            name,
-            value
-        }));
+        return Object.entries(locais)
+            .map(([name, value]) => ({
+                name,
+                value
+            }))
+            .sort((a, b) => b.value - a.value);
+    }, [itens_perdidos]);
 
-    }, [intencoes]);
+    const dadosGrafico = useMemo(() => {
+    const meses = [
+        "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+        "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+    ];
 
-    /*
-    ============================================
-    NOTÍCIAS POR MÊS
-    ============================================
-    */
+    // Garante que sempre teremos arrays
+    const perdidosArray = Array.isArray(itens_perdidos)
+        ? itens_perdidos
+        : [];
 
-    const noticiasMes = useMemo(() => {
+    const encontradosArray = Array.isArray(itens_encontrados)
+        ? itens_encontrados
+        : [];
 
-        const dados = meses.map((mes) => ({
+    console.log("ITENS PERDIDOS:", perdidosArray);
+    console.log("ITENS ENCONTRADOS:", encontradosArray);
+
+    const resultado = meses.map((mes, index) => {
+
+        const perdidos = perdidosArray.reduce((total, item) => {
+            const data = item?.data_perda;
+
+            if (!data) return total;
+
+            const partes = String(data).split("-");
+
+            if (partes.length !== 3) return total;
+
+            const mesItem = parseInt(partes[1], 10) - 1;
+
+            return mesItem === index
+                ? total + 1
+                : total;
+        }, 0);
+
+        const encontrados = encontradosArray.reduce((total, item) => {
+            const data = item?.data_encontro;
+
+            if (!data) return total;
+
+            const partes = String(data).split("-");
+
+            if (partes.length !== 3) return total;
+
+            const mesItem = parseInt(partes[1], 10) - 1;
+
+            return mesItem === index
+                ? total + 1
+                : total;
+        }, 0);
+
+        return {
             mes,
-            total: 0
-        }));
+            perdidos,
+            encontrados
+        };
+    });
 
-        noticias.forEach((n) => {
+    console.log("DADOS DO GRÁFICO:", resultado);
 
-            if (!n.createdAt) return;
+    return resultado;
+}, [itens_perdidos, itens_encontrados]);
 
-            const d = new Date(
-                n.createdAt.replace(" ", "T")
-            );
 
-            dados[d.getMonth()].total++;
-
-        });
-
-        return dados;
-
-    }, [noticias]);
 
     if (carregando) {
         return (
@@ -204,39 +233,27 @@ useEffect(() => {
 
                 <div className="dashboard-card">
 
-                    <h2>{stats.noticias}</h2>
+                    <h2>{stats.itens_perdidos}</h2>
 
                     <span className="dashboard-label">
-                        Notícias
+                        Itens Perdidos
                     </span>
 
-                    <i className="bi bi-newspaper card-icon"></i>
+                    <i className="bi bi-box-seam card-icon"></i>
 
                 </div>
 
                 <div className="dashboard-card">
 
-                    <h2>{stats.pastorais}</h2>
+                    <h2>{stats.itens_encontrados}</h2>
 
                     <span className="dashboard-label">
-                        Pastorais
+                        Itens Encontrados
                     </span>
 
-                    <i className="bi bi-people-fill card-icon"></i>
+                    <i className="bi bi-box-seam-fill card-icon"></i>
 
                 </div>
-                {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Secretaria') && (
-                <div className="dashboard-card">
-
-                    <h2>{stats.intencoes}</h2>
-
-                    <span className="dashboard-label">
-                        Intenções
-                    </span>
-
-                    <i className="bi bi-journal-text card-icon"></i>
-
-                </div>)}
 
             </div>
 
@@ -249,94 +266,171 @@ useEffect(() => {
                             <div className="dashboard-chart">
                                 <div className="dashboard-table-header">
                                     <h3>
-                                        <i className="bi bi-journal-text charts-icon"></i>
-                                        {" "}Intenções por Tipo
+                                        <i className="bi bi-geo-alt-fill charts-icon"></i>
+                                        {" "}Locais onde mais se perdem itens
                                     </h3>
                                 </div>
 
                                 <ResponsiveContainer width="100%" height={320}>
-                                    <PieChart>
-                                        <Pie
-                                            data={dadosPizza}
-                                            dataKey="value"
-                                            nameKey="name"
-                                            outerRadius={110}
-                                            label
-                                        >
-                                            {dadosPizza.map((_, index) => (
-                                                <Cell
-                                                    key={index}
-                                                    fill={
-                                                        COLORS[index % COLORS.length]
-                                                    }
-                                                />
-                                            ))}
-                                        </Pie>
+                                  <PieChart>
+                                      <Pie
+                                          data={dadosPizza}
+                                          dataKey="value"
+                                          nameKey="name"
+                                          cx="50%"
+                                          cy="45%"
+                                          innerRadius={65}
+                                          outerRadius={100}
+                                          paddingAngle={2}
+                                          cornerRadius={3}
+                                          stroke="none"
+                                      >
+                                          {dadosPizza.map((_, index) => (
+                                              <Cell
+                                                  key={`cell-${index}`}
+                                                  fill={COLORS[index % COLORS.length]}
+                                              />
+                                          ))}
+                                      </Pie>
 
-                                        <Tooltip />
-                                        <Legend />
-                                    </PieChart>
-                                </ResponsiveContainer>
+                                      <Tooltip
+                                          cursor={false}
+                                          contentStyle={{
+                                              background: "#fff",
+                                              border: "1px solid #E5E7EB",
+                                              borderRadius: "8px",
+                                              boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                                              fontSize: "13px",
+                                          }}
+                                      />
+
+                                      <Legend
+                                          verticalAlign="bottom"
+                                          height={32}
+                                          iconType="circle"
+                                          iconSize={7}
+                                          wrapperStyle={{
+                                              fontSize: "12px",
+                                              color: "#6B7280",
+                                          }}
+                                      />
+                                  </PieChart>
+                              </ResponsiveContainer>
+
                             </div>
                         </div>
                     )
                 )}
 
                 {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Usuario') && (
-                    <div className="dashboard-charts">
-                        <div className="dashboard-chart">
-                            <div className="dashboard-table-header">
-                                <h3><i className="bi bi-newspaper charts-icon"></i> Notícias por Mês</h3>
-                            </div>
+                  <div className="dashboard-charts">
+                      <div className="dashboard-chart">
 
-                            <ResponsiveContainer
-                                width="100%"
-                                height={320}
-                            >
-                                <BarChart data={noticiasMes}>
+                          <div className="dashboard-table-header">
+                              <h3>
+                                  <i className="bi bi-bar-chart-line charts-icon"></i>
+                                  Itens perdidos e encontrados por mês
+                              </h3>
+                          </div>
 
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                    />
+                          <ResponsiveContainer width="100%" height={320}>
+                              <BarChart
+                                  data={dadosGrafico}
+                                  margin={{
+                                      top: 10,
+                                      right: 20,
+                                      left: 0,
+                                      bottom: 5,
+                                  }}
+                                  barGap={5}
+                              >
+                                  <CartesianGrid
+                                      strokeDasharray="3 3"
+                                      stroke="#E5E7EB"
+                                      vertical={false}
+                                  />
 
-                                    <XAxis
-                                        dataKey="mes"
-                                    />
+                                  <XAxis
+                                      dataKey="mes"
+                                      axisLine={false}
+                                      tickLine={false}
+                                      tick={{
+                                          fill: "#6B7280",
+                                          fontSize: 12,
+                                      }}
+                                  />
 
-                                    <YAxis />
+                                  <YAxis
+                                      allowDecimals={false}
+                                      axisLine={false}
+                                      tickLine={false}
+                                      tick={{
+                                          fill: "#6B7280",
+                                          fontSize: 12,
+                                      }}
+                                  />
 
-                                    <Tooltip />
+                                  <Tooltip
+                                      cursor={{ fill: "#F9FAFB" }}
+                                      contentStyle={{
+                                          background: "#FFFFFF",
+                                          border: "1px solid #E5E7EB",
+                                          borderRadius: "8px",
+                                          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                                          fontSize: "13px",
+                                      }}
+                                  />
 
-                                    <Bar
-                                        dataKey="total"
-                                        radius={[8, 8, 0, 0]}
-                                        fill="#8b2237"
-                                    />
+                                  <Legend
+                                      verticalAlign="bottom"
+                                      height={35}
+                                      iconType="circle"
+                                      iconSize={8}
+                                      wrapperStyle={{
+                                          fontSize: "12px",
+                                          color: "#6B7280",
+                                      }}
+                                  />
 
-                                </BarChart>
-                            </ResponsiveContainer>
+                                  <Bar
+                                      dataKey="perdidos"
+                                      name="Perdidos"
+                                      fill="#EF4444"
+                                      radius={[5, 5, 0, 0]}
+                                      barSize={18}
+                                  />
 
-                        </div>
+                                  <Bar
+                                      dataKey="encontrados"
+                                      name="Encontrados"
+                                      fill="#10B981"
+                                      radius={[5, 5, 0, 0]}
+                                      barSize={18}
+                                  />
 
-                    </div>
-                )}
+                              </BarChart>
+                          </ResponsiveContainer>
+
+                      </div>
+                  </div>
+              )}
             </div>
             <div className="dashboard-lists">
                 {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Usuario') && (
                 <div className="dashboard-table">
 
                     <div className="dashboard-table-header">
-                        <h3><i className="bi bi-newspaper charts-icon"></i> Últimas Notícias</h3>
+                        <h3><i className="bi bi-box-seam charts-icon"></i> Itens Perdidos</h3>
                     </div>
                     <table>
                         <thead>
                             <tr>
-                                <th>Título</th>
+                                <th>Item</th>
                                 <th>Data</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {noticias.length === 0 ? (
+                            {itens_encontrados.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan="2"
@@ -347,7 +441,7 @@ useEffect(() => {
                                 </tr>
                             ) : (
 
-                                [...noticias]
+                                [...itens_encontrados]
                                     .sort((a, b) => {
 
                                         if (!a.createdAt) return 1;
@@ -411,155 +505,71 @@ useEffect(() => {
 
                 </div>)}
                 
-                {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Secretaria') && (
-                <div className="dashboard-table">
-
-                    <div className="dashboard-table-header">
-
-                        <h3><i className="bi bi-journal-text charts-icon"></i>  Últimas Intenções</h3>
-
-                    </div>
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Nome</th>
-                                <th>Tipo</th>
-                                <th>Data</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            {intencoes.length === 0 ? (
-
-                                <tr>
-
-                                    <td
-                                        colSpan="3"
-                                        className="empty"
-                                    >
-
-                                        Nenhuma intenção cadastrada.
-
-                                    </td>
-
-                                </tr>
-
-                            ) : (
-
-                                [...intencoes]
-                                    .sort((a, b) => b.id - a.id)
-                                    .slice(0, 5)
-                                    .map((item) => (
-
-                                        <tr
-                                            key={item.id}
-                                        >
-
-                                            <td>
-
-                                                <span className="td-value">
-
-                                                    {item.nome}
-
-                                                </span>
-
-                                            </td>
-
-                                            <td>
-
-                                                <span className="badge">
-
-                                                    {item.tipo}
-
-                                                </span>
-
-                                            </td>
-
-                                            <td>
-
-                                                <span className="td-value">
-                                                    {new Date(item.data).toLocaleDateString("pt-BR")}
-                                                </span>
-
-                                            </td>
-
-                                        </tr>
-
-                                    ))
-
-                            )}
-
-                        </tbody>
-
-                    </table>
-
-                </div>)}
-
-            </div>
-
-            <div className="dashboard-pastorais">
-
-                <div className="dashboard-table-header">
-
-                    <h3><i className="bi bi-people-fill charts-icon"></i> Pastorais</h3>
-
-                </div>
-
-                <div className="pastorais-list-main">
-
-                    {pastorais.length === 0 ? (
-
-                        <p className="empty">
-
-                            Nenhuma pastoral cadastrada.
-
-                        </p>
-
-                    ) : (
-
-                        pastorais.map((pastoral) => (
-
-                            <div
-                                key={pastoral.id}
-                                className="pastoral-card-main"
-                            >
-
-                                <img
-                                    src={`http://localhost:3000/api/imagens/${pastoral.logo}`}
-                                    alt={pastoral.nome}
-                                />
-
-                                <div className="pastoral-info-main">
-
-                                    <h4>
-
-                                        {pastoral.nome}
-
-                                    </h4>
-
-                                    <span>
-
-                                        {pastoral.coordenadores}
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        ))
-
-                    )}
-
-                </div>
-
+                {(usuario?.perfil === "Administrador") && (
+                  <div className="dashboard-table">
+
+                      <div className="dashboard-table-header">
+                          <h3>
+                              <i className="bi bi-box-seam-fill charts-icon"></i>
+                              {" "}Itens Encontrados
+                          </h3>
+                      </div>
+
+                      <table>
+                          <thead>
+                              <tr>
+                                  <th>Item</th>
+                                  <th>Data</th>
+                              </tr>
+                          </thead>
+
+                          <tbody>
+                              {itens_encontrados.length === 0 ? (
+                                  <tr>
+                                      <td
+                                          colSpan="2"
+                                          className="empty"
+                                      >
+                                          Nenhum item encontrado cadastrado.
+                                      </td>
+                                  </tr>
+                              ) : (
+                                  [...itens_encontrados]
+                                      .sort((a, b) => {
+                                          if (!a.data_encontro) return 1;
+                                          if (!b.data_encontro) return -1;
+
+                                          return (
+                                              new Date(b.data_encontro) -
+                                              new Date(a.data_encontro)
+                                          );
+                                      })
+                                      .slice(0, 5)
+                                      .map((item) => (
+                                          <tr key={item.id}>
+                                              <td>
+                                                  <span className="td-value">
+                                                      {item.titulo || "-"}
+                                                  </span>
+                                              </td>
+
+                                              <td>
+                                                  <span className="td-value">
+                                                      {item.data_encontro
+                                                          ? new Date(
+                                                                `${item.data_encontro}T00:00:00`
+                                                            ).toLocaleDateString("pt-BR")
+                                                          : "-"}
+                                                  </span>
+                                              </td>
+                                          </tr>
+                                      ))
+                              )}
+                          </tbody>
+                      </table>
+
+                  </div>
+              )}
             </div>
 
         </div>

@@ -38,6 +38,31 @@ function AppRoutes() {
               </RoleRoute>
             }
           />
+          
+          {/* <Route
+            path="retirada"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <Retirada />
+              </RoleRoute>
+            }
+          /> */}
+          {/* <Route
+            path="itens-perdidos"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <ItensPerdidos />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="itens-encontrados"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <ItensEncontrados />
+              </RoleRoute>
+            }
+          /> */}
 
         </Route>
 
