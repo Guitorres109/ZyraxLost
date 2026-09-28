@@ -45,7 +45,7 @@ function Sidebar() {
 
       <aside className={open ? "open" : ""}>
         <div className="paroquia-brasao">
-          <img src="/paróquia-brasao.png" alt="" />
+          <img src="/Zyrax-Lost-Logo-2.png" alt="" />
         </div>
         <nav onClick={() => window.innerWidth <= 768 && setOpen(false)}>
           <NavLink to="/" end>
@@ -55,17 +55,17 @@ function Sidebar() {
           {(perfil === "Administrador") && (
             <>
               <div className="sidebar-section-title"><i className="bi bi-info-circle-fill"></i> Ações</div>
-              <NavLink to="/horarios"><i class="bi bi-shield-fill-check"></i> Realizar Retirada</NavLink>            
+              <NavLink to="/retirada"><i class="bi bi-shield-fill-check"></i> Realizar Retirada</NavLink>            
             </>
           )}
           
           <div className="sidebar-section-title"><i class="bi bi-archive-fill"></i> Itens</div>
 
           {(perfil === "Administrador") && (
-            <NavLink to="/pastorais"><i class="bi bi-box-seam"></i> Itens Perdidos</NavLink>
+            <NavLink to="/itens-perdidos"><i class="bi bi-box-seam"></i> Itens Perdidos</NavLink>
           )}
           {(perfil === "Administrador") && (
-            <NavLink to="/pastorais"><i class="bi bi-box-seam-fill"></i> Itens Encontrados</NavLink>
+            <NavLink to="/itens-encontrados"><i class="bi bi-box-seam-fill"></i> Itens Encontrados</NavLink>
           )}
 
 
