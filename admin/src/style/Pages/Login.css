@@ -1,0 +1,486 @@
+/* =========================
+   LOGIN PAGE
+========================= */
+
+.login-page {
+    position: relative;
+
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    padding: 30px 20px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            rgba(124, 92, 255, 0.10),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(0, 174, 255, 0.08),
+            transparent 28%
+        ),
+        #0d0f14;
+
+    animation: pageAppear 0.6s ease-out both;
+}
+
+
+/* =========================
+   FORM
+========================= */
+
+.login-form {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 450px;
+
+    box-sizing: border-box;
+
+    padding: 34px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 36, 0.96),
+            rgba(15, 17, 23, 0.96)
+        );
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(255, 255, 255, 0.015);
+
+    backdrop-filter: blur(25px);
+
+    animation: formAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+
+/* =========================
+   TITLE
+========================= */
+
+.forms-title {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    margin-bottom: 6px;
+}
+
+.forms-title img {
+    width: 76px;
+    height: 76px;
+
+    flex-shrink: 0;
+
+    object-fit: contain;
+
+    filter:
+        drop-shadow(
+            0 8px 20px rgba(0, 0, 0, 0.25)
+        );
+}
+
+.forms-title-content {
+    min-width: 0;
+}
+
+.forms-title h2 {
+    margin: 0 0 7px;
+
+    color: #ffffff;
+
+    font-size: 26px;
+    font-weight: 800;
+
+    line-height: 1.1;
+
+    letter-spacing: -0.04em;
+}
+
+.forms-title p {
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.45);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* =========================
+   INPUT CARD
+========================= */
+
+.input-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.input-card label {
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================
+   INPUT
+========================= */
+
+.input-card input {
+    width: 100%;
+    height: 50px;
+
+    box-sizing: border-box;
+
+    padding: 0 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+
+    outline: none;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.input-card input:hover {
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.input-card input:focus {
+    border-color: #7c5cff;
+
+    background: rgba(255, 255, 255, 0.055);
+
+    box-shadow:
+        0 0 0 3px rgba(124, 92, 255, 0.09);
+}
+
+.input-card input::placeholder {
+    color: rgba(255, 255, 255, 0.27);
+}
+
+.input-card input:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   PASSWORD
+========================= */
+
+.password-input {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+}
+
+.password-input input {
+    padding-right: 48px;
+}
+
+.toggle-password {
+    position: absolute;
+
+    right: 7px;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: transparent;
+
+    color: rgba(255, 255, 255, 0.32);
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.toggle-password:hover {
+    color: #ffffff;
+
+    background: rgba(255, 255, 255, 0.06);
+
+    transform: scale(1.04);
+}
+
+.toggle-password:active {
+    transform: scale(0.95);
+}
+
+.toggle-password:disabled {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+}
+
+.toggle-password i {
+    font-size: 14px;
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+.erro {
+    padding: 11px 13px;
+
+    border: 1px solid rgba(255, 91, 112, 0.20);
+    border-radius: 10px;
+
+    background: rgba(255, 91, 112, 0.08);
+
+    color: #ff7b90;
+
+    font-size: 11px;
+    line-height: 1.45;
+
+    animation: errorAppear 0.25s ease both;
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+.entrar-btn {
+    width: 100%;
+    height: 50px;
+
+    margin-top: 2px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7c5cff,
+            #6950e8
+        );
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 10px 30px rgba(124, 92, 255, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.entrar-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    filter: brightness(1.05);
+
+    box-shadow:
+        0 14px 35px rgba(124, 92, 255, 0.30);
+}
+
+.entrar-btn:active:not(:disabled) {
+    transform: translateY(0);
+
+    box-shadow:
+        0 8px 20px rgba(124, 92, 255, 0.20);
+}
+
+.entrar-btn:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes pageAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes formAppear {
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(18px)
+            scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+@keyframes errorAppear {
+    from {
+        opacity: 0;
+
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 550px) {
+
+    .login-page {
+        padding: 20px 12px;
+    }
+
+    .login-form {
+        padding: 27px 21px;
+
+        border-radius: 18px;
+    }
+
+    .forms-title {
+        gap: 14px;
+    }
+
+    .forms-title img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .forms-title h2 {
+        font-size: 23px;
+    }
+
+    .forms-title p {
+        font-size: 10px;
+    }
+}
+
+
+@media (max-width: 390px) {
+
+    .login-form {
+        padding: 24px 17px;
+    }
+
+    .forms-title {
+        align-items: flex-start;
+    }
+
+    .forms-title img {
+        width: 55px;
+        height: 55px;
+    }
+
+    .forms-title h2 {
+        font-size: 21px;
+    }
+
+    .forms-title p {
+        font-size: 9px;
+    }
+
+    .input-card input,
+    .entrar-btn {
+        height: 47px;
+    }
+}
+
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .login-page,
+    .login-form,
+    .erro {
+        animation: none;
+    }
+
+    .input-card input,
+    .toggle-password,
+    .entrar-btn {
+        transition: none;
+    }
+}

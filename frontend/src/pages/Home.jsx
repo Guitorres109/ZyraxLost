@@ -290,7 +290,7 @@ function Home() {
                         {usuarioLogado && quantidadeSimilaridades > 0 && 
                             <Link to={`/${usuarioLogado.username}`} className="similaridades-notification Link">
                                     <div className="similaridades-notification-icon">
-                                        <i class="bi bi-stars"></i>
+                                        <i className="bi bi-stars"></i>
                                     </div>
 
                                     <div className="similaridades-notification-content">
@@ -307,7 +307,7 @@ function Home() {
                                             às suas publicações de itens perdidos.
                                         </p>
 
-                                        <span className="similaridades-ver-mais">Ver Mais <i class="bi bi-arrow-right"></i></span>
+                                        <span className="similaridades-ver-mais">Ver Mais <i className="bi bi-arrow-right"></i></span>
 
                                     </div>
                                 </Link>
@@ -569,7 +569,7 @@ function PostCard({ item }) {
             <div className="post-content">
 
                 <div className="post-category">
-                    <i class="bi bi-tag-fill"></i> {item.categoria || "Outros"}
+                    <i className="bi bi-tag-fill"></i> {item.categoria || "Outros"}
                 </div>
 
                 <h2>{item.titulo}</h2>

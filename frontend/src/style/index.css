@@ -103,6 +103,16 @@
 
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+
 /* Modo escuro */
 @media (prefers-color-scheme: dark) {
   :root {

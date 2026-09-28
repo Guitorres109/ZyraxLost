@@ -777,7 +777,7 @@ function Perfil() {
                                 to={`/${usuarioLogado.username}/me`}
                                 className="perfil-edit-button"
                             >
-                                <i class="bi bi-pencil-square"></i>
+                                <i className="bi bi-pencil-square"></i>
                                 Editar perfil
                             </Link>
                         )}
@@ -821,7 +821,7 @@ function Perfil() {
                         <section className="perfil-similares">
                             <div className="perfil-similares-header">
                                 <div className="perfil-similares-icon">
-                                    <i class="bi bi-stars"></i>
+                                    <i className="bi bi-stars"></i>
                                 </div>
 
                                 <div>
@@ -891,7 +891,7 @@ function Perfil() {
                                                         <div className="perfil-similar-meta">
                                                             {outroItem?.categoria && (
                                                                 <span>
-                                                                    <i class="bi bi-tag-fill"></i>
+                                                                    <i className="bi bi-tag-fill"></i>
                                                                     {
                                                                         outroItem.categoria
                                                                     }
@@ -900,7 +900,7 @@ function Perfil() {
 
                                                             {outroItem?.local && (
                                                                 <span>
-                                                                    <i class="bi bi-geo-alt-fill"></i>
+                                                                    <i className="bi bi-geo-alt-fill"></i>
                                                                     {
                                                                         outroItem.local
                                                                     }
@@ -1008,7 +1008,7 @@ function Perfil() {
                                                 >
                                                     Retirar este item
 
-                                                    <i class="bi bi-arrow-right"></i>
+                                                    <i className="bi bi-arrow-right"></i>
                                                 </button>
                                             </article>
                                         );
@@ -1183,7 +1183,7 @@ function Perfil() {
                                                             e.stopPropagation();
                                                         }}
                                                     >
-                                                        <i class="bi bi-trash3-fill"></i>
+                                                        <i className="bi bi-trash3-fill"></i>
                                                     </button>
                                                 )}
 

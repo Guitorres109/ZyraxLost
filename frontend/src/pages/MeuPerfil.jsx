@@ -72,8 +72,6 @@ export default function MeuPerfil() {
                     }
                 );
 
-                console.log(user)
-
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -445,7 +443,7 @@ export default function MeuPerfil() {
                             <div className="meu-perfil-section-title">
 
                                 <div className="meu-perfil-section-icon">
-                                    <i class="bi bi-person-circle"></i>
+                                    <i className="bi bi-person-circle"></i>
                                 </div>
 
                                 <div>
@@ -604,7 +602,7 @@ export default function MeuPerfil() {
                             <div className="meu-perfil-section-title senha-section">
 
                                 <div className="meu-perfil-section-icon">
-                                   <i class="bi bi-lock-fill"></i>
+                                   <i className="bi bi-lock-fill"></i>
                                 </div>
 
                                 <div>
@@ -800,7 +798,7 @@ export default function MeuPerfil() {
                     <section className="meu-perfil-account">
 
                         <div className="meu-perfil-account-icon">
-                            <i class="bi bi-shield-fill-check"></i>
+                            <i className="bi bi-shield-fill-check"></i>
                         </div>
 
                         <div>

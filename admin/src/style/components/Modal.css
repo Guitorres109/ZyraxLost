@@ -1,0 +1,611 @@
+/* =========================================================
+   MODAL OVERLAY
+========================================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(18, 15, 16, 0.58);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    animation: fadeIn 0.25s ease;
+}
+
+/* =========================================================
+   CONTAINER
+========================================================= */
+
+.modal-container {
+    position: relative;
+
+    width: min(95%, 720px);
+
+    max-height: calc(100vh - 48px);
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: var(--white);
+
+    border: 1px solid rgba(0, 0, 0, 0.07);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.22),
+        0 8px 25px rgba(0, 0, 0, 0.08);
+
+    animation: modalShow 0.3s
+        cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.modal-header {
+    position: relative;
+
+    min-height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 20px 24px;
+
+    background: var(--white);
+
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Detalhe dourado */
+
+.modal-header::before {
+    content: "";
+
+    position: absolute;
+
+    left: 24px;
+    bottom: -1px;
+
+    width: 38px;
+    height: 3px;
+
+    border-radius: 4px 4px 0 0;
+
+    background: var(--gold);
+}
+
+/* Título */
+
+.modal-header h2 {
+    margin: 0;
+
+    color: var(--primary);
+
+    font-family: var(--font-title), var(--font-body);
+
+    font-size: 1.35rem;
+
+    font-weight: 700;
+
+    line-height: 1.25;
+
+    letter-spacing: -0.015em;
+}
+
+/* =========================================================
+   BOTÃO FECHAR
+========================================================= */
+
+.modal-close {
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(0, 0, 0, 0.07);
+
+    border-radius: 10px;
+
+    background: #f7f6f3;
+
+    color: rgba(0, 0, 0, 0.55);
+
+    font-size: 1.05rem;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.modal-close:hover {
+    background: rgba(107, 32, 48, 0.08);
+
+    border-color: rgba(107, 32, 48, 0.16);
+
+    color: var(--wine);
+
+    transform: rotate(3deg);
+}
+
+.modal-close:active {
+    transform: scale(0.94);
+}
+
+/* =========================================================
+   BODY
+========================================================= */
+
+.modal-body {
+    flex: 1;
+
+    padding: 26px 24px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        rgba(0, 0, 0, 0.16)
+        transparent;
+}
+
+/* Scrollbar */
+
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.14);
+
+    border-radius: 20px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.22);
+}
+
+/* =========================================================
+   FORMULÁRIO
+========================================================= */
+
+.modal-container form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    border: none;
+}
+
+/* =========================================================
+   GRUPO
+========================================================= */
+
+.modal-container .form-group {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+/* Label */
+
+.modal-container .form-group label {
+    display: flex;
+    align-items: center;
+
+    color: var(--primary);
+
+    font-family: var(--font-body);
+
+    font-size: 0.78rem;
+
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   CAMPOS
+========================================================= */
+
+.modal-container .form-group input,
+.modal-container .form-group textarea,
+.modal-container .form-group select {
+    width: 100%;
+    field-sizing: content;
+
+    padding: 13px 15px;
+
+    border: 1px solid #e2ded5;
+
+    border-radius: 11px;
+
+    outline: none;
+
+    background: #faf9f6;
+
+    color: var(--text);
+
+    font-family: var(--font-body);
+
+    font-size: 0.94rem;
+
+    line-height: 1.5;
+
+    transition:
+        border-color 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.modal-container .form-group textarea {
+    min-height: 130px;
+    field-sizing: content;
+    resize: vertical;
+}
+
+.modal-container .form-group input::placeholder,
+.modal-container .form-group textarea::placeholder {
+    color: rgba(0, 0, 0, 0.32);
+    opacity: 0.5;
+}
+
+/* Focus */
+
+.modal-container .form-group input:focus,
+.modal-container .form-group textarea:focus,
+.modal-container .form-group select:focus {
+    border-color: var(--gold);
+
+    background: var(--white);
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.13);
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.modal-footer {
+    min-height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding: 16px 24px;
+
+    background: #fcfbf9;
+
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================================
+   BOTÃO PRIMÁRIO
+========================================================= */
+
+.btn-primary-modal {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 10px 22px;
+
+    border: 1px solid var(--wine);
+
+    border-radius: 10px;
+
+    background: var(--wine);
+
+    color: var(--white);
+
+    font-family: var(--font-body);
+
+    font-size: 0.86rem;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.10);
+
+    transition:
+        background 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        transform 0.2s ease,
+        box-shadow 0.22s ease;
+}
+
+.btn-primary-modal:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.13);
+}
+
+.btn-primary-modal:active {
+    transform: translateY(0);
+}
+
+.btn-primary-modal:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+/* =========================================================
+   BOTÃO SECUNDÁRIO
+========================================================= */
+
+.btn-secondary-modal {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 10px 20px;
+
+    border: 1px solid #ded9d0;
+
+    border-radius: 10px;
+
+    background: transparent;
+
+    color: rgba(0, 0, 0, 0.62);
+
+    font-family: var(--font-body);
+
+    font-size: 0.86rem;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        transform 0.2s ease;
+}
+
+.btn-secondary-modal:hover {
+    background: #f3f1ed;
+
+    border-color: #ccc5b9;
+
+    color: var(--text);
+
+    transform: translateY(-1px);
+}
+
+.btn-secondary-modal:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVO — TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .modal-overlay {
+        padding: 16px;
+    }
+
+    .modal-container {
+        width: 100%;
+
+        max-height: calc(100vh - 32px);
+
+        border-radius: 17px;
+    }
+
+    .modal-header {
+        min-height: 68px;
+
+        padding: 17px 20px;
+    }
+
+    .modal-header::before {
+        left: 20px;
+    }
+
+    .modal-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .modal-body {
+        padding: 22px 20px;
+
+        gap: 18px;
+    }
+
+    .modal-footer {
+        padding: 14px 20px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVO — MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .modal-overlay {
+        align-items: flex-end;
+
+        padding: 0;
+    }
+
+    .modal-container {
+        width: 100%;
+
+        max-height: 92vh;
+
+        border-radius: 20px 20px 0 0;
+
+        animation: modalMobileShow 0.3s
+            cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-header {
+        padding: 16px 17px;
+    }
+
+    .modal-header h2 {
+        font-size: 1.08rem;
+    }
+
+    .modal-close {
+        width: 36px;
+        height: 36px;
+    }
+
+    .modal-body {
+        padding: 20px 17px;
+
+        gap: 17px;
+    }
+
+    .modal-container .form-group input,
+    .modal-container .form-group textarea,
+    .modal-container .form-group select {
+        padding: 12px 13px;
+        field-sizing: content;
+        font-size: 0.9rem;
+    }
+
+    .modal-footer {
+        padding: 13px 17px;
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-primary-modal,
+    .btn-secondary-modal {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   ANIMAÇÕES
+========================================================= */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalShow {
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(18px)
+            scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+@keyframes modalMobileShow {
+    from {
+        opacity: 0;
+
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .modal-overlay,
+    .modal-container,
+    .modal-close,
+    .btn-primary-modal,
+    .btn-secondary-modal {
+        animation: none !important;
+
+        transition: none !important;
+    }
+}

@@ -1,0 +1,171 @@
+.toast-container {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    z-index: 9999;
+}
+
+.toast {
+    position: relative;
+
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    width: 360px;
+
+    padding: 16px 18px;
+
+    border-radius: 14px;
+
+    background: #fff;
+
+    box-shadow: 0 15px 35px rgba(0,0,0,.15);
+
+    animation: toastIn .35s ease;
+
+    border-left: 5px solid;
+}
+
+.toast-icon{
+    width:40px;
+    height:40px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    color:white;
+    font-weight:bold;
+    font-size:18px;
+
+    flex-shrink:0;
+}
+
+.toast-content{
+    flex:1;
+}
+
+.toast-content h4{
+    margin:0 0 4px;
+    font-size:16px;
+}
+
+.toast-content p{
+    margin:0;
+    color:#666;
+    font-size:14px;
+    line-height:1.4;
+}
+
+.toast-close{
+    border:none;
+    background:none;
+
+    cursor:pointer;
+
+    font-size:22px;
+
+    color:#999;
+
+    transition:.2s;
+}
+
+.toast-close:hover{
+    color:#000;
+}
+
+.toast-success{
+    border-color:#16a34a;
+}
+
+.toast-success .toast-icon{
+    background:#16a34a;
+}
+
+.toast-error{
+    border-color:#dc2626;
+}
+
+.toast-error .toast-icon{
+    background:#dc2626;
+}
+
+.toast-warning{
+    border-color:#f59e0b;
+}
+
+.toast-warning .toast-icon{
+    background:#f59e0b;
+}
+
+.toast-info{
+    border-color:#2563eb;
+}
+
+.toast-info .toast-icon{
+    background:#2563eb;
+}
+
+.toast-progress{
+    position:absolute;
+
+    bottom:0;
+    left:0;
+
+    height:4px;
+
+    width:100%;
+
+    background:rgba(0,0,0,.15);
+
+    transform-origin:left;
+
+    animation:progress linear forwards;
+}
+
+.toast-success .toast-progress{
+    background:#16a34a;
+}
+
+.toast-error .toast-progress{
+    background:#dc2626;
+}
+
+.toast-warning .toast-progress{
+    background:#f59e0b;
+}
+
+.toast-info .toast-progress{
+    background:#2563eb;
+}
+
+@keyframes progress{
+    from{
+        transform:scaleX(1);
+    }
+    to{
+        transform:scaleX(0);
+    }
+}
+
+@keyframes toastIn{
+    from{
+        opacity:0;
+        transform:translateX(100%);
+    }
+
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}

@@ -1,0 +1,397 @@
+*, *::before, *::after { box-sizing: border-box; transition: all 0.5s ease; }
+
+:root {
+    /* ================================
+       IDENTIDADE
+    ================================= */
+
+    --primary: #7b1e1e;
+    --secondary: #d4aa52;
+    --accent: #f6e7be;
+
+    --wine: #361f1b;
+    --wine-dark: #2c1a11;
+
+    --gold: #967445;
+    --gold-light: #e7c57b;
+    --gold-strong: #fcde9f;
+    --gold-hover: #82633a;
+
+
+    /* ================================
+       TEMA CLARO
+    ================================= */
+
+    --sidebar: linear-gradient( 160deg, var(--primary) 0%, var(--wine) 100%);
+
+    --bg: #ffffff;
+    --bg-secondary: #f8f1df;
+
+    --card: var(--white);
+    --card-hover: #ffffff;
+
+    --text: #333333;
+    --text-soft: #4a3e3d;
+    --text-muted: #5a4e4d;
+
+    --border: rgba(122, 73, 19, 0.12);
+
+    --white: #ffffff;
+    --gray: #f1f0e9;
+
+    --bg-gradient-stop-1: rgba(212, 170, 82, 0.18);
+    --bg-gradient-stop-2: rgba(123, 30, 30, 0.06);
+
+
+    /* ================================
+       EFEITOS
+    ================================= */
+
+    --shadow-sm:
+        0 4px 12px rgba(0, 0, 0, 0.02);
+
+    --shadow-md:
+        0 10px 20px rgba(212, 170, 82, 0.25);
+
+    --shadow-lg:
+        0 25px 40px rgba(0, 0, 0, 0.15);
+
+
+    /* ================================
+       TIPOGRAFIA
+    ================================= */
+
+    --font-body:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+
+    --font-title:
+        "Georgia",
+        serif;
+
+
+    /* ================================
+       BORDAS
+    ================================= */
+
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 28px;
+    --radius-xl: 40px;
+
+
+    /* ================================
+       TRANSIÇÕES
+    ================================= */
+
+    --transition: all 0.3s ease;
+}
+
+[data-theme="dark"] {
+
+  /* ================================
+     IDENTIDADE
+  ================================= */
+
+  --primary: #a94a4a;
+  --secondary: #c9a45c;
+  --accent: #ead7ad;
+
+  --wine: #632b2b;
+  --wine-dark: #351b1b;
+
+  --gold: #c9a45c;
+  --gold-light: #e2c98e;
+  --gold-strong: #f0dba8;
+  --gold-hover: #d7b873;
+
+
+  /* ================================
+     FUNDO
+  ================================= */
+
+  
+  --bg: #141211;
+  --bg-secondary: #1b1817;
+  
+  --sidebar: var(--bg);
+
+  --card: #211d1b;
+  --card-hover: #292421;
+
+
+  /* ================================
+     TEXTOS
+  ================================= */
+
+  --text: #f5f1e8;
+  --text-soft: #d8d0c5;
+  --text-muted: #a69d93;
+
+
+  /* ================================
+     ELEMENTOS
+  ================================= */
+
+  --white: #ffffff;
+  --gray: #25211f;
+
+  --border: rgba(201, 164, 92, 0.18);
+
+  --bg-gradient-stop-1:
+    rgba(201, 164, 92, 0.07);
+
+  --bg-gradient-stop-2:
+    rgba(105, 45, 45, 0.10);
+
+
+  /* ================================
+     SOMBRAS
+  ================================= */
+
+  --shadow-sm:
+    0 4px 12px rgba(0, 0, 0, 0.28);
+
+  --shadow-md:
+    0 10px 24px rgba(0, 0, 0, 0.38);
+
+  --shadow-lg:
+    0 25px 45px rgba(0, 0, 0, 0.50);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+
+    color: var(--text);
+    background: var(--bg);
+
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 9999;
+}
+
+.scroll-animation{
+    width:100%;
+    height:100vh;
+    object-fit:cover;
+
+    display:block;
+}
+
+section,
+footer {
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
+}
+
+.section-title{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  color: var(--gold);
+}
+
+.line{
+  flex: 1;
+  height: 1px;
+  background: var(--gold);
+}
+
+.reveal{
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+        opacity .8s ease,
+        transform .8s cubic-bezier(.2,.65,.3,1);
+    will-change: opacity, transform;
+}
+
+.reveal.active{
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-left{
+    opacity:0;
+    transform:translateX(-50px);
+    transition:.8s ease;
+}
+
+.reveal-right{
+    opacity:0;
+    transform:translateX(50px);
+    transition:.8s ease;
+}
+
+.reveal-scale{
+    opacity:0;
+    transform:scale(.92);
+    transition:.8s ease;
+}
+
+.reveal-left.active,
+.reveal-right.active,
+.reveal-scale.active{
+    opacity:1;
+    transform:none;
+}
+
+/* BOTÃO NOVA NOTÍCIA */
+.btn-primary {
+    padding: 12px 20px;
+
+    width: 100%;
+
+    border: none;
+    border-radius: var(--radius-sm);
+
+    text-align: center;
+    text-decoration: none;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--wine)
+        );
+
+    color: #fff;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.btn-container {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    padding: 0px 10px;
+    gap: 10px;
+}
+
+
+/* BOTÕES */
+
+.btn-edit,
+.btn-delete {
+    flex: 1;
+
+    width: 0;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+
+    box-sizing: border-box;
+
+    padding: 0 14px;
+    margin: 0;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+
+    line-height: 1;
+
+    text-decoration: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition:
+        background .25s,
+        color .25s,
+        border-color .25s,
+        transform .25s,
+        box-shadow .25s;
+}
+
+
+/* EDITAR */
+
+.btn-edit {
+    background: rgba(0, 0, 0, .05);
+    color: var(--primary);
+
+    border: 1px solid rgba(0, 0, 0, .08);
+}
+
+.btn-edit:hover {
+    background: rgba(0, 0, 0, .08);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .08);
+}
+
+
+/* EXCLUIR */
+
+.btn-delete {
+    background: rgba(239, 68, 68, .08);
+    color: #ef4444;
+
+    border: 1px solid rgba(239, 68, 68, .2);
+}
+
+.btn-delete:hover {
+    background: #ef4444;
+    color: #fff;
+
+    border-color: #ef4444;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 12px rgba(239, 68, 68, .2);
+}

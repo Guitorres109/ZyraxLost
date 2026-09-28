@@ -1,0 +1,260 @@
+/* =========================================================
+   RESET
+========================================================= */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+
+    background: var(--bg);
+
+    color: var(--text);
+
+    font-family: var(--font-body);
+
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   LAYOUT PRINCIPAL
+========================================================= */
+
+.layout {
+    position: relative;
+
+    display: flex;
+
+    width: 100%;
+    min-height: 100vh;
+
+    background: var(--bg)
+}
+
+/* =========================================================
+   ÁREA PRINCIPAL
+========================================================= */
+
+.layout-main {
+    flex: 1;
+
+    width: calc(100% - 300px);
+
+    min-width: 0;
+    min-height: 100vh;
+
+    margin-left: 300px;
+
+    display: flex;
+    flex-direction: column;
+
+    transition:
+        margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =========================================================
+   CONTEÚDO
+========================================================= */
+
+.layout-content {
+    flex: 1;
+
+    width: 100%;
+
+    min-width: 0;
+
+    padding: 28px 30px 40px;
+
+    overflow-x: hidden;
+}
+
+/*
+   Não force mais todos os filhos a serem cartões.
+   Cada página pode controlar seu próprio design.
+*/
+
+.layout-content > * {
+    width: 100%;
+
+    min-width: 0;
+}
+
+/* =========================================================
+   CONTAINER INTERNO OPCIONAL
+   Use .layout-card quando quiser uma área branca.
+========================================================= */
+
+.layout-card {
+    width: 100%;
+
+    background: var(--white);
+
+    border: 1px solid rgba(0, 0, 0, 0.055);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.045),
+        0 2px 8px rgba(0, 0, 0, 0.025);
+
+    padding: 30px;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.layout-content {
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+
+    scrollbar-color:
+        rgba(0, 0, 0, 0.16)
+        transparent;
+}
+
+.layout-content::-webkit-scrollbar {
+    width: 7px;
+}
+
+.layout-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.layout-content::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.14);
+
+    border-radius: 20px;
+
+    border: 2px solid transparent;
+
+    background-clip: padding-box;
+}
+
+.layout-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.23);
+
+    border: 2px solid transparent;
+
+    background-clip: padding-box;
+}
+
+/* =========================================================
+   DESKTOP GRANDE
+========================================================= */
+
+@media (min-width: 1440px) {
+
+    .layout-content {
+        padding: 32px 42px 48px;
+    }
+}
+
+/* =========================================================
+   NOTEBOOK
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .layout-content {
+        padding: 26px 24px 36px;
+    }
+
+    .layout-card {
+        padding: 26px;
+    }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .layout-main {
+        width: 100%;
+
+        margin-left: 0;
+    }
+
+    .layout-content {
+        padding:
+            76px
+            22px
+            30px;
+    }
+
+    .layout-card {
+        padding: 24px;
+
+        border-radius: 18px;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .layout-content {
+        padding:
+            70px
+            16px
+            24px;
+    }
+
+    .layout-card {
+        padding: 20px;
+
+        border-radius: 16px;
+    }
+}
+
+/* =========================================================
+   CELULARES PEQUENOS
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .layout-content {
+        padding:
+            30px
+    }
+
+    .layout-card {
+        padding: 16px;
+
+        border-radius: 14px;
+    }
+}
+
+/* =========================================================
+   REDUÇÃO DE MOVIMENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .layout-main {
+        transition: none;
+    }
+}
