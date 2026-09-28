@@ -1,5 +1,787 @@
-export default function Retirada(){
-    return(<>
-        <h1>Retirada</h1>
-    </>)
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { api } from "../../services/api";
+import "../../style/Pages/Retirada.css";
+
+export default function Retirada() {
+
+    const [token, setToken] = useState("");
+
+    const [item, setItem] = useState(null);
+
+    const [loading, setLoading] = useState(false);
+    const [retirando, setRetirando] = useState(false);
+
+    const [scannerAberto, setScannerAberto] = useState(false);
+    const [confirmado, setConfirmado] = useState(false);
+
+    const [erro, setErro] = useState("");
+
+    const scannerRef = useRef(null);
+    const scannerInstance = useRef(null);
+
+    /* =====================================================
+       LIMPAR SCANNER
+    ===================================================== */
+
+    async function pararScanner() {
+        try {
+            if (scannerInstance.current) {
+
+                await scannerInstance.current.stop();
+
+                await scannerInstance.current.clear();
+
+                scannerInstance.current = null;
+            }
+        } catch (error) {
+            console.error(
+                "Erro ao parar scanner:",
+                error
+            );
+        }
+    }
+
+    /* =====================================================
+       ABRIR SCANNER
+    ===================================================== */
+
+    async function abrirScanner() {
+
+        setErro("");
+
+        setScannerAberto(true);
+
+        /*
+         * Importação dinâmica para carregar o leitor
+         * somente quando necessário.
+         */
+
+        try {
+
+            const {
+                Html5Qrcode
+            } = await import("html5-qrcode");
+
+            scannerInstance.current =
+                new Html5Qrcode("retirada-reader");
+
+            await scannerInstance.current.start(
+
+                {
+                    facingMode: "environment"
+                },
+
+                {
+                    fps: 10,
+
+                    qrbox: {
+                        width: 250,
+                        height: 250
+                    }
+                },
+
+                async (texto) => {
+
+                    /*
+                     * QR Code encontrado.
+                     */
+
+                    await pararScanner();
+
+                    setScannerAberto(false);
+
+                    processarCodigo(texto);
+                },
+
+                () => {
+                    /*
+                     * Erros de leitura são ignorados
+                     * enquanto a câmera está procurando
+                     * um QR Code.
+                     */
+                }
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao iniciar leitor:",
+                error
+            );
+
+            setScannerAberto(false);
+
+            setErro(
+                "Não foi possível acessar a câmera. Verifique as permissões do navegador."
+            );
+        }
+    }
+
+    /* =====================================================
+       FECHAR SCANNER
+    ===================================================== */
+
+    async function fecharScanner() {
+
+        await pararScanner();
+
+        setScannerAberto(false);
+    }
+
+    /* =====================================================
+       DESMONTAR
+    ===================================================== */
+
+    useEffect(() => {
+
+        return () => {
+
+            if (scannerInstance.current) {
+
+                scannerInstance.current
+                    .stop()
+                    .catch(() => {});
+
+                scannerInstance.current = null;
+            }
+        };
+
+    }, []);
+
+    /* =====================================================
+       PROCESSAR QR / TOKEN
+    ===================================================== */
+
+    async function processarCodigo(codigo) {
+
+        try {
+
+            setLoading(true);
+
+            setErro("");
+
+            setItem(null);
+
+            let tokenFinal = codigo.trim();
+
+            /*
+             * O seu QR Code atualmente contém JSON:
+             *
+             * {
+             *   usuarioId: ...,
+             *   token: ...
+             * }
+             *
+             * Então primeiro tentamos interpretar
+             * o conteúdo como JSON.
+             */
+
+            try {
+
+                const qrData = JSON.parse(tokenFinal);
+
+                if (qrData?.token) {
+
+                    tokenFinal = qrData.token;
+                }
+
+            } catch {
+                /*
+                 * Não é JSON.
+                 *
+                 * Nesse caso o próprio conteúdo
+                 * é tratado como token.
+                 */
+            }
+
+            if (!tokenFinal) {
+
+                throw new Error(
+                    "Token ou QR Code não informado."
+                );
+            }
+
+            setToken(tokenFinal);
+
+            /*
+             * Busca o item através do token.
+             */
+
+            const data = await api(
+                "POST",
+                "/itens-encontrados/retirar/consultar",
+                {
+                    token: tokenFinal
+                }
+            );
+
+            if (!data) {
+
+                throw new Error(
+                    "Nenhum item encontrado para este código."
+                );
+            }
+
+            setItem(data);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao consultar retirada:",
+                error
+            );
+
+            setErro(
+                error?.message ||
+                "Token inválido ou item não encontrado."
+            );
+
+        } finally {
+
+            setLoading(false);
+        }
+    }
+
+    /* =====================================================
+       SUBMIT TOKEN
+    ===================================================== */
+
+    async function consultarToken(event) {
+
+        event.preventDefault();
+
+        if (!token.trim()) {
+
+            setErro(
+                "Digite ou cole um token."
+            );
+
+            return;
+        }
+
+        await processarCodigo(token);
+    }
+
+    /* =====================================================
+       CONFIRMAR RETIRADA
+    ===================================================== */
+
+    async function confirmarRetirada() {
+
+        if (!item) {
+            return;
+        }
+
+        try {
+
+            setRetirando(true);
+
+            setErro("");
+
+            const itemEncontradoId =
+                item.id ??
+                item._id;
+
+            /*
+             * Caso o item tenha vínculo com um item perdido.
+             */
+
+            const itemPerdidoId =
+                item.item_perdido_id?.id ??
+                item.item_perdido_id ??
+                null;
+
+            /*
+             * Pessoa que perdeu o item.
+             */
+
+            const pessoaPerdeuId =
+                item.pessoa_perdeu?.id ??
+                item.pessoa_perdeu?._id ??
+                item.pessoa_perdeu_id ??
+                null;
+
+            /*
+             * Pessoa que encontrou.
+             */
+
+            const pessoaEncontrouId =
+                item.pessoa_encontrou?.id ??
+                item.pessoa_encontrou?._id ??
+                item.pessoa_encontrou_id ??
+                null;
+
+            await api(
+                "POST",
+                "/itens-devolvidos",
+                {
+                    item_perdido_id: itemPerdidoId,
+
+                    item_encontrado_id:
+                        itemEncontradoId,
+
+                    pessoa_perdeu_id:
+                        pessoaPerdeuId,
+
+                    pessoa_encontrou_id:
+                        pessoaEncontrouId,
+
+                    data_devolucao:
+                        new Date().toISOString(),
+
+                    observacao:
+                        "Retirada realizada mediante validação do QR Code/token."
+                }
+            );
+
+            setConfirmado(true);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao registrar retirada:",
+                error
+            );
+
+            setErro(
+                error?.message ||
+                "Não foi possível registrar a retirada."
+            );
+
+        } finally {
+
+            setRetirando(false);
+        }
+    }
+
+    /* =====================================================
+       RESET
+    ===================================================== */
+
+    function novaRetirada() {
+
+        setToken("");
+
+        setItem(null);
+
+        setErro("");
+
+        setConfirmado(false);
+    }
+
+    /* =====================================================
+       LOADING
+    ===================================================== */
+
+    if (loading) {
+
+        return (
+            <main className="retirada">
+
+                <div className="retirada-container">
+
+                    <div className="retirada-loading">
+
+                        <div className="retirada-spinner"></div>
+
+                        <span>
+                            Consultando item...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </main>
+        );
+    }
+
+    /* =====================================================
+       SUCESSO
+    ===================================================== */
+
+    if (confirmado) {
+
+        return (
+            <main className="retirada">
+
+                <div className="retirada-container">
+
+                    <header className="retirada-header">
+
+                        <span className="retirada-eyebrow">
+                            Retirada
+                        </span>
+
+                        <h1>
+                            Retirada registrada
+                        </h1>
+
+                        <p>
+                            O item foi retirado e a devolução
+                            foi registrada no sistema.
+                        </p>
+
+                    </header>
+
+                    <div className="retirada-card retirada-sucesso">
+
+                        <div className="retirada-sucesso-icon">
+
+                            <i className="bi bi-check-circle-fill"></i>
+
+                        </div>
+
+                        <h2>
+                            Retirada concluída!
+                        </h2>
+
+                        <p>
+                            O item foi marcado como devolvido.
+                        </p>
+
+                        <section className="retirada-item">
+
+                            <div className="retirada-item-header">
+
+                                <span>
+                                    Item
+                                </span>
+
+                                <h2>
+                                    {item?.titulo}
+                                </h2>
+
+                            </div>
+
+                        </section>
+
+                        <button
+                            type="button"
+                            className="retirada-confirmar-btn"
+                            onClick={novaRetirada}
+                        >
+                            <i className="bi bi-arrow-repeat"></i>
+
+                            Nova retirada
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </main>
+        );
+    }
+
+    /* =====================================================
+       RENDER
+    ===================================================== */
+
+    return (
+        <main className="retirada">
+
+            <div className="retirada-container">
+
+                {/* =================================================
+                   LEITOR
+                ================================================= */}
+
+                <div className="retirada-card retirada-leitor">
+
+                    <div className="retirada-leitor-icon">
+
+                        <i className="bi bi-qr-code-scan"></i>
+
+                    </div>
+
+                    <h2>
+                        Ler QR Code
+                    </h2>
+
+                    <p>
+                        Utilize a câmera do dispositivo para
+                        escanear o QR Code apresentado pelo
+                        responsável pela retirada.
+                    </p>
+
+                    {!scannerAberto ? (
+
+                        <button
+                            type="button"
+                            className="retirada-confirmar-btn"
+                            onClick={abrirScanner}
+                        >
+                            <i className="bi bi-camera-fill"></i>
+
+                            Ler QR Code
+                        </button>
+
+                    ) : (
+
+                        <div className="retirada-scanner-container">
+
+                            <div
+                                id="retirada-reader"
+                                ref={scannerRef}
+                                className="retirada-reader"
+                            ></div>
+
+                            <button
+                                type="button"
+                                className="retirada-cancelar-btn"
+                                onClick={fecharScanner}
+                            >
+                                Cancelar leitura
+                            </button>
+
+                        </div>
+
+                    )}
+
+                </div>
+
+                {/* =================================================
+                   SEPARADOR
+                ================================================= */}
+
+                <div className="retirada-separador">
+
+                    <span></span>
+
+                    <strong>
+                        OU
+                    </strong>
+
+                    <span></span>
+
+                </div>
+
+                {/* =================================================
+                   TOKEN
+                ================================================= */}
+
+                {!item && (
+
+                    <div className="retirada-card retirada-token-card">
+
+                        <div className="retirada-token-icon">
+
+                            <i className="bi bi-key-fill"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                Informar token
+                            </h2>
+
+                            <p>
+                                Caso não seja possível utilizar a
+                                câmera, digite o token manualmente.
+                            </p>
+
+                        </div>
+
+                        <form
+                            className="retirada-token-form"
+                            onSubmit={consultarToken}
+                        >
+
+                            <input
+                                type="text"
+                                value={token}
+                                onChange={(event) =>
+                                    setToken(event.target.value)
+                                }
+                                placeholder="Digite o token de retirada"
+                                autoComplete="off"
+                            />
+
+                            <button
+                                type="submit"
+                                disabled={!token.trim()}
+                            >
+                                <i className="bi bi-search"></i>
+
+                                Consultar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                )}
+
+                {/* =================================================
+                   ERRO
+                ================================================= */}
+
+                {erro && (
+
+                    <div className="retirada-confirmacao-erro">
+
+                        <i className="bi bi-exclamation-circle-fill"></i>
+
+                        <span>
+                            {erro}
+                        </span>
+
+                    </div>
+
+                )}
+
+                {/* =================================================
+                   ITEM ENCONTRADO
+                ================================================= */}
+
+                {item && (
+
+                    <div className="retirada-card">
+
+                        <div className="retirada-item-header">
+
+                            <span>
+                                Item encontrado
+                            </span>
+
+                            <h2>
+                                {item.titulo}
+                            </h2>
+
+                        </div>
+
+                        {item.foto && (
+
+                            <div className="retirada-item-image">
+
+                                <img
+                                    src={
+                                        `${import.meta.env.VITE_API_URL}/${item.foto}`
+                                    }
+                                    alt={item.titulo}
+                                />
+
+                            </div>
+
+                        )}
+
+                        <div className="retirada-info-grid">
+
+                            <div className="retirada-info">
+
+                                <span className="retirada-info-label">
+                                    Categoria
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.categoria || "-"}
+                                </span>
+
+                            </div>
+
+                            <div className="retirada-info">
+
+                                <span className="retirada-info-label">
+                                    Local
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.local || "-"}
+                                </span>
+
+                            </div>
+
+                            <div className="retirada-info retirada-info-full">
+
+                                <span className="retirada-info-label">
+                                    Descrição
+                                </span>
+
+                                <span className="retirada-info-value">
+                                    {item.descricao || "-"}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        {item.pessoa_encontrou && (
+
+                            <div className="nome-pessoa">
+
+                                Encontrado por{" "}
+
+                                {item.pessoa_encontrou.username ? (
+
+                                    <Link
+                                        className="link-perfil"
+                                        to={`/${item.pessoa_encontrou.username}`}
+                                    >
+                                        {item.pessoa_encontrou.nome}
+                                    </Link>
+
+                                ) : (
+
+                                    <strong>
+                                        {item.pessoa_encontrou.nome}
+                                    </strong>
+
+                                )}
+
+                            </div>
+
+                        )}
+
+                        <div className="retirada-confirmacao-check">
+
+                            <i className="bi bi-shield-check"></i>
+
+                            <span>
+                                Confira os dados acima antes de
+                                confirmar. Após a confirmação, a
+                                retirada será registrada no banco
+                                de dados.
+                            </span>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            className="retirada-confirmar-btn"
+                            onClick={confirmarRetirada}
+                            disabled={retirando}
+                        >
+
+                            {retirando ? (
+
+                                <>
+                                    <span className="retirada-button-spinner"></span>
+
+                                    Registrando retirada...
+                                </>
+
+                            ) : (
+
+                                <>
+                                    <i className="bi bi-check-circle-fill"></i>
+
+                                    Confirmar retirada
+                                </>
+
+                            )}
+
+                        </button>
+
+                    </div>
+
+                )}
+
+            </div>
+
+        </main>
+    );
 }

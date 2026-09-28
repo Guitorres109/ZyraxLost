@@ -319,94 +319,96 @@ useEffect(() => {
 
                 {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Usuario') && (
                   <div className="dashboard-charts">
-                      <div className="dashboard-chart">
+                      {dadosPizza?.length > 0 && 
+                        <div className="dashboard-chart">
 
-                          <div className="dashboard-table-header">
-                              <h3>
-                                  <i className="bi bi-bar-chart-line charts-icon"></i>
-                                  Itens perdidos e encontrados por mês
-                              </h3>
-                          </div>
+                            <div className="dashboard-table-header">
+                                <h3>
+                                    <i className="bi bi-bar-chart-line charts-icon"></i>
+                                    Itens perdidos e encontrados por mês
+                                </h3>
+                            </div>
 
-                          <ResponsiveContainer width="100%" height={320}>
-                              <BarChart
-                                  data={dadosGrafico}
-                                  margin={{
-                                      top: 10,
-                                      right: 20,
-                                      left: 0,
-                                      bottom: 5,
-                                  }}
-                                  barGap={5}
-                              >
-                                  <CartesianGrid
-                                      strokeDasharray="3 3"
-                                      stroke="#E5E7EB"
-                                      vertical={false}
-                                  />
+                            <ResponsiveContainer width="100%" height={320}>
+                                <BarChart
+                                    data={dadosGrafico}
+                                    margin={{
+                                        top: 10,
+                                        right: 20,
+                                        left: 0,
+                                        bottom: 5,
+                                    }}
+                                    barGap={5}
+                                >
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        stroke="#E5E7EB"
+                                        vertical={false}
+                                    />
 
-                                  <XAxis
-                                      dataKey="mes"
-                                      axisLine={false}
-                                      tickLine={false}
-                                      tick={{
-                                          fill: "#6B7280",
-                                          fontSize: 12,
-                                      }}
-                                  />
+                                    <XAxis
+                                        dataKey="mes"
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{
+                                            fill: "#6B7280",
+                                            fontSize: 12,
+                                        }}
+                                    />
 
-                                  <YAxis
-                                      allowDecimals={false}
-                                      axisLine={false}
-                                      tickLine={false}
-                                      tick={{
-                                          fill: "#6B7280",
-                                          fontSize: 12,
-                                      }}
-                                  />
+                                    <YAxis
+                                        allowDecimals={false}
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{
+                                            fill: "#6B7280",
+                                            fontSize: 12,
+                                        }}
+                                    />
 
-                                  <Tooltip
-                                      cursor={{ fill: "#F9FAFB" }}
-                                      contentStyle={{
-                                          background: "#FFFFFF",
-                                          border: "1px solid #E5E7EB",
-                                          borderRadius: "8px",
-                                          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-                                          fontSize: "13px",
-                                      }}
-                                  />
+                                    <Tooltip
+                                        cursor={{ fill: "#F9FAFB" }}
+                                        contentStyle={{
+                                            background: "#FFFFFF",
+                                            border: "1px solid #E5E7EB",
+                                            borderRadius: "8px",
+                                            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                                            fontSize: "13px",
+                                        }}
+                                    />
 
-                                  <Legend
-                                      verticalAlign="bottom"
-                                      height={35}
-                                      iconType="circle"
-                                      iconSize={8}
-                                      wrapperStyle={{
-                                          fontSize: "12px",
-                                          color: "#6B7280",
-                                      }}
-                                  />
+                                    <Legend
+                                        verticalAlign="bottom"
+                                        height={35}
+                                        iconType="circle"
+                                        iconSize={8}
+                                        wrapperStyle={{
+                                            fontSize: "12px",
+                                            color: "#6B7280",
+                                        }}
+                                    />
 
-                                  <Bar
-                                      dataKey="perdidos"
-                                      name="Perdidos"
-                                      fill="#EF4444"
-                                      radius={[5, 5, 0, 0]}
-                                      barSize={18}
-                                  />
+                                    <Bar
+                                        dataKey="perdidos"
+                                        name="Perdidos"
+                                        fill="#EF4444"
+                                        radius={[5, 5, 0, 0]}
+                                        barSize={18}
+                                    />
 
-                                  <Bar
-                                      dataKey="encontrados"
-                                      name="Encontrados"
-                                      fill="#10B981"
-                                      radius={[5, 5, 0, 0]}
-                                      barSize={18}
-                                  />
+                                    <Bar
+                                        dataKey="encontrados"
+                                        name="Encontrados"
+                                        fill="#10B981"
+                                        radius={[5, 5, 0, 0]}
+                                        barSize={18}
+                                    />
 
-                              </BarChart>
-                          </ResponsiveContainer>
+                                </BarChart>
+                            </ResponsiveContainer>
 
-                      </div>
+                        </div> 
+                      }
                   </div>
               )}
             </div>
@@ -421,6 +423,7 @@ useEffect(() => {
                         <thead>
                             <tr>
                                 <th>Item</th>
+                                <th>Categoria</th>
                                 <th>Data da Perda</th>
                             </tr>
                         </thead>
@@ -473,6 +476,16 @@ useEffect(() => {
 
                                                 <span className="td-value">
 
+                                                    {noticia.categoria}
+
+                                                </span>
+
+                                            </td>
+
+                                            <td>
+
+                                                <span className="td-value">
+
                                                     {noticia.data_perda
                                                         ? new Date(
                                                               noticia.createdAt.replace(
@@ -514,6 +527,7 @@ useEffect(() => {
                           <thead>
                               <tr>
                                   <th>Item</th>
+                                  <th>Categoria</th>
                                   <th>Data do Encontro</th>
                               </tr>
                           </thead>
@@ -545,6 +559,12 @@ useEffect(() => {
                                               <td>
                                                   <span className="td-value">
                                                       {item.titulo || "-"}
+                                                  </span>
+                                              </td>
+
+                                              <td>
+                                                  <span className="td-value">
+                                                      {item.categoria || "-"}
                                                   </span>
                                               </td>
 

@@ -451,6 +451,45 @@ router.get("/itens-encontrados/retirar/token/:id", auth, async (req, res) => {
   }
 })
 
+router.post(
+  "/itens-encontrados/retirar/consultar",
+  auth,
+  async (req, res) => {
+    try {
+      const { token } = req.body;
+
+      if (!token) {
+        return res.status(400).json({
+          erro: "Token não informado"
+        });
+      }
+
+      const item = await itemEncontrado.findByToken(token);
+
+      if (!item) {
+        return res.status(404).json({
+          erro: "Token inválido ou item não encontrado"
+        });
+      }
+
+      if (item.devolvido) {
+        return res.status(409).json({
+          erro: "Este item já foi devolvido"
+        });
+      }
+
+      return res.json(item);
+
+    } catch (error) {
+      console.error(error);
+
+      return res.status(500).json({
+        erro: "Erro ao consultar retirada"
+      });
+    }
+  }
+);
+
 router.post("/itens-encontrados", limiter, auth, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     req.body.pessoa_encontrou_id = req.usuario.id

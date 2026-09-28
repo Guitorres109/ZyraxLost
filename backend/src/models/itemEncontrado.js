@@ -84,6 +84,27 @@ const itemEncontrado = {
     return rows[0].token_retirada;
   },
 
+  async findByToken(token) {
+    await ready;
+
+    const row = get(
+      `
+        SELECT *
+        FROM itens_encontrados
+        WHERE token_retirada = ?
+        LIMIT 1
+      `,
+      [token]
+    );
+
+    if (!row) {
+      return null;
+    }
+
+    return formatar(row);
+  },
+
+
 
 
   // ---------------------

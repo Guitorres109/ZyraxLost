@@ -56,7 +56,7 @@ function Header() {
             path: "/retirada",
             title: "Retirada",
             subtitle:
-                "Gerencie a retirada de itens do achados e perdidos",
+                "Leia o QR Code do item ou informe manualmente o token de retirada.",
         },
 
         {
