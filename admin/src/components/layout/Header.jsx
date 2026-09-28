@@ -42,95 +42,7 @@ function Header() {
             path: "/",
             title: `${s}, ${nomeUsuario}!`,
             subtitle:
-                "Bem-vindo ao sistema de gerenciamento do site da Paróquia Nossa Senhora de Fátima do Jd. Tranquilidade.",
-        },
-
-        {
-            path: "/noticias",
-            title: "Notícias",
-            subtitle:
-                "Gerencie as notícias publicadas no site da paróquia.",
-            btn_title: "Nova Noticia",
-            btn_href: "/noticias/nova",
-        },
-
-        {
-            path: "/noticias/nova",
-            title: "Nova Notícia",
-            subtitle:
-                "Crie uma nova notícia para publicação no site.",
-        },
-
-        {
-            path: "/noticias/:id",
-            title: "Editar Notícia",
-            subtitle:
-                "Atualize as informações da notícia selecionada.",
-        },
-
-        {
-            path: "/pastorais",
-            title: "Pastorais",
-            subtitle:
-                "Visualize e gerencie todas as pastorais cadastradas.",
-            btn_title: "Nova Pastoral",
-            btn_href: "/pastorais/nova"
-        },
-
-        {
-            path: "/pastorais/nova",
-            title: "Nova Pastoral",
-            subtitle:
-                "Cadastre uma nova pastoral da paróquia.",
-        },
-
-        {
-            path: "/pastorais/:id",
-            title: "Editar Pastoral",
-            subtitle:
-                "Edite os dados da pastoral selecionada.",
-        },
-
-        {
-            path: "/horarios",
-            title: "Horários",
-            subtitle:
-                "Gerencie os horários de missas, confissões e atendimentos.",                
-        },
-
-        {
-            path: "/sacramentos",
-            title: "Sacramentos",
-            subtitle:
-                "Gerencie as informações sobre os sacramentos na paróquia.",
-        },
-
-        {
-            path: "/sacramentos/:id",
-            title: "Editar Sacramento",
-            subtitle:
-                "Edite as informações sobre este sacramento.",
-        },
-
-        {
-            path: "/presbiteros",
-            title: "Presbíteros",
-            subtitle:
-                "Cadastre e atualize as informações dos presbíteros da paróquia.",
-            btn_title: "Novo Presbítero",
-            btn_href: "/presbiteros/novo"
-        },
-        {
-            path: "/presbiteros/novo",
-            title: "Novo Presbítero",
-            subtitle:
-                "Cadastre um novo presbítero da paróquia.",
-        },
-        {
-            path: "/presbiteros/:nome",
-            title: "Editar Presbítero",
-            subtitle:
-                "Atualize as informações do presbítero selecionado.",
+                "Bem-vindo ao sistema de gerenciamento da plataforma Zyrax Lost",
         },
 
         {
@@ -138,22 +50,6 @@ function Header() {
             title: "Usuários",
             subtitle:
                 "Gerencie os usuários e os níveis de acesso ao sistema.",
-        },
-
-        {
-            path: "/intencoes",
-            title: "Intenções",
-            subtitle:
-                "Visualize e administre as intenções enviadas pelos fiéis.",
-            btn_title: "Nova Intenção",
-            btn_href: "/intencoes/nova"
-        },
-
-        {
-            path: "/intencoes/nova",
-            title: "Nova intenção",
-            subtitle:
-                "Cadastre uma Nova intenção para as Missas",
         },
 
         {

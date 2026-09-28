@@ -1,5 +1,5 @@
 /* =========================================================
-   HEADER DAS PÁGINAS
+   HEADER DAS PÁGINAS — PREMIUM DARK
 ========================================================= */
 
 .all-pages-header {
@@ -10,19 +10,48 @@
     display: flex;
     align-items: center;
 
-    padding: 24px 30px 23px;
+    padding: 28px 30px 27px;
 
-    background: var(--bg);
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(124, 92, 255, 0.10),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 0% 100%,
+            rgba(0, 174, 255, 0.055),
+            transparent 30%
+        ),
+        rgba(13, 15, 20, 0.92);
 
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 
     overflow: hidden;
 
     isolation: isolate;
+
+    animation: pageHeaderAppear 0.35s ease both;
 }
 
+@keyframes pageHeaderAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
 /* =========================================================
-   DETALHE DECORATIVO
+   BRILHO DECORATIVO
 ========================================================= */
 
 .all-pages-header::before {
@@ -30,28 +59,33 @@
 
     position: absolute;
 
-    top: -90px;
-    right: -70px;
+    width: 300px;
+    height: 220px;
 
-    width: 240px;
-    height: 180px;
+    top: -150px;
+    right: -80px;
 
     border-radius: 50%;
 
     background:
         radial-gradient(
             circle,
-            rgba(212, 175, 55, 0.10) 0%,
-            rgba(212, 175, 55, 0.035) 40%,
+            rgba(124, 92, 255, 0.16),
+            rgba(0, 174, 255, 0.045) 45%,
             transparent 72%
         );
+
+    filter: blur(10px);
 
     pointer-events: none;
 
     z-index: -1;
 }
 
-/* Pequena linha decorativa inferior */
+
+/* =========================================================
+   LINHA DECORATIVA
+========================================================= */
 
 .all-pages-header::after {
     content: "";
@@ -61,13 +95,24 @@
     left: 30px;
     bottom: -1px;
 
-    width: 46px;
-    height: 3px;
+    width: 52px;
+    height: 2px;
 
-    border-radius: 4px 4px 0 0;
+    border-radius: 999px 999px 0 0;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--color-primary-500, #7c5cff),
+            #00aeff
+        );
+
+    box-shadow:
+        0 0 12px rgba(124, 92, 255, 0.35);
 
     pointer-events: none;
 }
+
 
 /* =========================================================
    CONTEÚDO
@@ -81,10 +126,34 @@
     display: flex;
     flex-direction: column;
 
-    gap: 5px;
+    gap: 6px;
 
     min-width: 0;
 }
+
+
+/* =========================================================
+   EYEBROW — CASO UTILIZE
+========================================================= */
+
+.header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+
+    width: fit-content;
+
+    margin-bottom: 1px;
+
+    color: var(--color-primary-500, #7c5cff);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 0.15em;
+
+    text-transform: uppercase;
+}
+
 
 /* =========================================================
    TÍTULO
@@ -95,62 +164,71 @@
 
     max-width: 100%;
 
-    color: var(--primary);
+    color: #ffffff;
 
-    font-family: var(--font-title), var(--font-body);
+    font-family: var(--font-title), var(--font-body), sans-serif;
 
     font-size: clamp(1.55rem, 2.4vw, 2rem);
 
-    font-weight: 700;
+    font-weight: 800;
 
     line-height: 1.15;
 
-    letter-spacing: -0.025em;
+    letter-spacing: -0.035em;
 
     word-break: break-word;
 }
+
 
 /* =========================================================
    DESCRIÇÃO
 ========================================================= */
 
 .header-content p {
-    margin: 0;
-
     max-width: 760px;
 
-    color: var(--text);
+    margin: 0;
 
-    font-family: var(--font-body);
+    color: rgba(255, 255, 255, 0.52);
 
-    font-size: 0.9rem;
+    font-family: var(--font-body), sans-serif;
+
+    font-size: 0.88rem;
 
     font-weight: 400;
 
-    line-height: 1.55;
+    line-height: 1.6;
 }
 
+
 /* =========================================================
-   CASO TENHA AÇÕES NO HEADER
+   AÇÕES
 ========================================================= */
 
 .all-pages-header .header-content {
-    padding-right: 160px;
+    padding-right: 180px;
 }
 
 .all-pages-header .header-actions {
+    position: absolute;
+
+    right: 30px;
+    top: 50%;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    
 
-    gap: 10px;
+    gap: 9px;
+
+    transform: translateY(-50%);
 
     z-index: 2;
 }
 
+
 /* =========================================================
-   BOTÕES DO HEADER
+   BOTÕES
 ========================================================= */
 
 .header-actions .btn-header {
@@ -160,62 +238,172 @@
 
     gap: 8px;
 
-    min-height: 40px;
+    min-width: 140px;
+    min-height: 42px;
 
-    padding: 9px 15px;
+    padding: 10px 16px;
 
-    border-radius: 10px;
-    border: none;
+    border: 1px solid rgba(124, 92, 255, 0.25);
 
-    background:linear-gradient(135deg, var(--primary), var(--wine));
-    width: 150px;
+    border-radius: 11px;
 
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    font-weight: 600;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 92, 255, 0.95),
+            rgba(105, 80, 232, 0.95)
+        );
+
+    color: #ffffff;
+
+    font-family: var(--font-body), sans-serif;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
     text-decoration: none;
+
     cursor: pointer;
 
+    box-shadow:
+        0 8px 25px rgba(124, 92, 255, 0.15);
+
     transition:
-        background 0.22s ease,
-        border-color 0.22s ease,
-        color 0.22s ease,
         transform 0.2s ease,
-        box-shadow 0.22s ease;
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
 }
 
-.header-actions .btn-header a{
-    color: var(--white);
+
+/* =========================================================
+   LINKS DENTRO DOS BOTÕES
+========================================================= */
+
+.header-actions .btn-header a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+
+    color: inherit;
+
     text-decoration: none;
 }
 
-.header-actions button:hover {
-    border-color: rgba(107, 32, 48, 0.25);
 
-    color: var(--wine);
+/* =========================================================
+   ÍCONES
+========================================================= */
 
-    transform: translateY(-1px);
+.header-actions .btn-header i {
+    font-size: 14px;
+
+    transition:
+        transform 0.2s ease;
+}
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.header-actions .btn-header:hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(124, 92, 255, 0.45);
+
+    background:
+        linear-gradient(
+            135deg,
+            #856cff,
+            #7057ed
+        );
 
     box-shadow:
-        0 6px 15px rgba(0, 0, 0, 0.07);
+        0 12px 30px rgba(124, 92, 255, 0.25);
 }
 
-.header-actions .primary {
-    background: var(--wine);
-
-    border-color: var(--wine);
-
-    color: var(--white);
+.header-actions .btn-header:hover i {
+    transform: translateX(2px);
 }
 
-.header-actions .primary:hover {
-    background: var(--gold);
 
-    border-color: var(--gold);
+/* =========================================================
+   ACTIVE
+========================================================= */
 
-    color: var(--text);
+.header-actions .btn-header:active {
+    transform: translateY(0);
+
+    box-shadow:
+        0 6px 18px rgba(124, 92, 255, 0.18);
 }
+
+
+/* =========================================================
+   BOTÃO SECUNDÁRIO
+========================================================= */
+
+.header-actions .btn-header.secondary {
+    border-color: rgba(255, 255, 255, 0.09);
+
+    background: rgba(255, 255, 255, 0.045);
+
+    color: rgba(255, 255, 255, 0.72);
+
+    box-shadow: none;
+}
+
+.header-actions .btn-header.secondary:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+
+    background: rgba(255, 255, 255, 0.075);
+
+    color: #ffffff;
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================================================
+   BOTÃO PRIMARY
+========================================================= */
+
+.header-actions .btn-header.primary {
+    border-color: rgba(124, 92, 255, 0.35);
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--color-primary-500, #7c5cff),
+            #6950e8
+        );
+
+    color: #ffffff;
+
+    box-shadow:
+        0 8px 25px rgba(124, 92, 255, 0.18);
+}
+
+.header-actions .btn-header.primary:hover {
+    border-color: rgba(124, 92, 255, 0.5);
+
+    background:
+        linear-gradient(
+            135deg,
+            #896fff,
+            #755bf0
+        );
+
+    color: #ffffff;
+}
+
 
 /* =========================================================
    NOTEBOOK
@@ -224,7 +412,7 @@
 @media (max-width: 1200px) {
 
     .all-pages-header {
-        padding: 22px 25px 21px;
+        padding: 25px 25px 24px;
     }
 
     .all-pages-header::after {
@@ -236,9 +424,14 @@
     }
 
     .all-pages-header .header-content {
-        padding-right: 130px;
+        padding-right: 160px;
+    }
+
+    .all-pages-header .header-actions {
+        right: 25px;
     }
 }
+
 
 /* =========================================================
    TABLET
@@ -248,9 +441,9 @@
 
     .all-pages-header {
         padding:
+            22px
             20px
-            20px
-            20px
+            22px
             80px;
     }
 
@@ -259,23 +452,35 @@
     }
 
     .header-content {
-        gap: 4px;
+        gap: 5px;
     }
 
     .header-content h3 {
         font-size: 1.55rem;
 
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
     }
 
     .header-content p {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
     }
 
     .all-pages-header .header-content {
         padding-right: 0;
     }
+
+    .all-pages-header .header-actions {
+        position: relative;
+
+        top: auto;
+        right: auto;
+
+        margin-left: auto;
+
+        transform: none;
+    }
 }
+
 
 /* =========================================================
    MOBILE
@@ -284,15 +489,29 @@
 @media (max-width: 600px) {
 
     .all-pages-header {
+        align-items: stretch;
+
         flex-direction: column;
+
+        gap: 14px;
+
+        padding:
+            22px
+            16px
+            20px
+            68px;
     }
 
     .all-pages-header::after {
-        left: 70px;
+        left: 68px;
 
-        width: 36px;
+        width: 38px;
 
         height: 2px;
+    }
+
+    .header-content {
+        gap: 5px;
     }
 
     .header-content h3 {
@@ -302,25 +521,39 @@
     }
 
     .header-content p {
-        font-size: 0.8rem;
+        font-size: 0.79rem;
 
-        line-height: 1.5;
+        line-height: 1.55;
+    }
+
+    .all-pages-header .header-content {
+        padding-right: 0;
     }
 
     .all-pages-header .header-actions {
-        margin-top: 12px;
+        width: 100%;
+
+        margin: 0;
+
         display: flex;
-        align-items: center;
-        justify-content: center;
+
+        align-items: stretch;
+        justify-content: stretch;
+
+        gap: 8px;
     }
 
-    .header-actions {
+    .header-actions .btn-header {
+        flex: 1;
+
         width: 100%;
-    }
-    .btn-header {
-        width: 100%;
+
+        min-width: 0;
+
+        min-height: 43px;
     }
 }
+
 
 /* =========================================================
    CELULARES PEQUENOS
@@ -330,14 +563,16 @@
 
     .all-pages-header {
         padding:
-            16px
+            18px
             12px
-            16px
-            66px;
+            18px
+            64px;
     }
 
     .all-pages-header::after {
-        left: 66px;
+        left: 64px;
+
+        width: 34px;
     }
 
     .header-content h3 {
@@ -345,22 +580,30 @@
     }
 
     .header-content p {
-        font-size: 0.76rem;
+        font-size: 0.75rem;
     }
 
     .all-pages-header .header-actions {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+    }
+
+    .header-actions .btn-header {
+        width: 100%;
     }
 }
 
+
 /* =========================================================
-   ACESSIBILIDADE
+   REDUÇÃO DE MOVIMENTO
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .header-actions button,
-    .header-actions a {
+    .all-pages-header {
+        animation: none !important;
+    }
+
+    .header-actions .btn-header {
         transition: none !important;
     }
 }

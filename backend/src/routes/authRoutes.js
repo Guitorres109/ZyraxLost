@@ -268,9 +268,9 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
     // 6. REGISTRA O LOGIN
     // =====================================================
 
-    logInfo(
-      `${usuario.nome} fez login no sistema`
-    );
+    // logInfo(
+    //   `${usuario.nome} fez login no sistema`
+    // );
 
     // =====================================================
     // 7. NÃO DEVOLVE O TOKEN
@@ -303,8 +303,9 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
 
 authRoute.get('/verify', async (req, res) => {
   try {
+    console.log(req)
     const sessaoId = req.cookies?.sessaoId;
-
+    console.log(sessaoId)
 
     if (!sessaoId) {
       return res.status(401).json({

@@ -52,28 +52,22 @@ function Sidebar() {
             <i className="bi bi-graph-up-arrow"></i> Dashboard
           </NavLink>
 
-          <div className="sidebar-section-title"><i className="bi bi-globe"></i> Site</div>
-
-          {(perfil === "Administrador" || perfil === "Usuario") && (
-            <NavLink to="/noticias"><i className="bi bi-newspaper"></i> Notícias</NavLink>
-          )}
-
-          {(perfil === "Administrador" || perfil === "Secretaria") && (
-            <NavLink to="/intencoes"><i className="bi bi-journal-text"></i> Intenções</NavLink>
-          )}
-
-          {(perfil === "Administrador" || perfil === "Usuario") && (
-            <NavLink to="/pastorais"><i className="bi bi-people-fill"></i> Pastorais</NavLink>
-          )}
-
-          {(perfil === "Administrador" || perfil === "Secretaria") && (
+          {(perfil === "Administrador") && (
             <>
-              <div className="sidebar-section-title"><i className="bi bi-info-circle-fill"></i> Informações</div>
-              <NavLink to="/sacramentos"><i className="bi bi-flask-florence-fill"></i> Sacramentos</NavLink>
-              <NavLink to="/horarios"><i className="bi bi-alarm"></i> Horários</NavLink>
-              <NavLink to="/presbiteros"><i className="bi bi-file-person"></i> Presbíteros</NavLink>
+              <div className="sidebar-section-title"><i className="bi bi-info-circle-fill"></i> Ações</div>
+              <NavLink to="/horarios"><i class="bi bi-shield-fill-check"></i> Realizar Retirada</NavLink>            
             </>
           )}
+          
+          <div className="sidebar-section-title"><i class="bi bi-archive-fill"></i> Itens</div>
+
+          {(perfil === "Administrador") && (
+            <NavLink to="/pastorais"><i class="bi bi-box-seam"></i> Itens Perdidos</NavLink>
+          )}
+          {(perfil === "Administrador") && (
+            <NavLink to="/pastorais"><i class="bi bi-box-seam-fill"></i> Itens Encontrados</NavLink>
+          )}
+
 
           {perfil === "Administrador" && (
             <>

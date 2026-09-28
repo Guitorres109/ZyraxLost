@@ -1,0 +1,659 @@
+/* ===================================================
+   DASHBOARD
+=================================================== */
+
+.dashboard{
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+    min-height:100vh;
+}
+
+/* ===================================================
+   CARDS
+=================================================== */
+
+.dashboard-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+
+    gap:20px;
+
+}
+
+.dashboard-card{
+
+    position:relative;
+
+    overflow:hidden;
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    border:1px solid var(--border);
+
+    transition:.25s;
+
+    box-shadow:
+        0 8px 22px rgba(15,23,42,.05);
+
+}
+
+.dashboard-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:5px;
+
+    background:linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+
+}
+
+.dashboard-card h2{
+
+    margin:0;
+
+    font-size:2.4rem;
+
+    color:var(--text);
+
+    font-weight:700;
+
+}
+
+.dashboard-label{
+
+    margin-top:8px;
+
+    display:block;
+
+    color:var(--text-muted);
+
+    font-size:.95rem;
+
+}
+
+.card-icon {
+    position: absolute;
+    right: 25px;
+    bottom: 25px;
+
+    color: var(--primary);
+    font-size: clamp(28px, 4vw, 40px);
+    opacity: 0.15;
+
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* ===================================================
+   GRÁFICOS
+=================================================== */
+
+.graficos-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.dashboard-charts{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(450px,1fr));
+
+    gap:22px;
+
+}
+
+.dashboard-chart{
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    border:1px solid var(--border);
+
+    overflow:hidden;
+
+    box-shadow:
+        0 8px 22px rgba(15,23,42,.05);
+
+}
+
+/* ===================================================
+   CABEÇALHO DOS CARDS
+=================================================== */
+
+.dashboard-table-header{
+
+    position:relative;
+
+    padding:22px 25px;
+
+    border-bottom:1px solid var(--border);
+
+    background:var(--card);
+
+}
+
+.dashboard-table-header::before{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+    top:0;
+
+    width:100%;
+    height:4px;
+
+    background:linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+
+}
+
+.dashboard-table-header h3{
+
+    margin:0;
+
+    color:var(--text);
+
+    font-size:1.1rem;
+
+    font-weight:700;
+
+}
+
+/* ===================================================
+   TABELAS
+=================================================== */
+
+.dashboard-lists{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(450px,1fr));
+
+    gap:22px;
+
+}
+
+.dashboard-table{
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    border:1px solid var(--border);
+
+    overflow:hidden;
+
+    box-shadow:
+        0 8px 22px rgba(15,23,42,.05);
+
+}
+
+.dashboard-table table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+.dashboard-table thead{
+
+    background:var(--card);
+
+}
+
+.dashboard-table th{
+
+    padding:18px 22px;
+
+    text-align:left;
+
+    color:var(--text-soft);
+
+    font-size:.9rem;
+
+    font-weight:700;
+
+}
+
+.dashboard-table td{
+
+    padding:18px 22px;
+
+    border-top:1px solid var(--border);
+
+    color:var(--text-muted);
+
+}
+
+.dashboard-table tbody tr{
+
+    transition:.2s;
+
+}
+
+.dashboard-table tbody tr:hover{
+
+    background:var(--card-hover);
+
+}
+
+.td-value{
+
+    font-weight:500;
+
+}
+
+.empty{
+
+    text-align:center;
+
+    color:var(--text-muted);
+
+    padding:35px !important;
+
+}
+
+/* ===================================================
+   BADGES
+=================================================== */
+
+.badge{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:6px 12px;
+
+    border-radius:999px;
+
+    background:var(--card);
+
+    color:var(--primary);
+
+    font-size:.82rem;
+
+    font-weight:700;
+
+}
+
+/* ===================================================
+   PASTORAIS
+=================================================== */
+
+.dashboard-pastorais{
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    border:1px solid var(--border);
+
+    overflow:hidden;
+
+    box-shadow:
+        0 8px 22px rgba(15,23,42,.05);
+
+}
+
+.pastorais-list-main{
+
+    padding:22px;
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+
+    gap:18px;
+
+}
+
+.pastoral-card-main{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    padding:16px;
+
+    border-radius:16px;
+
+    background: var(--card);
+
+    border:1px solid var(--border);
+
+    transition:.25s;
+
+}
+
+.pastoral-card-main:hover{
+
+    transform:translateY(-4px);
+
+    background:var(--card-hover);
+
+    box-shadow:
+        0 10px 24px rgba(15,23,42,.08);
+
+}
+
+.pastoral-card-main img{
+
+    width:65px;
+    height:65px;
+    object-fit:cover;
+    flex-shrink:0;
+
+}
+
+.pastoral-info-main{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:5px;
+
+}
+
+.pastoral-info-main h4{
+
+    margin:0;
+
+    font-size:1rem;
+
+    color:var(--text);
+
+    font-weight:700;
+
+}
+
+.pastoral-info-main span{
+
+    color:var(--text-muted);
+
+    font-size:.9rem;
+
+}
+
+/* ===================================================
+   RECHARTS
+=================================================== */
+
+.recharts-wrapper{
+    padding:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.recharts-default-tooltip{
+
+    border:none !important;
+
+    border-radius:12px !important;
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.12) !important;
+
+}
+
+.recharts-legend-item{
+
+    margin-top:8px;
+
+}
+
+.charts-icon{
+    font-size: 25px;
+    margin-right: 5px;
+    color: var(--primary);
+}
+
+/* ===================================================
+   SCROLL
+=================================================== */
+
+.dashboard-table tbody{
+
+    max-height:420px;
+
+    overflow-y:auto;
+
+}
+
+.dashboard-table tbody::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+.dashboard-table tbody::-webkit-scrollbar-thumb{
+
+    background:var(--card);
+
+    border-radius:999px;
+
+}
+
+.dashboard-table tbody::-webkit-scrollbar-thumb:hover{
+
+    background:var(--card-hover);
+
+}
+
+.dashboard-loading {
+    width: 100%;
+    min-height: 70vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+}
+
+.dashboard-loading p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.dashboard-spinner {
+    width: 42px;
+    height: 42px;
+
+    border: 4px solid var(--border);
+    border-top-color: #8b2237;
+
+    border-radius: 50%;
+
+    animation: dashboardSpin 0.8s linear infinite;
+}
+
+@keyframes dashboardSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===================================================
+   ANIMAÇÕES
+=================================================== */
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(18px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+.dashboard-card,
+.dashboard-chart,
+.dashboard-table,
+.dashboard-pastorais{
+
+    animation:fadeUp .45s ease;
+
+}
+
+/* ===================================================
+   RESPONSIVO
+=================================================== */
+
+@media(max-width:1100px){
+
+    .dashboard-charts{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .dashboard-lists{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+@media(max-width:768px){
+
+    .dashboard{
+        gap:18px;
+    }
+
+    .dashboard-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .dashboard-charts{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .dashboard-chart{
+
+        overflow-x:auto;
+
+    }
+
+    .dashboard-table{
+
+        overflow-x:auto;
+
+    }
+
+    .dashboard-table table{
+
+        min-width:550px;
+
+    }
+
+    .pastorais-list-main{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .dashboard-card{
+
+        padding:20px;
+
+    }
+
+    .dashboard-card h2{
+
+        font-size:2rem;
+
+    }
+
+    .dashboard-table-header{
+
+        padding:18px 20px;
+
+    }
+
+}
+
+@media(max-width:500px){
+
+    .dashboard-card{
+
+        border-radius:16px;
+
+    }
+
+    .dashboard-chart{
+
+        border-radius:16px;
+
+    }
+
+    .dashboard-table{
+
+        border-radius:16px;
+
+    }
+
+    .dashboard-pastorais{
+
+        border-radius:16px;
+
+    }
+
+    .dashboard-table-header h3{
+
+        font-size:1rem;
+
+    }
+
+}
