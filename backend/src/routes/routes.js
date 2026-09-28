@@ -82,9 +82,9 @@ router.post('/backup', limiter, auth, (req, res) => {
 // Usuarios
 // ===========================================
 
-router.get('/usuarios', limiter, async (req, res) => {
+router.get('/usuarios', auth, limiter, async (req, res) => {
   try {
-    res.json(await Usuario.findAll());
+    res.json(await Usuario.findAll(false));
   } catch (e) {
     console.error(e)
     logError(`Erro ao fornecer os dados de usuário`)

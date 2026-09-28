@@ -44,8 +44,7 @@ const Usuario = {
   async findAll(social = false) {
     await ready;
     const rows = query(`
-      SELECT id, nome, email, username, turma, perfil, coins, titulo, ativo, foto, created_at, updated_at
-      FROM usuarios ORDER BY created_at DESC
+      SELECT * FROM usuarios ORDER BY created_at DESC
     `);
     if (!social) return rows.map(formatarUsuario);
     if (social) return rows.map(formatarUsuario(true));
