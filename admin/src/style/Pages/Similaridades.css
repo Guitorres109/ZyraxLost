@@ -1,0 +1,873 @@
+/* ===================================================
+   SIMILARIDADES
+=================================================== */
+
+.similaridades {
+    display: flex;
+    flex-direction: column;
+
+    gap: 28px;
+
+    width: 100%;
+    min-height: 100vh;
+
+    animation: itemFadeUp .4s ease;
+}
+
+/* ===================================================
+   CABEÇALHO
+=================================================== */
+
+.similaridades-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    padding: 28px 30px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+}
+
+.similaridades-header::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+}
+
+.similaridades-header-eyebrow {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--primary);
+
+    font-size: .78rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.similaridades-header h1 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.similaridades-header p {
+    margin: 8px 0 0;
+
+    max-width: 650px;
+
+    color: var(--text-muted);
+
+    font-size: .95rem;
+    line-height: 1.5;
+}
+
+/* ===================================================
+   CONTADOR
+=================================================== */
+
+.similaridades-header-count {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    flex-shrink: 0;
+
+    padding: 13px 17px;
+
+    background: var(--card-hover);
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    color: var(--primary);
+}
+
+.similaridades-header-count > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+
+    background: var(--card);
+
+    font-size: 1.25rem;
+}
+
+.similaridades-header-count div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1px;
+}
+
+.similaridades-header-count strong {
+    color: var(--text);
+
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.similaridades-header-count span {
+    color: var(--text-muted);
+
+    font-size: .75rem;
+}
+
+/* ===================================================
+   LISTA DE CORRESPONDÊNCIAS
+=================================================== */
+
+.similaridades-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 22px;
+}
+
+/* ===================================================
+   CARD DE SIMILARIDADE
+=================================================== */
+
+.similaridade-card {
+    position: relative;
+
+    overflow: hidden;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+
+    animation: itemFadeUp .45s ease both;
+}
+
+.similaridade-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+
+    z-index: 3;
+}
+
+.similaridade-card:hover {
+    transform: translateY(-3px);
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 16px 35px rgba(15, 23, 42, .10);
+}
+
+/* ===================================================
+   HEADER DO CARD
+=================================================== */
+
+.similaridade-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 24px 26px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.similaridade-card-header > div:first-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.similaridade-card-header span {
+    color: var(--primary);
+
+    font-size: .72rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .07em;
+}
+
+.similaridade-card-header h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.15rem;
+}
+
+/* ===================================================
+   BADGE DE SIMILARIDADE
+=================================================== */
+
+.similaridade-badge {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    flex-shrink: 0;
+
+    padding: 10px 14px;
+
+    border-radius: 12px;
+
+    border: 1px solid;
+    color: #5ce5aa;
+}
+
+.similaridade-badge strong {
+    font-size: 1.1rem;
+}
+
+.similaridade-badge span {
+    font-size: .72rem;
+    font-weight: 600;
+    color: #5ce5aa;
+}
+
+.similaridade-badge i {
+    font-size: .85rem;
+}
+
+.similaridade-alta {
+    background: linear-gradient(
+            145deg,
+            rgba(62, 213, 152, 0.15),
+            rgba(62, 213, 152, 0.05)
+        );
+    border: 1px solid rgba(62, 213, 152, 0.20);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 6px 18px rgba(62, 213, 152, 0.06);
+    color: #5ce5aa;
+}
+
+.similaridade-media {
+    background: rgba(234, 179, 8, .10);
+    border-color: rgba(234, 179, 8, .25);
+    color: #ca8a04;
+}
+
+.similaridade-baixa {
+    background: rgba(239, 68, 68, .10);
+    border-color: rgba(239, 68, 68, .25);
+    color: #dc2626;
+}
+
+/* ===================================================
+   COMPARAÇÃO
+=================================================== */
+
+.similaridade-comparacao {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 65px minmax(0, 1fr);
+
+    gap: 0;
+
+    align-items: stretch;
+
+    padding: 24px 26px;
+}
+
+/* ===================================================
+   ITEM
+=================================================== */
+
+.similaridade-item {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: var(--card-hover);
+
+    border: 1px solid var(--border);
+
+    border-radius: 17px;
+
+    transition:
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.similaridade-item:hover {
+    border-color: var(--primary);
+
+    box-shadow:
+        0 8px 20px rgba(15, 23, 42, .07);
+}
+
+/* ===================================================
+   IMAGEM
+=================================================== */
+
+.similaridade-item-image {
+    position: relative;
+
+    width: 100%;
+    height: 190px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--card-hover),
+            var(--card)
+        );
+}
+
+.similaridade-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform .4s ease;
+}
+
+.similaridade-item:hover .similaridade-image {
+    transform: scale(1.05);
+}
+
+.similaridade-image-placeholder {
+    width: 100%;
+    height: 100%;
+
+    align-items: center;
+    justify-content: center;
+
+    color: var(--text-muted);
+
+    font-size: 2.8rem;
+}
+
+/* ===================================================
+   TIPO
+=================================================== */
+
+.similaridade-tipo {
+    position: absolute;
+
+    top: 13px;
+    left: 13px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 7px 11px;
+
+    border: 1px solid rgba(255,255,255,.5);
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.93);
+
+    color: var(--primary);
+
+    font-size: .72rem;
+    font-weight: 700;
+
+    box-shadow:
+        0 5px 15px rgba(15, 23, 42, .15);
+
+    backdrop-filter: blur(8px);
+}
+
+/* ===================================================
+   CONTEÚDO DO ITEM
+=================================================== */
+
+.similaridade-item-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 11px;
+
+    flex: 1;
+
+    padding: 18px;
+}
+
+.similaridade-item-id {
+    color: var(--primary);
+
+    font-size: .7rem;
+    font-weight: 700;
+
+    opacity: .8;
+}
+
+.similaridade-item-content h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.15rem;
+    font-weight: 700;
+
+    word-break: break-word;
+}
+
+.similaridade-description {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .86rem;
+    line-height: 1.5;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+/* ===================================================
+   INFORMAÇÕES
+=================================================== */
+
+.similaridade-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+    margin-top: 3px;
+
+    padding-top: 13px;
+
+    border-top: 1px solid var(--border);
+}
+
+.similaridade-info-row {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 9px;
+
+    color: var(--text-muted);
+
+    font-size: .8rem;
+
+    line-height: 1.4;
+}
+
+.similaridade-info-row i {
+    width: 15px;
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    color: var(--primary);
+
+    text-align: center;
+}
+
+.similaridade-info-row strong {
+    color: var(--text);
+
+    font-weight: 600;
+}
+
+/* ===================================================
+   PESSOA
+=================================================== */
+
+.similaridade-pessoa {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: auto;
+
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border);
+}
+
+.similaridade-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    color: var(--primary);
+}
+
+.similaridade-pessoa > div:last-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.similaridade-pessoa strong {
+    color: var(--text);
+
+    font-size: .82rem;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.similaridade-pessoa span {
+    color: var(--text-muted);
+
+    font-size: .72rem;
+}
+
+/* ===================================================
+   CONECTOR
+=================================================== */
+
+.similaridade-conector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+}
+
+.similaridade-conector-line {
+    width: 1px;
+    height: 100%;
+
+    min-height: 25px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent,
+            var(--border),
+            transparent
+        );
+}
+
+.similaridade-conector-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--card);
+
+    border: 2px solid var(--primary);
+
+    color: var(--primary);
+
+    box-shadow:
+        0 5px 15px rgba(15, 23, 42, .08);
+
+    z-index: 2;
+}
+
+/* ===================================================
+   DETALHES DA SIMILARIDADE
+=================================================== */
+
+.similaridade-detalhes {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 1px;
+
+    background: var(--border);
+
+    border-top: 1px solid var(--border);
+}
+
+.similaridade-detalhes > div {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 15px 18px;
+
+    background: var(--card);
+}
+
+.similaridade-detalhes i {
+    color: var(--primary);
+
+    font-size: .85rem;
+}
+
+.similaridade-detalhes span {
+    color: var(--text-muted);
+
+    font-size: .8rem;
+}
+
+.similaridade-detalhes strong {
+    color: var(--text);
+
+    font-weight: 600;
+}
+
+/* ===================================================
+   ESTADOS
+=================================================== */
+
+.similaridades-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 300px;
+
+    padding: 40px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+}
+
+.similaridades-state > i {
+    margin-bottom: 16px;
+
+    color: var(--primary);
+
+    font-size: 2.8rem;
+}
+
+.similaridades-state h2 {
+    margin: 0 0 7px;
+
+    color: var(--text);
+
+    font-size: 1.15rem;
+}
+
+.similaridades-state p {
+    max-width: 500px;
+
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.similaridades-error > i {
+    color: #dc2626;
+}
+
+.similaridades-state button {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 20px;
+
+    padding: 10px 16px;
+
+    background: var(--primary);
+
+    border: 0;
+    border-radius: 10px;
+
+    color: white;
+
+    font-size: .85rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        opacity .2s ease;
+}
+
+.similaridades-state button:hover {
+    transform: translateY(-2px);
+
+    opacity: .9;
+}
+
+/* ===================================================
+   ANIMAÇÃO
+=================================================== */
+
+@keyframes itemFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===================================================
+   RESPONSIVO
+=================================================== */
+
+@media (max-width: 900px) {
+    .similaridade-comparacao {
+        grid-template-columns: 1fr;
+
+        gap: 15px;
+    }
+
+    .similaridade-conector {
+        flex-direction: row;
+
+        height: 45px;
+    }
+
+    .similaridade-conector-line {
+        width: 100%;
+        height: 1px;
+
+        min-height: 0;
+    }
+
+    .similaridade-detalhes {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .similaridades-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 24px 20px;
+    }
+
+    .similaridades-header-count {
+        width: 100%;
+    }
+
+    .similaridade-card-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 20px;
+    }
+
+    .similaridade-badge {
+        align-self: stretch;
+
+        justify-content: center;
+    }
+
+    .similaridade-comparacao {
+        padding: 18px;
+    }
+
+    .similaridade-detalhes {
+        grid-template-columns: 1fr;
+    }
+}

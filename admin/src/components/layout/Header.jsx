@@ -77,7 +77,7 @@ function Header() {
             path: "/similaridades",
             title: "Similaridades",
             subtitle:
-                "Visualize as similaridades de itens do sistema",
+                "Confira os itens perdidos e encontrados que possuem características semelhantes.",
         },
         {
             path: "/locais-retirada",
