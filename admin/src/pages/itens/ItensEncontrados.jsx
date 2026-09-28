@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
-import "../../style/Pages/Itens.css"
+import { API_URL } from "../../services/api";
+import "../../style/Pages/Itens.css";
 
 export default function ItensEncontrados() {
     const [itens, setItens] = useState([]);
@@ -11,13 +12,25 @@ export default function ItensEncontrados() {
         async function carregarItens() {
             try {
                 setCarregando(true);
+                setErro("");
 
-                const resposta = await api("GET", "/itens-encontrados");
+                const resposta = await api(
+                    "GET",
+                    "/itens-encontrados"
+                );
 
-                setItens(Array.isArray(resposta) ? resposta : []);
+                setItens(
+                    Array.isArray(resposta)
+                        ? resposta
+                        : []
+                );
             } catch (error) {
                 console.error(error);
-                setErro(error.message || "Não foi possível carregar os itens.");
+
+                setErro(
+                    error.message ||
+                    "Não foi possível carregar os itens."
+                );
             } finally {
                 setCarregando(false);
             }
@@ -26,59 +39,198 @@ export default function ItensEncontrados() {
         carregarItens();
     }, []);
 
+    const caminhoImagem = `${API_URL}/uploads/`
+
     if (carregando) {
-        return <h1>Carregando itens encontrados...</h1>;
+        return (
+            <main className="itens-encontrados">
+                <div className="itens-loading">
+                    <div className="itens-spinner"></div>
+
+                    <p>
+                        Carregando itens encontrados...
+                    </p>
+                </div>
+            </main>
+        );
     }
 
     if (erro) {
-        return <p>{erro}</p>;
+        return (
+            <main className="itens-encontrados">
+                <div className="itens-error">
+                    <i className="bi bi-exclamation-circle"></i>
+
+                    <h3>
+                        Não foi possível carregar os itens
+                    </h3>
+
+                    <p>{erro}</p>
+                </div>
+            </main>
+        );
     }
 
     return (
-        <main>
+        <main className="itens-encontrados">
+
+            {/* =================================================
+                CABEÇALHO
+            ================================================= */}
+
+            {/* =================================================
+                ITENS
+            ================================================= */}
+
             {itens.length === 0 ? (
-                <p>Nenhum item encontrado.</p>
+
+                <div className="itens-empty">
+
+                    <div className="itens-empty-icon">
+                        <i className="bi bi-box-seam"></i>
+                    </div>
+
+                    <h3>
+                        Nenhum item encontrado
+                    </h3>
+
+                    <p>
+                        Ainda não existem itens encontrados
+                        cadastrados no sistema.
+                    </p>
+
+                </div>
+
             ) : (
-                <section>
+
+                <section className="itens-grid">
+
                     {itens.map((item) => (
-                        <article key={item._id || item.id}>
-                            <h2>{item.titulo}</h2>
 
-                            <p>
-                                <strong>Categoria:</strong>{" "}
-                                {item.categoria}
-                            </p>
+                        <article
+                            className="item-card"
+                            key={item._id || item.id}
+                        >
 
-                            <p>
-                                <strong>Descrição:</strong>{" "}
-                                {item.descricao}
-                            </p>
+                            {/* =================================================
+                                IMAGEM
+                            ================================================= */}
 
-                            <p>
-                                <strong>Local:</strong>{" "}
-                                {item.local}
-                            </p>
+                            <div className="item-image-container">
 
-                            <p>
-                                <strong>Data:</strong>{" "}
-                                {item.data_encontro}
-                            </p>
+                                {item.foto ? (
 
-                            <p>
-                                <strong>Encontrado por:</strong>{" "}
-                                {item.pessoa_encontrou?.nome}
-                            </p>
+                                    <img
+                                        className="item-image"
+                                        src={`${caminhoImagem}/${item.foto}`}
+                                        alt={`Imagem de ${item.titulo}`}
+                                    />
 
-                            {item.foto && (
-                                <img
-                                    src={`${import.meta.env.VITE_API_URL}/${item.foto}`}
-                                    alt={item.titulo}
-                                />
-                            )}
+                                ) : (
+
+                                    <div className="item-image-placeholder">
+                                        <i className="bi bi-image"></i>
+                                    </div>
+
+                                )}
+
+                                {item.categoria && (
+                                    <span className="item-category">
+                                        {item.categoria}
+                                    </span>
+                                )}
+
+                            </div>
+
+                            {/* =================================================
+                                CONTEÚDO
+                            ================================================= */}
+
+                            <div className="item-content">
+
+                                <div className="item-title-area">
+
+                                    <span className="item-id">
+                                        #{item._id || item.id}
+                                    </span>
+
+                                    <h2>
+                                        {item.titulo}
+                                    </h2>
+
+                                </div>
+
+                                <p className="item-description">
+                                    {item.descricao || "Sem descrição."}
+                                </p>
+
+                                {/* =================================================
+                                    INFORMAÇÕES
+                                ================================================= */}
+
+                                <div className="item-info">
+
+                                    <div className="item-info-row">
+
+                                        <i className="bi bi-geo-alt-fill item-info-icon"></i>
+
+                                        <span>
+                                            <strong>Local:</strong>{" "}
+                                            {item.local || "Não informado"}
+                                        </span>
+
+                                    </div>
+
+                                    <div className="item-info-row">
+
+                                        <i className="bi bi-calendar-event-fill item-info-icon"></i>
+
+                                        <span>
+                                            <strong>Encontrado em:</strong>{" "}
+                                            {item.data_encontro || "Não informado"}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                {/* =================================================
+                                    PESSOA
+                                ================================================= */}
+
+                                <div className="item-found-by">
+
+                                    <div className="item-found-avatar">
+
+                                        <i className="bi bi-person-fill"></i>
+
+                                    </div>
+
+                                    <div className="item-found-info">
+
+                                        <span className="item-found-label">
+                                            Encontrado por
+                                        </span>
+
+                                        <span className="item-found-name">
+                                            {item.pessoa_encontrou?.nome ||
+                                                "Usuário não informado"}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
                         </article>
+
                     ))}
+
                 </section>
+
             )}
+
         </main>
     );
 }
