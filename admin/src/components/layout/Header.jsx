@@ -79,18 +79,14 @@ function Header() {
             subtitle:
                 "Confira os itens perdidos e encontrados que possuem características semelhantes.",
         },
-        {
-            path: "/locais-retirada",
-            title: "Locais para Retirada",
-            subtitle:
-                "Gerencie os locais para retirada de itens",
-        },
+
         {
             path: "/turmas",
             title: "Turmas",
             subtitle:
                 "Visualize e cadastre as turmas disponiveis no sistema",
         },
+        
         {
             path: "/locais",
             title: "Locais",

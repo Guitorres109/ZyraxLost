@@ -16,6 +16,8 @@ import Painel_de_controle from "../pages/painel-de-controle/Painel";
 
 import Usuarios from "../pages/usuarios/Usuarios";
 import Similaridades from "../pages/similaridades/Similaridades";
+import Turmas from "../pages/turmas/Turmas";
+import Locais from "../pages/locais/Locais";
 
 function AppRoutes() {
   return (
@@ -90,18 +92,10 @@ function AppRoutes() {
           />
 
           <Route
-            path="locais-retirada"
-            element={
-              <RoleRoute roles={["Administrador"]}>
-                <Similaridades/>
-              </RoleRoute>
-            }
-          />
-          <Route
             path="turmas"
             element={
               <RoleRoute roles={["Administrador"]}>
-                <Similaridades/>
+                <Turmas/>
               </RoleRoute>
             }
           />
@@ -109,7 +103,7 @@ function AppRoutes() {
             path="locais"
             element={
               <RoleRoute roles={["Administrador"]}>
-                <Similaridades/>
+                <Locais/>
               </RoleRoute>
             }
           />

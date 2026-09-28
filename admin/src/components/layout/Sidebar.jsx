@@ -56,7 +56,6 @@ function Sidebar() {
             <>
               <div className="sidebar-section-title"><i class="bi bi-gear-fill"></i> Gerenciamento</div>
               <NavLink to="/retirada"><i class="bi bi-shield-fill-check"></i> Retirada de Itens</NavLink>                       
-              <NavLink to="/locais-retirada"><i class="bi bi-geo-fill"></i> Locais para Retirada</NavLink>                       
             </>
           )}
           

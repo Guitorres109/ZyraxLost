@@ -53,7 +53,7 @@ export default function Similaridades() {
         }
 
         // Caso a imagem seja servida pela própria API
-        return `${import.meta.env.VITE_API_URL}/${item.foto.replace(/^\/+/, "")}`;
+        return `${import.meta.env.VITE_API_URL}/uploads/${item.foto.replace(/^\/+/, "")}`;
     }
 
     function renderImagem(item, tipo) {
@@ -116,7 +116,7 @@ export default function Similaridades() {
                     </div>
 
                     <span className="similaridade-tipo">
-                        <i className={`fa-solid ${icon}`}></i>
+                        <i className={`${icon}`}></i>
                         {tipo}
                     </span>
                 </div>
