@@ -14,13 +14,14 @@
 
     padding: 24px;
 
-    background: rgba(18, 15, 16, 0.58);
+    background: rgba(0, 0, 0, 0.68);
 
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
 
     animation: fadeIn 0.25s ease;
 }
+
 
 /* =========================================================
    CONTAINER
@@ -38,19 +39,21 @@
 
     overflow: hidden;
 
-    background: var(--white);
+    background: var(--card);
 
-    border: 1px solid rgba(0, 0, 0, 0.07);
+    border: 1px solid var(--border);
 
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
 
     box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.22),
-        0 8px 25px rgba(0, 0, 0, 0.08);
+        0 30px 80px rgba(0, 0, 0, 0.45),
+        0 10px 30px rgba(0, 0, 0, 0.25);
 
-    animation: modalShow 0.3s
+    animation:
+        modalShow 0.3s
         cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 
 /* =========================================================
    HEADER
@@ -59,7 +62,7 @@
 .modal-header {
     position: relative;
 
-    min-height: 76px;
+    min-height: 70px;
 
     display: flex;
     align-items: center;
@@ -67,48 +70,61 @@
 
     gap: 20px;
 
-    padding: 20px 24px;
+    padding: 18px 22px;
 
-    background: var(--white);
+    background:
+        rgba(255, 255, 255, 0.015);
 
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid var(--border);
 }
 
-/* Detalhe dourado */
+
+/* =========================================================
+   DETALHE ROXO
+========================================================= */
 
 .modal-header::before {
     content: "";
 
     position: absolute;
 
-    left: 24px;
+    left: 22px;
     bottom: -1px;
 
-    width: 38px;
-    height: 3px;
+    width: 42px;
+    height: 2px;
 
-    border-radius: 4px 4px 0 0;
+    border-radius: var(--radius-round);
 
-    background: var(--gold);
+    background: var(--primary);
+
+    box-shadow:
+        0 0 10px rgba(124, 92, 255, 0.35);
 }
 
-/* Título */
+
+/* =========================================================
+   TÍTULO
+========================================================= */
 
 .modal-header h2 {
     margin: 0;
 
-    color: var(--primary);
+    color: var(--text);
 
-    font-family: var(--font-title), var(--font-body);
+    font-family:
+        var(--font-title),
+        var(--font-body);
 
-    font-size: 1.35rem;
+    font-size: 1.2rem;
 
     font-weight: 700;
 
-    line-height: 1.25;
+    line-height: 1.3;
 
     letter-spacing: -0.015em;
 }
+
 
 /* =========================================================
    BOTÃO FECHAR
@@ -117,38 +133,41 @@
 .modal-close {
     flex-shrink: 0;
 
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(0, 0, 0, 0.07);
+    border: 1px solid var(--border);
 
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 
-    background: #f7f6f3;
+    background:
+        rgba(255, 255, 255, 0.035);
 
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--text-muted);
 
-    font-size: 1.05rem;
+    font-size: 1rem;
 
     cursor: pointer;
 
     transition:
-        background 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+        background var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast);
 }
 
 .modal-close:hover {
-    background: rgba(107, 32, 48, 0.08);
+    background:
+        rgba(124, 92, 255, 0.10);
 
-    border-color: rgba(107, 32, 48, 0.16);
+    border-color:
+        rgba(124, 92, 255, 0.25);
 
-    color: var(--wine);
+    color: var(--primary-light);
 
     transform: rotate(3deg);
 }
@@ -157,6 +176,7 @@
     transform: scale(0.94);
 }
 
+
 /* =========================================================
    BODY
 ========================================================= */
@@ -164,7 +184,7 @@
 .modal-body {
     flex: 1;
 
-    padding: 26px 24px;
+    padding: 24px 22px;
 
     display: flex;
     flex-direction: column;
@@ -177,11 +197,14 @@
     scrollbar-width: thin;
 
     scrollbar-color:
-        rgba(0, 0, 0, 0.16)
+        rgba(255, 255, 255, 0.12)
         transparent;
 }
 
-/* Scrollbar */
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
 
 .modal-body::-webkit-scrollbar {
     width: 6px;
@@ -192,14 +215,17 @@
 }
 
 .modal-body::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.14);
+    background:
+        rgba(255, 255, 255, 0.10);
 
-    border-radius: 20px;
+    border-radius: var(--radius-round);
 }
 
 .modal-body::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.22);
+    background:
+        rgba(255, 255, 255, 0.17);
 }
+
 
 /* =========================================================
    FORMULÁRIO
@@ -211,8 +237,11 @@
     display: flex;
     flex-direction: column;
 
+    gap: 18px;
+
     border: none;
 }
+
 
 /* =========================================================
    GRUPO
@@ -224,27 +253,31 @@
     display: flex;
     flex-direction: column;
 
-    gap: 8px;
+    gap: 7px;
 }
 
-/* Label */
+
+/* =========================================================
+   LABEL
+========================================================= */
 
 .modal-container .form-group label {
     display: flex;
     align-items: center;
 
-    color: var(--primary);
+    color: var(--text-soft);
 
     font-family: var(--font-body);
 
-    font-size: 0.78rem;
+    font-size: 0.72rem;
 
-    font-weight: 800;
+    font-weight: 700;
 
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
 
     text-transform: uppercase;
 }
+
 
 /* =========================================================
    CAMPOS
@@ -254,83 +287,125 @@
 .modal-container .form-group textarea,
 .modal-container .form-group select {
     width: 100%;
-    field-sizing: content;
 
-    padding: 13px 15px;
+    box-sizing: border-box;
 
-    border: 1px solid #e2ded5;
+    padding: 12px 14px;
 
-    border-radius: 11px;
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius-sm);
 
     outline: none;
 
-    background: #faf9f6;
+    background:
+        rgba(255, 255, 255, 0.035);
 
     color: var(--text);
 
     font-family: var(--font-body);
 
-    font-size: 0.94rem;
+    font-size: 0.9rem;
 
     line-height: 1.5;
 
     transition:
-        border-color 0.22s ease,
-        background 0.22s ease,
-        box-shadow 0.22s ease;
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
+
+
+/* =========================================================
+   TEXTAREA
+========================================================= */
 
 .modal-container .form-group textarea {
     min-height: 130px;
-    field-sizing: content;
+
     resize: vertical;
 }
 
-.modal-container .form-group input::placeholder,
-.modal-container .form-group textarea::placeholder {
-    color: rgba(0, 0, 0, 0.32);
-    opacity: 0.5;
+
+/* =========================================================
+   SELECT
+========================================================= */
+
+.modal-container .form-group select {
+    cursor: pointer;
 }
 
-/* Focus */
+
+/* =========================================================
+   PLACEHOLDER
+========================================================= */
+
+.modal-container .form-group input::placeholder,
+.modal-container .form-group textarea::placeholder {
+    color: var(--text-faint);
+
+    opacity: 1;
+}
+
+
+/* =========================================================
+   FOCUS
+========================================================= */
 
 .modal-container .form-group input:focus,
 .modal-container .form-group textarea:focus,
 .modal-container .form-group select:focus {
-    border-color: var(--gold);
+    border-color:
+        rgba(124, 92, 255, 0.55);
 
-    background: var(--white);
+    background:
+        rgba(124, 92, 255, 0.035);
 
     box-shadow:
-        0 0 0 3px rgba(212, 175, 55, 0.13);
+        0 0 0 3px rgba(124, 92, 255, 0.10);
 }
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.modal-container .form-group input:hover,
+.modal-container .form-group textarea:hover,
+.modal-container .form-group select:hover {
+    border-color:
+        var(--border-hover);
+}
+
 
 /* =========================================================
    FOOTER
 ========================================================= */
 
 .modal-footer {
-    min-height: 75px;
+    min-height: 68px;
 
     display: flex;
     align-items: center;
     justify-content: flex-end;
 
-    gap: 10px;
+    gap: 9px;
 
-    padding: 16px 24px;
+    padding: 13px 22px;
 
-    background: #fcfbf9;
+    background:
+        rgba(255, 255, 255, 0.015);
 
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid var(--border);
 }
+
 
 /* =========================================================
    BOTÃO PRIMÁRIO
 ========================================================= */
 
 .btn-primary-modal {
-    min-height: 42px;
+    min-height: 40px;
 
     display: inline-flex;
     align-items: center;
@@ -338,40 +413,44 @@
 
     gap: 8px;
 
-    padding: 10px 22px;
+    padding: 9px 20px;
 
-    border: 1px solid var(--wine);
+    border: 1px solid rgba(124, 92, 255, 0.5);
 
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 
-    background: var(--wine);
+    background: var(--primary);
 
     color: var(--white);
 
     font-family: var(--font-body);
 
-    font-size: 0.86rem;
+    font-size: 0.82rem;
 
     font-weight: 700;
 
     cursor: pointer;
 
     box-shadow:
-        0 5px 14px rgba(0, 0, 0, 0.10);
+        0 5px 16px rgba(124, 92, 255, 0.16);
 
     transition:
-        background 0.22s ease,
-        border-color 0.22s ease,
-        color 0.22s ease,
-        transform 0.2s ease,
-        box-shadow 0.22s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .btn-primary-modal:hover {
-    transform: translateY(-1px);
+    background: var(--primary-light);
+
+    border-color:
+        rgba(155, 130, 255, 0.65);
 
     box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.13);
+        0 8px 22px rgba(124, 92, 255, 0.25);
+
+    transform: translateY(-1px);
 }
 
 .btn-primary-modal:active {
@@ -379,21 +458,22 @@
 }
 
 .btn-primary-modal:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
 
     cursor: not-allowed;
 
-    transform: none;
-
     box-shadow: none;
+
+    transform: none;
 }
+
 
 /* =========================================================
    BOTÃO SECUNDÁRIO
 ========================================================= */
 
 .btn-secondary-modal {
-    min-height: 42px;
+    min-height: 40px;
 
     display: inline-flex;
     align-items: center;
@@ -401,35 +481,38 @@
 
     gap: 8px;
 
-    padding: 10px 20px;
+    padding: 9px 19px;
 
-    border: 1px solid #ded9d0;
+    border: 1px solid var(--border);
 
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 
-    background: transparent;
+    background:
+        rgba(255, 255, 255, 0.025);
 
-    color: rgba(0, 0, 0, 0.62);
+    color: var(--text-soft);
 
     font-family: var(--font-body);
 
-    font-size: 0.86rem;
+    font-size: 0.82rem;
 
     font-weight: 600;
 
     cursor: pointer;
 
     transition:
-        background 0.22s ease,
-        border-color 0.22s ease,
-        color 0.22s ease,
-        transform 0.2s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast);
 }
 
 .btn-secondary-modal:hover {
-    background: #f3f1ed;
+    background:
+        rgba(255, 255, 255, 0.06);
 
-    border-color: #ccc5b9;
+    border-color:
+        var(--border-hover);
 
     color: var(--text);
 
@@ -439,6 +522,7 @@
 .btn-secondary-modal:active {
     transform: translateY(0);
 }
+
 
 /* =========================================================
    RESPONSIVO — TABLET
@@ -455,33 +539,34 @@
 
         max-height: calc(100vh - 32px);
 
-        border-radius: 17px;
+        border-radius: var(--radius-lg);
     }
 
     .modal-header {
-        min-height: 68px;
+        min-height: 64px;
 
-        padding: 17px 20px;
+        padding: 16px 18px;
     }
 
     .modal-header::before {
-        left: 20px;
+        left: 18px;
     }
 
     .modal-header h2 {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
     }
 
     .modal-body {
-        padding: 22px 20px;
+        padding: 20px 18px;
 
         gap: 18px;
     }
 
     .modal-footer {
-        padding: 14px 20px;
+        padding: 12px 18px;
     }
 }
+
 
 /* =========================================================
    RESPONSIVO — MOBILE
@@ -500,41 +585,46 @@
 
         max-height: 92vh;
 
-        border-radius: 20px 20px 0 0;
+        border-radius:
+            var(--radius-lg)
+            var(--radius-lg)
+            0
+            0;
 
-        animation: modalMobileShow 0.3s
+        animation:
+            modalMobileShow 0.3s
             cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-header {
-        padding: 16px 17px;
+        padding: 15px 16px;
     }
 
     .modal-header h2 {
-        font-size: 1.08rem;
+        font-size: 1rem;
     }
 
     .modal-close {
-        width: 36px;
-        height: 36px;
+        width: 35px;
+        height: 35px;
     }
 
     .modal-body {
-        padding: 20px 17px;
+        padding: 18px 16px;
 
-        gap: 17px;
+        gap: 16px;
     }
 
     .modal-container .form-group input,
     .modal-container .form-group textarea,
     .modal-container .form-group select {
-        padding: 12px 13px;
-        field-sizing: content;
-        font-size: 0.9rem;
+        padding: 11px 12px;
+
+        font-size: 0.88rem;
     }
 
     .modal-footer {
-        padding: 13px 17px;
+        padding: 12px 16px;
 
         display: grid;
 
@@ -547,11 +637,13 @@
     }
 }
 
+
 /* =========================================================
    ANIMAÇÕES
 ========================================================= */
 
 @keyframes fadeIn {
+
     from {
         opacity: 0;
     }
@@ -561,7 +653,9 @@
     }
 }
 
+
 @keyframes modalShow {
+
     from {
         opacity: 0;
 
@@ -579,19 +673,24 @@
     }
 }
 
+
 @keyframes modalMobileShow {
+
     from {
         opacity: 0;
 
-        transform: translateY(40px);
+        transform:
+            translateY(40px);
     }
 
     to {
         opacity: 1;
 
-        transform: translateY(0);
+        transform:
+            translateY(0);
     }
 }
+
 
 /* =========================================================
    ACESSIBILIDADE

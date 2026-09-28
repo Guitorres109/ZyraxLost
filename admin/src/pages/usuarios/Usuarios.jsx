@@ -17,16 +17,83 @@ const initialForm = {
   id: null,
   nome: "",
   email: "",
-  perfil: "Usuario",
+  perfil: "Usuário",
   senha: "",
   ativo: 1,
 };
 
+/* =========================================================
+   NORMALIZAR TEXTO
+========================================================= */
+
+function normalizarTexto(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+/* =========================================================
+   NORMALIZAR PERFIL
+========================================================= */
+
+function normalizarPerfil(perfil) {
+  return normalizarTexto(perfil);
+}
+
+/* =========================================================
+   VERIFICAR ADMINISTRADOR
+========================================================= */
+
+function isAdministrador(usuario) {
+  const perfil = normalizarPerfil(usuario?.perfil);
+
+  return perfil === "administrador";
+}
+
+/* =========================================================
+   VERIFICAR USUÁRIO COMUM
+========================================================= */
+
+function isUsuario(usuario) {
+  return !isAdministrador(usuario);
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function isAtivo(valor) {
+  return (
+    valor === true ||
+    valor === 1 ||
+    valor === "1" ||
+    valor === "true"
+  );
+}
+
+/* =========================================================
+   ID DO USUÁRIO
+========================================================= */
+
+function getUsuarioId(usuario) {
+  return usuario?.id ?? usuario?._id ?? null;
+}
+
+/* =========================================================
+   COMPONENTE
+========================================================= */
+
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([]);
+
   const [openModal, setOpenModal] = useState(false);
+
   const [loading, setLoading] = useState(false);
+
   const [loadingUsuarios, setLoadingUsuarios] = useState(true);
+
   const [busca, setBusca] = useState("");
 
   const [form, setForm] = useState(initialForm);
@@ -34,8 +101,8 @@ function Usuarios() {
   const { addToast } = useToast();
 
   /* =====================================================
-       CARREGAR USUÁRIOS
-    ===================================================== */
+     CARREGAR USUÁRIOS
+  ===================================================== */
 
   useEffect(() => {
     load();
@@ -64,8 +131,8 @@ function Usuarios() {
   }
 
   /* =====================================================
-       NOVO USUÁRIO
-    ===================================================== */
+     NOVO USUÁRIO
+  ===================================================== */
 
   function novoUsuario() {
     setForm({
@@ -76,12 +143,24 @@ function Usuarios() {
   }
 
   /* =====================================================
-       EDITAR USUÁRIO
-    ===================================================== */
+     EDITAR USUÁRIO
+  ===================================================== */
 
   function editarUsuario(usuario) {
+    const id = getUsuarioId(usuario);
+
+    if (id === null || id === undefined) {
+      addToast({
+        type: "error",
+        title: "Erro",
+        message: "Este usuário não possui um ID válido para edição.",
+      });
+
+      return;
+    }
+
     setForm({
-      id: usuario.id,
+      id,
 
       nome: usuario.nome || "",
 
@@ -89,17 +168,17 @@ function Usuarios() {
 
       senha: "",
 
-      perfil: usuario.perfil || "Usuario",
+      perfil: usuario.perfil || "Usuário",
 
-      ativo: Number(usuario.ativo) === 1 ? 1 : 0,
+      ativo: isAtivo(usuario.ativo) ? 1 : 0,
     });
 
     setOpenModal(true);
   }
 
   /* =====================================================
-       FECHAR MODAL
-    ===================================================== */
+     FECHAR MODAL
+  ===================================================== */
 
   function fecharModal() {
     if (loading) {
@@ -114,22 +193,21 @@ function Usuarios() {
   }
 
   /* =====================================================
-       ALTERAR FORMULÁRIO
-    ===================================================== */
+     ALTERAR FORMULÁRIO
+  ===================================================== */
 
   function handleChange(e) {
     const { name, value } = e.target;
 
     setForm((prev) => ({
       ...prev,
-
       [name]: name === "ativo" ? Number(value) : value,
     }));
   }
 
   /* =====================================================
-       SALVAR USUÁRIO
-    ===================================================== */
+     SALVAR USUÁRIO
+  ===================================================== */
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -142,6 +220,10 @@ function Usuarios() {
     const email = form.email.trim();
     const senha = form.senha.trim();
 
+    const editando =
+      form.id !== null &&
+      form.id !== undefined;
+
     if (!nome || !email) {
       addToast({
         type: "error",
@@ -152,7 +234,7 @@ function Usuarios() {
       return;
     }
 
-    if (!form.id && !senha) {
+    if (!editando && !senha) {
       addToast({
         type: "error",
         title: "Atenção",
@@ -168,22 +250,23 @@ function Usuarios() {
       const payload = {
         nome,
         email,
-        perfil: form.perfil,
+        perfil: form.perfil || "Usuário",
         ativo: form.ativo,
       };
 
       /*
-       * Ao editar, a senha só é enviada
-       * caso tenha sido preenchida.
+       * Só envia senha quando preenchida.
        */
 
       if (senha) {
         payload.senha = senha;
       }
 
-      /* EDITAR */
+      /* =================================================
+         EDITAR
+      ================================================= */
 
-      if (form.id) {
+      if (editando) {
         await updateUsuario(form.id, payload);
 
         addToast({
@@ -191,8 +274,13 @@ function Usuarios() {
           title: "Usuário atualizado",
           message: "As informações foram atualizadas com sucesso.",
         });
-      } else {
-        /* CRIAR */
+      }
+
+      /* =================================================
+         CRIAR
+      ================================================= */
+
+      else {
         await createUsuario({
           ...payload,
           senha,
@@ -205,7 +293,11 @@ function Usuarios() {
         });
       }
 
-      fecharModal();
+      setOpenModal(false);
+
+      setForm({
+        ...initialForm,
+      });
 
       await load();
     } catch (err) {
@@ -216,6 +308,7 @@ function Usuarios() {
         title: "Erro",
         message:
           err?.response?.data?.erro ||
+          err?.response?.data?.message ||
           err?.message ||
           "Não foi possível salvar o usuário.",
       });
@@ -225,11 +318,23 @@ function Usuarios() {
   }
 
   /* =====================================================
-       EXCLUIR
-    ===================================================== */
+     EXCLUIR
+  ===================================================== */
 
   async function handleDelete(id) {
-    const confirmar = window.confirm("Deseja realmente excluir este usuário?");
+    if (id === null || id === undefined) {
+      addToast({
+        type: "error",
+        title: "Erro",
+        message: "Este usuário não possui um ID válido para exclusão.",
+      });
+
+      return;
+    }
+
+    const confirmar = window.confirm(
+      "Deseja realmente excluir este usuário?"
+    );
 
     if (!confirmar) {
       return;
@@ -253,6 +358,7 @@ function Usuarios() {
         title: "Erro",
         message:
           err?.response?.data?.erro ||
+          err?.response?.data?.message ||
           err?.message ||
           "Não foi possível excluir o usuário.",
       });
@@ -260,225 +366,419 @@ function Usuarios() {
   }
 
   /* =====================================================
-       FILTRO
-    ===================================================== */
+     BUSCA
+  ===================================================== */
 
-  const usuariosFiltrados = usuarios.filter((usuario) => {
-    const termo = busca.trim().toLowerCase();
+  const termoBusca = normalizarTexto(busca);
 
-    if (!termo) {
-      return true;
+  function filtrarUsuarios(lista) {
+    if (!termoBusca) {
+      return lista;
     }
 
-    return (
-        String(usuario.id ?? "").toLowerCase().includes(termo) ||
-        String(usuario.nome ?? "").toLowerCase().includes(termo) ||
-        String(usuario.email ?? "").toLowerCase().includes(termo) ||
-        String(usuario.perfil ?? "").toLowerCase().includes(termo)
-    );
-  });
+    return lista.filter((usuario) => {
+      return (
+        normalizarTexto(
+          usuario.id ?? usuario._id ?? ""
+        ).includes(termoBusca) ||
+
+        normalizarTexto(
+          usuario.nome
+        ).includes(termoBusca) ||
+
+        normalizarTexto(
+          usuario.email
+        ).includes(termoBusca) ||
+
+        normalizarTexto(
+          usuario.username
+        ).includes(termoBusca) ||
+
+        normalizarTexto(
+          usuario.perfil
+        ).includes(termoBusca) ||
+
+        normalizarTexto(
+          usuario.turma
+        ).includes(termoBusca)
+      );
+    });
+  }
 
   /* =====================================================
-       BADGE DE STATUS
-    ===================================================== */
+     SEPARAR ADMINISTRADORES E USUÁRIOS
+  ===================================================== */
+
+  const administradores = filtrarUsuarios(
+    usuarios.filter(isAdministrador)
+  );
+
+  const usuariosComuns = filtrarUsuarios(
+    usuarios.filter(isUsuario)
+  );
+
+  /* =====================================================
+     ORDENAÇÃO
+  ===================================================== */
+
+  function ordenarUsuarios(lista) {
+    return [...lista].sort((a, b) => {
+      const ativoA = isAtivo(a.ativo);
+      const ativoB = isAtivo(b.ativo);
+
+      /*
+       * Ativos primeiro.
+       */
+
+      if (ativoA !== ativoB) {
+        return Number(ativoB) - Number(ativoA);
+      }
+
+      /*
+       * Depois, ordem alfabética.
+       */
+
+      return String(a.nome ?? "").localeCompare(
+        String(b.nome ?? ""),
+        "pt-BR",
+        {
+          sensitivity: "base",
+        }
+      );
+    });
+  }
+
+  const administradoresOrdenados =
+    ordenarUsuarios(administradores);
+
+  const usuariosOrdenados =
+    ordenarUsuarios(usuariosComuns);
+
+  /* =====================================================
+     BADGE DE STATUS
+  ===================================================== */
 
   function StatusBadge({ ativo }) {
-    const ativoBoolean = Number(ativo) === 1;
+    const ativoBoolean = isAtivo(ativo);
 
     return (
-      <span className={`status-badge ${ativoBoolean ? "ativo" : "inativo"}`}>
+      <span
+        className={`status-badge ${
+          ativoBoolean ? "ativo" : "inativo"
+        }`}
+      >
         {ativoBoolean ? "Ativo" : "Inativo"}
       </span>
     );
   }
 
   /* =====================================================
-       BADGE DE PERFIL
-    ===================================================== */
+     BADGE DE PERFIL
+  ===================================================== */
 
   function PerfilBadge({ perfil }) {
-    const classe = perfil
-      ?.toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
+    const perfilExibicao = perfil || "Usuário";
+
+    const classe = normalizarPerfil(perfilExibicao)
       .replace(/\s+/g, "");
 
-    return <span className={`badge ${classe}`}>{perfil}</span>;
+    return (
+      <span className={`badge ${classe}`}>
+        {perfilExibicao}
+      </span>
+    );
   }
 
-  const usuariosOrdenados = [...usuariosFiltrados].sort((a, b) => {
-    const ordemPerfil = {
-      Administrador: 1,
-      Secretaria: 2,
-      Usuario: 3,
-    };
+  /* =====================================================
+     TABELA
+  ===================================================== */
 
-    const perfilA = ordemPerfil[a.perfil] || 99;
-    const perfilB = ordemPerfil[b.perfil] || 99;
+  function TabelaUsuarios({
+    lista,
+    titulo,
+    icone,
+    vazio,
+  }) {
+    return (
+      <section className="usuarios-section">
+        <div className="usuarios-section-header">
+          <div className="usuarios-section-title">
+            <i className={`bi ${icone}`}></i>
 
-    // 1º: ativos primeiro, inativos todos no final
-    if (Number(a.ativo) !== Number(b.ativo)) {
-      return Number(b.ativo) - Number(a.ativo);
-    }
+            <h2>{titulo}</h2>
 
-    // 2º: entre os ativos/inativos, Administrador → Secretaria → Usuario
-    return perfilA - perfilB;
-  });
+            <span className="usuarios-section-count">
+              {lista.length}
+            </span>
+          </div>
+        </div>
+
+        <div className="usuarios-card">
+          <div className="usuarios-table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Perfil</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {loadingUsuarios ? (
+                  <tr>
+                    <td
+                      colSpan="6"
+                      className="usuarios-loading"
+                    >
+                      <div className="loading-spinner"></div>
+
+                      <span>
+                        Carregando usuários...
+                      </span>
+                    </td>
+                  </tr>
+                ) : lista.length > 0 ? (
+                  lista.map((usuario, index) => {
+                    const id = getUsuarioId(usuario);
+
+                    /*
+                     * Como alguns objetos da API não possuem ID,
+                     * usamos uma chave de fallback apenas para o React.
+                     *
+                     * Isso NÃO significa que esse valor possa ser
+                     * usado para editar/excluir no backend.
+                     */
+
+                    const rowKey =
+                      id ??
+                      usuario.username ??
+                      usuario.email ??
+                      `usuario-${index}`;
+
+                    const possuiId =
+                      id !== null &&
+                      id !== undefined;
+
+                    return (
+                      <tr
+                        key={rowKey}
+                        className={
+                          !isAtivo(usuario.ativo)
+                            ? "usuario-inativo"
+                            : ""
+                        }
+                      >
+                        {/* ID */}
+
+                        <td>
+                          <span className="td-value user-id">
+                            {id ?? "-"}
+                          </span>
+                        </td>
+
+                        {/* NOME */}
+
+                        <td>
+                          <span className="td-value">
+                            {usuario.nome || "-"}
+                          </span>
+                        </td>
+
+                        {/* EMAIL */}
+
+                        <td>
+                          <span className="td-value">
+                            {usuario.email || "-"}
+                          </span>
+                        </td>
+
+                        {/* PERFIL */}
+
+                        <td>
+                          <PerfilBadge
+                            perfil={usuario.perfil}
+                          />
+                        </td>
+
+                        {/* STATUS */}
+
+                        <td>
+                          <StatusBadge
+                            ativo={usuario.ativo}
+                          />
+                        </td>
+
+                        {/* AÇÕES */}
+
+                        <td>
+                          <div className="buttons-users">
+                            <button
+                              type="button"
+                              className="btn-edit-users"
+                              onClick={() =>
+                                editarUsuario(usuario)
+                              }
+                              title={
+                                possuiId
+                                  ? "Editar usuário"
+                                  : "Usuário sem ID"
+                              }
+                              aria-label={`Editar ${
+                                usuario.nome || "usuário"
+                              }`}
+                              disabled={!possuiId}
+                            >
+                              <i className="bi bi-pencil-fill"></i>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="btn-delete-users"
+                              onClick={() =>
+                                handleDelete(id)
+                              }
+                              title={
+                                possuiId
+                                  ? "Excluir usuário"
+                                  : "Usuário sem ID"
+                              }
+                              aria-label={`Excluir ${
+                                usuario.nome || "usuário"
+                              }`}
+                              disabled={!possuiId}
+                            >
+                              <i className="bi bi-trash3-fill"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="6">
+                      <div className="usuarios-empty">
+                        <i
+                          className={`bi ${icone}`}
+                        ></i>
+
+                        <strong>
+                          {vazio}
+                        </strong>
+
+                        <span>
+                          {busca
+                            ? "Tente alterar os termos da busca."
+                            : "Não existem registros nesta categoria."}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   /* =====================================================
-       RENDER
-    ===================================================== */
+     RENDER
+  ===================================================== */
+
+  const editando =
+    form.id !== null &&
+    form.id !== undefined;
 
   return (
     <div className="usuarios-page">
       {/* =================================================
-                HEADER
-            ================================================= */}
+          HEADER
+      ================================================= */}
 
       <header className="usuarios-header">
+        <div className="usuarios-search">
+          <i className="bi bi-search"></i>
+
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) =>
+              setBusca(e.target.value)
+            }
+            placeholder="Buscar usuário..."
+            aria-label="Buscar usuário"
+          />
+        </div>
+
         <div className="usuarios-header-actions">
-          <div className="usuarios-search">
-            <i className="bi bi-search"></i>
-
-            <input
-              type="search"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar usuário..."
-              aria-label="Buscar usuário"
-            />
-          </div>
-
-          <button type="button" className="btn-primary" onClick={novoUsuario}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={novoUsuario}
+          >
             <i className="bi bi-person-plus-fill"></i>
 
-            <span>Novo Usuário</span>
+            <span>
+              Novo Usuário
+            </span>
           </button>
         </div>
       </header>
 
       {/* =================================================
-                CARD / TABELA
-            ================================================= */}
+          ADMINISTRADORES
+      ================================================= */}
 
-      <div className="usuarios-card">
-        <div className="usuarios-table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-
-                <th>Nome</th>
-
-                <th>Email</th>
-
-                <th>Perfil</th>
-
-                <th>Status</th>
-
-                <th>Ações</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {/* CARREGANDO */}
-
-              {loadingUsuarios ? (
-                <tr>
-                  <td colSpan="6" className="usuarios-loading">
-                    <div className="loading-spinner"></div>
-                    <span>Carregando usuários...</span>
-                  </td>
-                </tr>
-              ) : usuariosFiltrados.length > 0 ? (
-                usuariosOrdenados.map((usuario) => (
-                  <tr
-                    key={usuario.id}
-                    className={
-                      Number(usuario.ativo) === 0 ? "usuario-inativo" : ""
-                    }
-                  >
-                    <td>
-                      <span className="td-value user-id">{usuario.id}</span>
-                    </td>
-
-                    <td>
-                      <span className="td-value">{usuario.nome}</span>
-                    </td>
-
-                    <td>
-                      <span className="td-value">{usuario.email}</span>
-                    </td>
-
-                    <td>
-                      <PerfilBadge perfil={usuario.perfil} />
-                    </td>
-
-                    <td>
-                      <StatusBadge ativo={usuario.ativo} />
-                    </td>
-
-                    <td>
-                      <div className="buttons-users">
-                        <button
-                          type="button"
-                          className="btn-edit-users"
-                          onClick={() => editarUsuario(usuario)}
-                          title="Editar usuário"
-                          aria-label={`Editar ${usuario.nome}`}
-                        >
-                          <i className="bi bi-pencil-fill"></i>
-                        </button>
-
-                        <button
-                          type="button"
-                          className="btn-delete-users"
-                          onClick={() => handleDelete(usuario.id)}
-                          title="Excluir usuário"
-                          aria-label={`Excluir ${usuario.nome}`}
-                        >
-                          <i className="bi bi-trash3-fill"></i>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6">
-                    <div className="usuarios-empty">
-                      <i className="bi bi-people"></i>
-
-                      <strong>Nenhum usuário encontrado</strong>
-
-                      <span>
-                        {busca
-                          ? "Tente alterar os termos da busca."
-                          : "Ainda não existem usuários cadastrados."}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <TabelaUsuarios
+        lista={administradoresOrdenados}
+        titulo="Administradores"
+        icone="bi-shield-lock-fill"
+        vazio="Nenhum administrador encontrado"
+      />
 
       {/* =================================================
-                MODAL
-            ================================================= */}
+          USUÁRIOS
+      ================================================= */}
+
+      <TabelaUsuarios
+        lista={usuariosOrdenados}
+        titulo="Usuários"
+        icone="bi-people-fill"
+        vazio="Nenhum usuário encontrado"
+      />
+
+      {/* =================================================
+          MODAL
+      ================================================= */}
 
       <Modal
         open={openModal}
-        title={form.id ? "Editar Usuário" : "Novo Usuário"}
+        title={
+          editando
+            ? "Editar Usuário"
+            : "Novo Usuário"
+        }
         onClose={fecharModal}
         onSubmit={handleSubmit}
-        submitText={form.id ? "Atualizar usuário" : "Criar usuário"}
+        submitText={
+          editando
+            ? "Atualizar usuário"
+            : "Criar usuário"
+        }
         loading={loading}
       >
+        {/* NOME */}
+
         <div className="form-group">
-          <label htmlFor="usuario-nome">Nome</label>
+          <label htmlFor="usuario-nome">
+            Nome
+          </label>
 
           <input
             id="usuario-nome"
@@ -492,8 +792,12 @@ function Usuarios() {
           />
         </div>
 
+        {/* EMAIL */}
+
         <div className="form-group">
-          <label htmlFor="usuario-email">Email</label>
+          <label htmlFor="usuario-email">
+            Email
+          </label>
 
           <input
             id="usuario-email"
@@ -507,8 +811,12 @@ function Usuarios() {
           />
         </div>
 
+        {/* SENHA */}
+
         <div className="form-group">
-          <label htmlFor="usuario-senha">Senha</label>
+          <label htmlFor="usuario-senha">
+            Senha
+          </label>
 
           <input
             id="usuario-senha"
@@ -517,15 +825,21 @@ function Usuarios() {
             value={form.senha}
             onChange={handleChange}
             placeholder={
-              form.id ? "Deixe vazio para manter a atual" : "Digite uma senha"
+              editando
+                ? "Deixe vazio para manter a atual"
+                : "Digite uma senha"
             }
-            autoComplete={form.id ? "new-password" : "new-password"}
-            required={!form.id}
+            autoComplete="new-password"
+            required={!editando}
           />
         </div>
 
+        {/* PERFIL */}
+
         <div className="form-group">
-          <label htmlFor="usuario-perfil">Perfil</label>
+          <label htmlFor="usuario-perfil">
+            Perfil
+          </label>
 
           <select
             id="usuario-perfil"
@@ -533,17 +847,23 @@ function Usuarios() {
             value={form.perfil}
             onChange={handleChange}
           >
-            <option value="Usuario">Usuário</option>
+            <option value="Usuário">
+              Usuário
+            </option>
 
-            <option value="Administrador">Administrador</option>
-
-            <option value="Secretaria">Secretaria</option>
+            <option value="Administrador">
+              Administrador
+            </option>
           </select>
         </div>
 
-        {form.id && (
+        {/* STATUS */}
+
+        {editando && (
           <div className="form-group">
-            <label htmlFor="usuario-ativo">Status</label>
+            <label htmlFor="usuario-ativo">
+              Status
+            </label>
 
             <select
               id="usuario-ativo"
@@ -551,9 +871,13 @@ function Usuarios() {
               value={form.ativo}
               onChange={handleChange}
             >
-              <option value={1}>Ativo</option>
+              <option value={1}>
+                Ativo
+              </option>
 
-              <option value={0}>Inativo</option>
+              <option value={0}>
+                Inativo
+              </option>
             </select>
           </div>
         )}
