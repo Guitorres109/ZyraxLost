@@ -34,9 +34,9 @@ export default function Locais() {
         {
             id: 5,
             nome: "Pátio",
-            x: 35,
+            x:32,
             y: 35,
-            largura: 14,
+            largura: 22,
             altura: 25
         },
         {
