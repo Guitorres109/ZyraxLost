@@ -96,7 +96,7 @@ function Header() {
             path: "/turmas/cadastrar",
             title: "Cadastrar nova Turma",
             subtitle:
-                "Cadastre novas turmas disponiveis no sistema",
+                "Cadastre uma nova turma e defina o docente responsável.",
         },
         
         {

@@ -261,7 +261,7 @@ export default function Turmas() {
         return (
             <div className="turma-users-list">
 
-                {usuariosDaTurma.map(
+                {usuariosDaTurma.slice(0, 6).map(
                     (usuario, index) => {
 
                         const id =

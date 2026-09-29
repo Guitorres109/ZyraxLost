@@ -68,7 +68,7 @@ const turmas = {
     
     const info = run(
       `INSERT INTO turmas
-      (nome, docentes)
+      (nome, docente)
       VALUES (?, ?)`,
       [
         nome, docentes
