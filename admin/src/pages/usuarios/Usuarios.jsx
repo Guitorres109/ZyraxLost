@@ -87,6 +87,7 @@ function getUsuarioId(usuario) {
 
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([]);
+  console.log(usuarios)
 
   const [openModal, setOpenModal] = useState(false);
 

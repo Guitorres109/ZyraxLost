@@ -87,7 +87,7 @@ function Header() {
             path: "/turmas",
             title: "Turmas",
             subtitle:
-                "Visualize as turmas disponiveis no sistema",
+                "Gerencie as turmas e visualize os usuários vinculados a cada uma.",
             btn_title: "Nova Turma",
             btn_href: "/turmas/cadastrar"
         },

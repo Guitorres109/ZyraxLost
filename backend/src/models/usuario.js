@@ -34,7 +34,7 @@ function formatarUsuario(row, social = false) {
     nome: row.nome,
     email: row.email,
     username: row.username,
-    turma: row.turma,
+    turma: turma_user,
     coins: row.coins,
     titulo: row.titulo,
     foto: row.foto

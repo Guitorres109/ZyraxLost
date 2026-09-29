@@ -1,7 +1,534 @@
-import "../../style/Pages/Turmas.css"
+import { useEffect, useState } from "react";
 
-export default function Turmas(){
-    return(<>
-        <h1>Turmas</h1>
-    </>)
+import useToast from "../../hooks/useToast";
+import { api } from "../../services/api";
+
+import "../../style/Pages/Turmas.css";
+
+/* =========================================================
+   NORMALIZAR TEXTO
+========================================================= */
+
+function normalizarTexto(valor) {
+    return String(valor ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+}
+
+/* =========================================================
+   ID
+========================================================= */
+
+function getId(item) {
+    return item?.id ?? item?._id ?? null;
+}
+
+/* =========================================================
+   NOME DO USUÁRIO
+========================================================= */
+
+function getNomeUsuario(usuario) {
+    if (typeof usuario === "string") {
+        return usuario;
+    }
+
+    return (
+        usuario?.nome ||
+        usuario?.username ||
+        usuario?.email ||
+        usuario?.id ||
+        usuario?._id ||
+        "Usuário"
+    );
+}
+
+/* =========================================================
+   COMPONENTE
+========================================================= */
+
+export default function Turmas() {
+    const [turmas, setTurmas] = useState([]);
+    const [usuarios, setUsuarios] = useState([]);
+
+    const [loading, setLoading] = useState(true);
+
+    const [busca, setBusca] = useState("");
+
+    const { addToast } = useToast();
+
+    /* =====================================================
+       CARREGAR TURMAS E USUÁRIOS
+    ===================================================== */
+
+    useEffect(() => {
+        loadDados();
+    }, []);
+
+    async function loadDados() {
+        try {
+            setLoading(true);
+
+            const [turmasData, usuariosData] =
+                await Promise.all([
+                    api("GET", "/turmas"),
+                    api("GET", "/usuarios")
+                ]);
+
+            setTurmas(
+                Array.isArray(turmasData)
+                    ? turmasData
+                    : []
+            );
+
+            setUsuarios(
+                Array.isArray(usuariosData)
+                    ? usuariosData
+                    : []
+            );
+
+        } catch (err) {
+
+            console.error(
+                "Erro ao carregar turmas e usuários:",
+                err
+            );
+
+            setTurmas([]);
+            setUsuarios([]);
+
+            addToast({
+                type: "error",
+                title: "Erro",
+                message:
+                    "Não foi possível carregar as turmas e usuários.",
+            });
+
+        } finally {
+
+            setLoading(false);
+        }
+    }
+
+    /* =====================================================
+       ENCONTRAR DOCENTE DA TURMA
+    ===================================================== */
+
+    function encontrarDocente(turma) {
+        const docente = turma?.docente;
+
+        if (!docente) {
+            return null;
+        }
+
+        /*
+         * Caso a API já devolva o objeto do usuário.
+         */
+
+        if (typeof docente === "object") {
+            const id = getId(docente);
+
+            if (id !== null) {
+                return (
+                    usuarios.find(
+                        (usuario) =>
+                            String(getId(usuario)) ===
+                            String(id)
+                    ) ?? docente
+                );
+            }
+
+            return docente;
+        }
+
+        /*
+         * Caso turma.docente seja apenas o ID.
+         */
+
+        return (
+            usuarios.find(
+                (usuario) =>
+                    String(getId(usuario)) ===
+                    String(docente)
+            ) ?? null
+        );
+    }
+
+    /* =====================================================
+       USUÁRIOS DA TURMA
+    ===================================================== */
+
+    function getUsuariosDaTurma(turma) {
+
+        /*
+         * Se sua tabela turmas possui apenas:
+         *
+         * id
+         * nome
+         * docente
+         *
+         * então, neste momento, o único usuário
+         * diretamente relacionado à turma é o docente.
+         */
+
+        const docente = encontrarDocente(turma);
+
+        if (!docente) {
+            return [];
+        }
+
+        return [docente];
+    }
+
+    /* =====================================================
+       BUSCA
+    ===================================================== */
+
+    const termoBusca =
+        normalizarTexto(busca);
+
+    const turmasFiltradas =
+        turmas.filter((turma) => {
+
+            if (!termoBusca) {
+                return true;
+            }
+
+            const id = getId(turma);
+
+            const nome =
+                normalizarTexto(turma?.nome);
+
+            const idNormalizado =
+                normalizarTexto(id);
+
+            const docente =
+                encontrarDocente(turma);
+
+            const nomeDocente =
+                normalizarTexto(
+                    getNomeUsuario(docente)
+                );
+
+            return (
+                nome.includes(termoBusca) ||
+                idNormalizado.includes(
+                    termoBusca
+                ) ||
+                nomeDocente.includes(
+                    termoBusca
+                )
+            );
+        });
+
+    /* =====================================================
+       LISTA DE USUÁRIOS
+    ===================================================== */
+
+    function ListaUsuarios({ turma }) {
+
+        const usuariosDaTurma =
+            getUsuariosDaTurma(turma);
+
+        if (usuariosDaTurma.length === 0) {
+
+            return (
+                <div className="turma-empty-users">
+
+                    <i className="bi bi-person-x"></i>
+
+                    <span>
+                        Nenhum usuário cadastrado
+                        nesta turma.
+                    </span>
+
+                </div>
+            );
+        }
+
+        return (
+            <div className="turma-users-list">
+
+                {usuariosDaTurma.map(
+                    (usuario, index) => {
+
+                        const id =
+                            getId(usuario);
+
+                        const nome =
+                            getNomeUsuario(
+                                usuario
+                            );
+
+                        const email =
+                            typeof usuario ===
+                            "object"
+                                ? usuario?.email
+                                : null;
+
+                        const key =
+                            id ??
+                            email ??
+                            nome ??
+                            `usuario-${index}`;
+
+                        return (
+                            <div
+                                className="turma-user"
+                                key={key}
+                            >
+
+                                <div className="turma-user-avatar">
+
+                                    {usuario?.foto ? (
+
+                                        <img
+                                            src={usuario.foto}
+                                            alt={nome}
+                                        />
+
+                                    ) : (
+
+                                        <i className="bi bi-person-fill"></i>
+
+                                    )}
+
+                                </div>
+
+                                <div className="turma-user-info">
+
+                                    <strong>
+                                        {nome}
+                                    </strong>
+
+                                    {email && (
+                                        <span>
+                                            {email}
+                                        </span>
+                                    )}
+
+                                </div>
+
+                                {id !== null &&
+                                    id !== undefined && (
+
+                                    <span className="turma-user-id">
+                                        #{id}
+                                    </span>
+
+                                )}
+
+                            </div>
+                        );
+                    }
+                )}
+
+            </div>
+        );
+    }
+
+    /* =====================================================
+       CARD DA TURMA
+    ===================================================== */
+
+    function TurmaCard({ turma }) {
+
+        const id = getId(turma);
+
+        const docente =
+            encontrarDocente(turma);
+
+        const usuariosDaTurma =
+            getUsuariosDaTurma(turma);
+
+        return (
+            <section className="turma-card">
+
+                {/* =========================================
+                   HEADER
+                ========================================= */}
+
+                <div className="turma-card-header">
+
+                    <div className="turma-title">
+
+                        <div className="turma-icon">
+
+                            <i className="bi bi-mortarboard-fill"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                {turma?.nome ||
+                                    "Turma sem nome"}
+                            </h2>
+
+                            <span>
+
+                                Docente:{" "}
+
+                                {docente
+                                    ? getNomeUsuario(
+                                          docente
+                                      )
+                                    : "-"}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div className="turma-count">
+
+                        <i className="bi bi-people-fill"></i>
+
+                        <span>
+                            {usuariosDaTurma.length}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {/* =========================================
+                   USUÁRIOS
+                ========================================= */}
+
+                <div className="turma-card-body">
+
+                    <div className="turma-users-header">
+
+                        <div>
+
+                            <i className="bi bi-people"></i>
+
+                            <strong>
+                                Usuários da turma
+                            </strong>
+
+                        </div>
+
+                        <span>
+
+                            {usuariosDaTurma.length}{" "}
+
+                            {usuariosDaTurma.length === 1
+                                ? "usuário"
+                                : "usuários"}
+
+                        </span>
+
+                    </div>
+
+                    <ListaUsuarios
+                        turma={turma}
+                    />
+
+                </div>
+
+            </section>
+        );
+    }
+
+    /* =====================================================
+       RENDER
+    ===================================================== */
+
+    return (
+        <div className="turmas-page">
+
+            {/* =================================================
+                BUSCA
+            ================================================= */}
+
+            <div className="turmas-search">
+
+                <i className="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    value={busca}
+                    onChange={(e) =>
+                        setBusca(
+                            e.target.value
+                        )
+                    }
+                    placeholder="Buscar turma ou usuário..."
+                    aria-label="Buscar turma ou usuário"
+                />
+
+            </div>
+
+            {/* =================================================
+                CONTEÚDO
+            ================================================= */}
+
+            <main className="turmas-content">
+
+                {loading ? (
+
+                    <div className="turmas-loading">
+
+                        <div className="loading-spinner"></div>
+
+                        <span>
+                            Carregando turmas...
+                        </span>
+
+                    </div>
+
+                ) : turmasFiltradas.length > 0 ? (
+
+                    <div className="turmas-grid">
+
+                        {turmasFiltradas.map(
+                            (turma, index) => (
+
+                                <TurmaCard
+                                    key={
+                                        getId(turma) ??
+                                        `turma-${index}`
+                                    }
+                                    turma={turma}
+                                />
+
+                            )
+                        )}
+
+                    </div>
+
+                ) : (
+
+                    <div className="turmas-empty">
+
+                        <i className="bi bi-mortarboard"></i>
+
+                        <strong>
+
+                            {busca
+                                ? "Nenhuma turma encontrada"
+                                : "Nenhuma turma cadastrada"}
+
+                        </strong>
+
+                        <span>
+
+                            {busca
+                                ? "Tente alterar os termos da busca."
+                                : "Não existem turmas disponíveis no momento."}
+
+                        </span>
+
+                    </div>
+
+                )}
+
+            </main>
+
+        </div>
+    );
 }

@@ -670,23 +670,47 @@ router.delete("/itens-devolvidos/:id", limiter, auth, async (req, res) => {
 });
 
 router.get("/turmas", limiter, async (req, res) => {
-  try{
-    res.json(turmas.findAll())
-  }catch(e){
-    console.error(e)
-    logError(`Erro ao fornecer turmas`)
-    res.status(500).json({ erro: "Erro ao fornecer turmas" });
+  try {
+    const resultado = await turmas.findAll();
+    res.json(resultado);
+
+  } catch (e) {
+    console.error(e);
+
+    logError("Erro ao fornecer turmas");
+
+    res.status(500).json({
+      erro: "Erro ao fornecer turmas"
+    });
   }
-})
+});
+
 
 router.get("/turmas/:id", limiter, async (req, res) => {
   try{
     const id = req.params.id
-    res.json(turmas.findById(id))
+    res.json(await turmas.findById(id))
   }catch(e){
     console.error(e)
     logError(`Erro ao fornecer turmas por id`)
     res.status(500).json({ erro: "Erro ao fornecer turmas" });
+  }
+})
+
+router.post("/turmas", limiter, auth, async (req, res) => {
+  try{
+    if (req.usuario.perfil != "Administrador") return res.status(403).json("Acesso não autorizado")
+    const novaTurma = await turmas.create({
+      ...req.body,
+    });
+
+    logInfo(`O administrador ${req.usuario.nome} cadastrou uma nova turma`)
+
+    res.status(201).json(novaTurma);
+  }catch(e){
+    console.error(e)
+    logError(`O administrador ${req.usuario.nome} tentou cadastrar uma nova turma`)
+    res.status(500).json({ erro: "Erro ao criar nova turma" });
   }
 })
 
