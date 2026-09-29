@@ -11,7 +11,7 @@ async function formatar(row) {
     _id: row.id,
     id: row.id,
     nome: row.nome,
-    docentes: row.docentes,
+    docentes: row.docente,
   };
 }
 
@@ -45,7 +45,6 @@ const turmas = {
       'SELECT * FROM turmas WHERE id = ?',
       [id]
     );
-
     return formatar(row);
   },
 

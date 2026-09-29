@@ -160,26 +160,37 @@ export default function Turmas() {
     ===================================================== */
 
     function getUsuariosDaTurma(turma) {
+        const turmaId = getId(turma);
 
-        /*
-         * Se sua tabela turmas possui apenas:
-         *
-         * id
-         * nome
-         * docente
-         *
-         * então, neste momento, o único usuário
-         * diretamente relacionado à turma é o docente.
-         */
-
-        const docente = encontrarDocente(turma);
-
-        if (!docente) {
+        if (turmaId === null || turmaId === undefined) {
             return [];
         }
 
-        return [docente];
+        return usuarios.filter((usuario) => {
+            const usuarioTurma = usuario?.turma;
+
+            if (!usuarioTurma) {
+                return false;
+            }
+
+            // Caso usuario.turma seja um objeto:
+            if (typeof usuarioTurma === "object") {
+                const usuarioTurmaId =
+                    usuarioTurma?.id ??
+                    usuarioTurma?._id ??
+                    null;
+
+                return (
+                    usuarioTurmaId !== null &&
+                    String(usuarioTurmaId) === String(turmaId)
+                );
+            }
+
+            // Caso usuario.turma seja diretamente o ID:
+            return String(usuarioTurma) === String(turmaId);
+        });
     }
+
 
     /* =====================================================
        BUSCA
@@ -281,18 +292,7 @@ export default function Turmas() {
 
                                 <div className="turma-user-avatar">
 
-                                    {usuario?.foto ? (
-
-                                        <img
-                                            src={usuario.foto}
-                                            alt={nome}
-                                        />
-
-                                    ) : (
-
-                                        <i className="bi bi-person-fill"></i>
-
-                                    )}
+                                    <i className="bi bi-person-fill"></i>
 
                                 </div>
 
@@ -367,15 +367,7 @@ export default function Turmas() {
                             </h2>
 
                             <span>
-
-                                Docente:{" "}
-
-                                {docente
-                                    ? getNomeUsuario(
-                                          docente
-                                      )
-                                    : "-"}
-
+                                Docente: {turma.docentes}
                             </span>
 
                         </div>

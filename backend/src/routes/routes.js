@@ -157,6 +157,8 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
       });
     }
 
+    console.log(req.body)
+
     const novoUsuario = await Usuario.create({
       nome,
       email,

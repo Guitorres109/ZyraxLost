@@ -7,10 +7,18 @@ const titulos = require('../json/titulos.json');
 const Sessao = require('./sessao');
 const turma = require("./turma")
 
-function formatarUsuario(row, social = false) {
+async function getTurmaId(turma_id) {
+  if (!turma_id) return null;
+
+  const turmaUser = await turma.findById(turma_id);
+
+  return turmaUser;
+}
+
+async function formatarUsuario(row, social = false) {
   if (!row) return null;
-  const turmaId = row.turma_id
-  const turma_user = turma.findById(turmaId);
+
+  const turmaUser = await getTurmaId(row.turma_id);
 
   if (!social) {
     return {
@@ -19,7 +27,7 @@ function formatarUsuario(row, social = false) {
       nome: row.nome,
       email: row.email,
       username: row.username,
-      turma: turma_user,
+      turma: turmaUser,
       perfil: row.perfil,
       coins: row.coins,
       titulo: row.titulo,
@@ -34,12 +42,13 @@ function formatarUsuario(row, social = false) {
     nome: row.nome,
     email: row.email,
     username: row.username,
-    turma: turma_user,
+    turma: turmaUser,
     coins: row.coins,
     titulo: row.titulo,
     foto: row.foto
   };
 }
+
 
 const Usuario = {
 
@@ -51,15 +60,10 @@ async findAll(social = false) {
     SELECT * FROM usuarios ORDER BY created_at DESC
   `);
 
-  if (!social) {
-    return rows.map((row) => formatarUsuario(row));
-  }
-
-  if (social) {
-    return rows.map((row) => formatarUsuario(row, true));
-  }
+  return Promise.all(
+    rows.map((row) => formatarUsuario(row, social))
+  );
 },
-
 
 // Buscar usuarios por email
 async findByEmail(email) {
@@ -82,7 +86,7 @@ async findByUsername(username, social = false) {
         nome,
         email,
         username,
-        turma,
+        turma_id,
         perfil,
         coins,
         titulo,
@@ -101,7 +105,7 @@ async findByUsername(username, social = false) {
     return null;
   }
 
-  return formatarUsuario(rows[0], social);
+  return await formatarUsuario(rows[0], social);
 },
 
 
@@ -116,7 +120,7 @@ async findById(id, social = false) {
         nome,
         username,
         email,
-        turma,
+        turma_id,
         perfil,
         coins,
         titulo,
@@ -135,11 +139,11 @@ async findById(id, social = false) {
   }
 
   if (!social) {
-    return formatarUsuario(row);
+    return await formatarUsuario(row);
   }
 
   if (social) {
-    return formatarUsuario(row, true);
+    return await formatarUsuario(row, true);
   }
 },
 
@@ -371,7 +375,7 @@ async definirTitulo(usuarioId) {
       const info = await run(
           `
           INSERT INTO usuarios
-          (nome, email, username, senha, turma, perfil)
+          (nome, email, username, senha, turma_id, perfil)
           VALUES (?, ?, ?, ?, ?, ?)
           `,
           [

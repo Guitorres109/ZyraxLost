@@ -749,7 +749,7 @@ function Perfil() {
 
                                 {usuario?.turma && (
                                     <p className="perfil-turma">
-                                        {usuario.turma}
+                                        {usuario.turma.nome}
                                     </p>
                                 )}
 

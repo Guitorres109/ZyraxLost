@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../services/api";
+import { API_URL, api } from "../services/api";
 import "../style/pages/Cadastro.css";
 
 function Cadastro() {
@@ -8,18 +8,72 @@ function Cadastro() {
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
-    const [username, setUsername] = useState("")
+    const [username, setUsername] = useState("");
     const [senha, setSenha] = useState("");
     const [confirmarSenha, setConfirmarSenha] = useState("");
+
     const [turma, setTurma] = useState("");
+    const [turmas, setTurmas] = useState([]);
 
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
 
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState("");
-    const [carregando, setCarregando] = useState(false);
 
+    const [carregando, setCarregando] = useState(false);
+    const [carregandoTurmas, setCarregandoTurmas] = useState(true);
+
+    /*
+     * Busca as turmas na API
+     */
+    useEffect(() => {
+        const buscarTurmas = async () => {
+            try {
+                setCarregandoTurmas(true);
+                setErro("");
+
+                const data = await api("GET", "/turmas");
+
+                /*
+                * Caso a API retorne diretamente:
+                *
+                * [
+                *     { id: 1, nome: "1º A" },
+                *     { id: 2, nome: "1º B" },
+                *     { id: 3, nome: "2º A" }
+                * ]
+                */
+
+                if (Array.isArray(data)) {
+                    setTurmas(data);
+                } else {
+                    setTurmas([]);
+                    setErro("A API retornou um formato inválido.");
+                }
+
+            } catch (error) {
+                console.error("Erro ao buscar turmas:", error);
+
+                setTurmas([]);
+
+                setErro(
+                    error.message ||
+                    "Não foi possível carregar as turmas."
+                );
+
+            } finally {
+                setCarregandoTurmas(false);
+            }
+        };
+
+        buscarTurmas();
+    }, []);
+
+
+    /*
+     * Cadastro
+     */
     async function fazerCadastro(e) {
         e.preventDefault();
 
@@ -28,11 +82,12 @@ function Cadastro() {
 
         const nomeLimpo = nome.trim();
         const emailLimpo = email.trim();
+        const usernameLimpo = username.trim();
 
         if (
             !nomeLimpo ||
             !emailLimpo ||
-            !username ||
+            !usernameLimpo ||
             !senha ||
             !confirmarSenha ||
             !turma
@@ -64,7 +119,7 @@ function Cadastro() {
                 body: JSON.stringify({
                     nome: nomeLimpo,
                     email: emailLimpo,
-                    username: username,
+                    username: usernameLimpo,
                     senha,
                     turma
                 })
@@ -87,8 +142,6 @@ function Cadastro() {
             setConfirmarSenha("");
             setTurma("");
 
-            // Aguarda um pouco para o usuário visualizar
-            // a mensagem de sucesso.
             setTimeout(() => {
                 navigate("/login", { replace: true });
             }, 1200);
@@ -111,14 +164,12 @@ function Cadastro() {
             <section className="cadastro-container">
 
                 <div className="cadastro-brand">
-
                     <div>
                         <img
                             src="/Zyrax-Lost-Logo-2.png"
                             alt="Zyrax Lost"
                         />
                     </div>
-
                 </div>
 
                 <p className="cadastro-description">
@@ -184,9 +235,11 @@ function Cadastro() {
 
                     </div>
 
+                    {/* USERNAME */}
+
                     <div className="cadastro-field">
 
-                        <label htmlFor="Username">
+                        <label htmlFor="username">
                             Username
                         </label>
 
@@ -197,7 +250,7 @@ function Cadastro() {
                                 type="text"
                                 placeholder="usuario123"
                                 value={username}
-                                onChange={(e) => setUsername  (e.target.value)}
+                                onChange={(e) => setUsername(e.target.value)}
                                 autoComplete="username"
                                 disabled={carregando}
                                 required
@@ -223,36 +276,20 @@ function Cadastro() {
                                 id="turma"
                                 value={turma}
                                 onChange={(e) => setTurma(e.target.value)}
-                                disabled={carregando}
+                                disabled={carregando || carregandoTurmas}
                                 required
                             >
                                 <option value="">
-                                    Selecione sua turma
+                                    {carregandoTurmas
+                                        ? "Carregando turmas..."
+                                        : "Selecione sua turma"}
                                 </option>
 
-                                <option value="1A">
-                                    1º A
-                                </option>
-
-                                <option value="1B">
-                                    1º B
-                                </option>
-
-                                <option value="2A">
-                                    2º A
-                                </option>
-
-                                <option value="2B">
-                                    2º B
-                                </option>
-
-                                <option value="3A">
-                                    3º A
-                                </option>
-
-                                <option value="3B">
-                                    3º B
-                                </option>
+                                {turmas.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.nome}
+                                    </option>
+                                ))}
                             </select>
 
                         </div>
@@ -299,6 +336,7 @@ function Cadastro() {
                                 }
                                 disabled={carregando}
                             >
+
                                 <i
                                     className={
                                         mostrarSenha
@@ -306,6 +344,7 @@ function Cadastro() {
                                             : "fa-solid fa-eye"
                                     }
                                 ></i>
+
                             </button>
 
                         </div>
@@ -356,6 +395,7 @@ function Cadastro() {
                                 }
                                 disabled={carregando}
                             >
+
                                 <i
                                     className={
                                         mostrarConfirmarSenha
@@ -363,6 +403,7 @@ function Cadastro() {
                                             : "fa-solid fa-eye"
                                     }
                                 ></i>
+
                             </button>
 
                         </div>
@@ -402,7 +443,7 @@ function Cadastro() {
                     <button
                         type="submit"
                         className="cadastro-button"
-                        disabled={carregando}
+                        disabled={carregando || carregandoTurmas}
                     >
 
                         {carregando ? (
