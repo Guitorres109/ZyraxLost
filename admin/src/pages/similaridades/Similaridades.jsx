@@ -6,10 +6,28 @@ export default function Similaridades() {
     const [similaridades, setSimilaridades] = useState([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
+    const [tokens, setTokens] = useState({});
 
     useEffect(() => {
         carregarSimilaridades();
     }, []);
+
+    useEffect(() => {
+        const carregarTokens = async () => {
+            const novosTokens = {};
+
+            for (const similaridade of similaridades) {
+                const id = similaridade.itemEncontrado.id;
+                novosTokens[id] = await getToken(id);
+            }
+
+            setTokens(novosTokens);
+        };
+
+        if (similaridades.length > 0) {
+            carregarTokens();
+        }
+    }, [similaridades]);
 
     async function carregarSimilaridades() {
         try {
@@ -78,6 +96,11 @@ export default function Similaridades() {
                 }}
             />
         );
+    }
+
+    async function getToken(id){
+        const data = await api("GET", `/itens-encontrados/retirar/token/${id}`)
+        return data.item_token
     }
 
     function SimilaridadeBadge({ valor }) {
@@ -239,6 +262,9 @@ export default function Similaridades() {
                     {similaridades.map((similaridade, index) => {
                         const perdido = similaridade.itemPerdido;
                         const encontrado = similaridade.itemEncontrado;
+                        const token = tokens[encontrado.id];
+                        console.log(token)
+
 
                         return (
                             <article
@@ -283,40 +309,48 @@ export default function Similaridades() {
                                         icon="bi bi-check-circle-fill"
                                     />
                                 </div>
+                                <div>
+                                    {(token) &&
+                                        <div className="token-container">
+                                            <p>Token de retirada</p>
+                                            <h2>{token}</h2>
+                                        </div>
+                                    }
+                                    <div className="similaridade-detalhes">
+                                        <div>
+                                            <i className="bi bi-card-heading"></i>
+                                            <span>
+                                                <strong>Título:</strong>{" "}
+                                                {similaridade.titulo}%
+                                            </span>
+                                        </div>
 
-                                <div className="similaridade-detalhes">
-                                    <div>
-                                        <i className="bi bi-card-heading"></i>
-                                        <span>
-                                            <strong>Título:</strong>{" "}
-                                            {similaridade.titulo}%
-                                        </span>
-                                    </div>
+                                        <div>
+                                            <i className="bi bi-body-text"></i>
+                                            <span>
+                                                <strong>Descrição:</strong>{" "}
+                                                {similaridade.descricao}%
+                                            </span>
+                                        </div>
 
-                                    <div>
-                                        <i className="bi bi-body-text"></i>
-                                        <span>
-                                            <strong>Descrição:</strong>{" "}
-                                            {similaridade.descricao}%
-                                        </span>
-                                    </div>
+                                        <div>
+                                            <i className="bi bi-geo-alt-fill item-info-icon"></i>
+                                            <span>
+                                                <strong>Local:</strong>{" "}
+                                                {similaridade.local}%
+                                            </span>
+                                        </div>
 
-                                    <div>
-                                        <i className="bi bi-geo-alt-fill item-info-icon"></i>
-                                        <span>
-                                            <strong>Local:</strong>{" "}
-                                            {similaridade.local}%
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <i className="bi bi-calendar-event-fill item-info-icon"></i>
-                                        <span>
-                                            <strong>Data:</strong>{" "}
-                                            {similaridade.data}%
-                                        </span>
+                                        <div>
+                                            <i className="bi bi-calendar-event-fill item-info-icon"></i>
+                                            <span>
+                                                <strong>Data:</strong>{" "}
+                                                {similaridade.data}%
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
+
                             </article>
                         );
                     })}

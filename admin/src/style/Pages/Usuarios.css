@@ -306,7 +306,7 @@
    PERFIL — ATENDENTE
 ========================================================= */
 
-.usuarios-page .badge.atendente {
+.usuarios-page .badge.usuario {
     background: rgba(0, 174, 255, 0.10);
 
     color: var(--secondary-light);
@@ -616,7 +616,7 @@
 
 /* Barra superior */
 
-.usuarios-section-title::before {
+/* .usuarios-section-title::before {
     content: "";
 
     position: absolute;
@@ -634,7 +634,7 @@
         var(--primary),
         var(--wine)
     );
-}
+} */
 
 /* ===================================================
    ÍCONE

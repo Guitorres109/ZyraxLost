@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { api } from "../../services/api";
+import { api, API_URL } from "../../services/api";
 import "../../style/Pages/Retirada.css";
 
 export default function Retirada() {
@@ -660,7 +660,7 @@ export default function Retirada() {
 
                                 <img
                                     src={
-                                        `${import.meta.env.VITE_API_URL}/${item.foto}`
+                                        `${API_URL}/uploads/${item.foto}`
                                     }
                                     alt={item.titulo}
                                 />

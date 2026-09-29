@@ -5,9 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const titulos = require('../json/titulos.json');
 const Sessao = require('./sessao');
+const turma = require("./turma")
 
 function formatarUsuario(row, social = false) {
   if (!row) return null;
+  const turmaId = row.turma_id
+  const turma_user = turma.findById(turmaId);
 
   if (!social) {
     return {
@@ -16,7 +19,7 @@ function formatarUsuario(row, social = false) {
       nome: row.nome,
       email: row.email,
       username: row.username,
-      turma: row.turma,
+      turma: turma_user,
       perfil: row.perfil,
       coins: row.coins,
       titulo: row.titulo,

@@ -22,17 +22,30 @@
        IDENTIDADE PRINCIPAL
     ================================= */
 
-    --primary: #7c5cff;
-    --primary-light: #9b82ff;
-    --primary-soft: #b5a5ff;
+    --primary: #8b73ff;
+
+    --primary-light: #a694ff;
+
+    --primary-soft: #c0b5ff;
 
     --secondary: #00aeff;
+
     --secondary-light: #46b9ff;
 
 
-    /* ================================
-       FUNDO
-    ================================= */
+    --wine: #632b3b;
+
+    --wine-dark: #351b1b;
+
+
+    --gold: #d4aa52;
+
+    --gold-light: #e2c98e;
+
+    --gold-strong: #f0dba8;
+
+    --gold-hover: #d7b873;
+
 
     --bg: #0d0f14;
 
@@ -40,16 +53,6 @@
 
     --background-color: #0d0f14;
 
-
-    /* ================================
-       CARDS
-    ================================= */
-
-    --card:
-        rgba(18, 20, 27, 0.90);
-
-    --card-hover:
-        rgba(24, 26, 35, 0.95);
 
     --sidebar:
         linear-gradient(
@@ -59,11 +62,14 @@
         );
 
 
-    /* ================================
-       TEXTOS
-    ================================= */
+    --card:
+        rgba(18, 20, 27, 0.90);
 
-    --text: #ffffff;
+    --card-hover:
+        rgba(24, 26, 35, 0.95);
+
+
+    --text: #f7f7f8;
 
     --text-soft:
         rgba(255, 255, 255, 0.72);
@@ -74,14 +80,9 @@
     --text-faint:
         rgba(255, 255, 255, 0.28);
 
-    --white: #ffffff;
 
     --gray: #171922;
 
-
-    /* ================================
-       BORDAS
-    ================================= */
 
     --border:
         rgba(255, 255, 255, 0.08);
@@ -93,10 +94,6 @@
         rgba(124, 92, 255, 0.30);
 
 
-    /* ================================
-       GRADIENTES
-    ================================= */
-
     --bg-gradient-stop-1:
         rgba(124, 92, 255, 0.10);
 
@@ -104,18 +101,14 @@
         rgba(0, 174, 255, 0.07);
 
 
-    /* ================================
-       SOMBRAS
-    ================================= */
-
     --shadow-sm:
-        0 8px 25px rgba(0, 0, 0, 0.12);
+        0 8px 25px rgba(0, 0, 0, 0.20);
 
     --shadow-md:
-        0 15px 40px rgba(0, 0, 0, 0.18);
+        0 15px 40px rgba(0, 0, 0, 0.30);
 
     --shadow-lg:
-        0 25px 70px rgba(0, 0, 0, 0.30);
+        0 25px 70px rgba(0, 0, 0, 0.45);
 
 
     /* ================================
@@ -171,7 +164,7 @@
    TEMA ESCURO
 ========================================================= */
 
-[data-theme="dark"] {
+/* [data-theme="dark"] {
 
     --primary: #8b73ff;
 
@@ -260,12 +253,8 @@
 
     --shadow-lg:
         0 25px 70px rgba(0, 0, 0, 0.45);
-}
+} */
 
-
-/* =========================================================
-   HTML
-========================================================= */
 
 html {
     min-height: 100%;
@@ -273,6 +262,10 @@ html {
     scroll-behavior: smooth;
 
     background: var(--bg);
+}
+
+@view-transition {
+  navigation: auto;
 }
 
 
@@ -535,6 +528,7 @@ footer {
     width: 100%;
 
     min-height: 44px;
+    height: auto;
 
     padding: 11px 18px;
 

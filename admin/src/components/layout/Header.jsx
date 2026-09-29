@@ -43,6 +43,9 @@ function Header() {
             title: `${s}, ${nomeUsuario}!`,
             subtitle:
                 "Bem-vindo ao sistema de gerenciamento da plataforma Zyrax Lost",
+            btn_title: "Cadastrar Retirada",
+            btn_href: "/retirada",
+            btn_icon: "bi bi-shield-fill-check"
         },
 
         {
@@ -84,7 +87,16 @@ function Header() {
             path: "/turmas",
             title: "Turmas",
             subtitle:
-                "Visualize e cadastre as turmas disponiveis no sistema",
+                "Visualize as turmas disponiveis no sistema",
+            btn_title: "Nova Turma",
+            btn_href: "/turmas/cadastrar"
+        },
+
+        {
+            path: "/turmas/cadastrar",
+            title: "Cadastrar nova Turma",
+            subtitle:
+                "Cadastre novas turmas disponiveis no sistema",
         },
         
         {
@@ -124,7 +136,6 @@ function Header() {
                         <Link to={route.btn_href}><i className={route.btn_icon || "bi bi-plus-lg"}></i> {route.btn_title}</Link>
                     </button>
             }
-            <ThemeToggle />
             </div>
         </header>
     );

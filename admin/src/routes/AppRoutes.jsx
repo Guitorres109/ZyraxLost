@@ -17,6 +17,7 @@ import Painel_de_controle from "../pages/painel-de-controle/Painel";
 import Usuarios from "../pages/usuarios/Usuarios";
 import Similaridades from "../pages/similaridades/Similaridades";
 import Turmas from "../pages/turmas/Turmas";
+import novaTurma from "../pages/turmas/novaTurma";
 import Locais from "../pages/locais/Locais";
 
 function AppRoutes() {
@@ -99,6 +100,16 @@ function AppRoutes() {
               </RoleRoute>
             }
           />
+
+          <Route
+            path="turmas/cadastrar"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <novaTurma/>
+              </RoleRoute>
+            }
+          />
+
           <Route
             path="locais"
             element={

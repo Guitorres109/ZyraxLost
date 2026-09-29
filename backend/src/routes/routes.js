@@ -13,7 +13,8 @@ const backup = require('../services/backupService');
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 const { unslugify } = require('../utils/slugify');
 const filtro = require('../middlewares/filtro')
-const { limiter } = require('../utils/limiters')
+const { limiter } = require('../utils/limiters');
+const turmas = require('../models/turma');
 
 const router = express.Router();
 
@@ -667,5 +668,26 @@ router.delete("/itens-devolvidos/:id", limiter, auth, async (req, res) => {
     res.status(500).json({ erro: "Erro ao deletar item devolvido" });
   }
 });
+
+router.get("/turmas", limiter, async (req, res) => {
+  try{
+    res.json(turmas.findAll())
+  }catch(e){
+    console.error(e)
+    logError(`Erro ao fornecer turmas`)
+    res.status(500).json({ erro: "Erro ao fornecer turmas" });
+  }
+})
+
+router.get("/turmas/:id", limiter, async (req, res) => {
+  try{
+    const id = req.params.id
+    res.json(turmas.findById(id))
+  }catch(e){
+    console.error(e)
+    logError(`Erro ao fornecer turmas por id`)
+    res.status(500).json({ erro: "Erro ao fornecer turmas" });
+  }
+})
 
 module.exports = router
