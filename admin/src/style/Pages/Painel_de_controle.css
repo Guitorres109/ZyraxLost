@@ -3,6 +3,7 @@
     min-height: 100%;
     padding: 30px;
     box-sizing: border-box;
+    animation: itemFadeUp .4s ease;
 }
 
 .painel-header {
