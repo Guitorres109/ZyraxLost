@@ -6,6 +6,7 @@ const path = require('path');
 const titulos = require('../json/titulos.json');
 const Sessao = require('./sessao');
 const turma = require("./turma")
+const sessao = require("./sessao")
 
 async function getTurmaId(turma_id) {
   if (!turma_id) return null;
@@ -478,8 +479,8 @@ async definirTitulo(usuarioId) {
   //Deletar usuarios
   async delete(id) {
     await ready;
-    const usuarioExcluido = await this.findById(id);
     const info = run('DELETE FROM usuarios WHERE id = ?', [id]);
+    sessao.excluirDoUsuario(id)
     return info.changes > 0;
   },
 };

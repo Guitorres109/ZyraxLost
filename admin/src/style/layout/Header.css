@@ -12,7 +12,7 @@
 
     padding: 28px 30px 27px;
 
-    background:
+    /* background:
         radial-gradient(
             circle at 100% 0%,
             rgba(124, 92, 255, 0.10),
@@ -23,7 +23,7 @@
             rgba(0, 174, 255, 0.055),
             transparent 30%
         ),
-        rgba(13, 15, 20, 0.92);
+        rgba(13, 15, 20, 0.92); */
 
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 

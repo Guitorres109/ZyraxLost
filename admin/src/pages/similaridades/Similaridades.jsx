@@ -263,8 +263,6 @@ export default function Similaridades() {
                         const perdido = similaridade.itemPerdido;
                         const encontrado = similaridade.itemEncontrado;
                         const token = tokens[encontrado.id];
-                        console.log(token)
-
 
                         return (
                             <article

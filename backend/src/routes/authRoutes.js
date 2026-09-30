@@ -185,7 +185,7 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
 
     if (usuario.perfil != "Administrador") {
       logWarn(
-        `Tentativa de Login do usuario do sistema ${usuario.nome}`
+        `Tentativa de Login do usuario do sistema ${usuario.nome} no sistema de ADM`
       );
 
       return res.status(401).json({
