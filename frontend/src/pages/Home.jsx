@@ -225,7 +225,7 @@ function Home() {
 
     const h = new Date().getHours();
     const s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-    const saudacao = `${s}, ${usuarioLogado?.nome || "usuário"}.`
+    const saudacao = `${s}, ${usuarioLogado?.nome || "usuário"}`
 
     return (
         <>
@@ -276,6 +276,12 @@ function Home() {
                             <p>
                                 {`${saudacao} Bem-vindo ao Zyrax Lost! Encontre e devolva itens perdidos com facilidade.`}
                             </p>
+
+                             {!usuarioLogado && (
+                                <p>
+                                    Faça Login ou cadastre-se para publicar ou retirar itens.
+                                </p>
+                            )}
                         </div>
                         <Link className="Link" to={"/publicar"} title="Publicar um item">
                             <button className="new-post-button">

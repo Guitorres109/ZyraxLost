@@ -191,7 +191,7 @@ export default function Similaridades() {
                                 <strong>{item.pessoa_perdeu.nome}</strong>
                                 <span>
                                     {item.pessoa_perdeu.turma
-                                        ? `Turma ${item.pessoa_perdeu.turma}`
+                                        ? `${item.pessoa_perdeu.turma.nome} | ${item.pessoa_perdeu.turma.docentes}`
                                         : item.pessoa_perdeu.username}
                                 </span>
                             </div>
@@ -208,7 +208,7 @@ export default function Similaridades() {
                                 <strong>{item.pessoa_encontrou.nome}</strong>
                                 <span>
                                     {item.pessoa_encontrou.turma
-                                        ? `Turma ${item.pessoa_encontrou.turma}`
+                                        ? `${item.pessoa_encontrou.turma.nome} | ${item.pessoa_encontrou.turma.docentes}`
                                         : item.pessoa_encontrou.username}
                                 </span>
                             </div>

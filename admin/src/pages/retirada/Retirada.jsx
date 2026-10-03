@@ -4,11 +4,17 @@ import { Link } from "react-router-dom";
 import { api, API_URL } from "../../services/api";
 import "../../style/Pages/Retirada.css";
 
+function getUsuarioId(usuario) {
+  return usuario?.id ?? usuario?._id ?? null;
+}
+
 export default function Retirada() {
 
     const [token, setToken] = useState("");
 
     const [item, setItem] = useState(null);
+    const [Usuarios, setUsuarios] = useState([]);
+    const [pessoaRetirouId, setPessoaRetirouId] = useState("");
 
     const [loading, setLoading] = useState(false);
     const [retirando, setRetirando] = useState(false);
@@ -119,6 +125,41 @@ export default function Retirada() {
         }
     }
 
+    async function lerQrDaImagem(event) {
+        const arquivo = event.target.files?.[0];
+
+        if (!arquivo) {
+            return;
+        }
+
+        setErro("");
+        setLoading(true);
+
+        try {
+            const { Html5Qrcode } = await import("html5-qrcode");
+
+            const scanner = new Html5Qrcode("retirada-reader-imagem");
+
+            const texto = await scanner.scanFile(arquivo, true);
+
+            await scanner.clear();
+
+            await processarCodigo(texto);
+
+        } catch (error) {
+            console.error("Erro ao ler QR Code da imagem:", error);
+
+            setErro(
+                "Não foi possível encontrar um QR Code válido nessa imagem."
+            );
+
+            setLoading(false);
+        }
+
+        // Permite selecionar a mesma imagem novamente
+        event.target.value = "";
+    }
+
     /* =====================================================
        FECHAR SCANNER
     ===================================================== */
@@ -136,6 +177,8 @@ export default function Retirada() {
 
     useEffect(() => {
 
+        loadUsuarios();
+
         return () => {
 
             if (scannerInstance.current) {
@@ -149,6 +192,25 @@ export default function Retirada() {
         };
 
     }, []);
+
+    async function loadUsuarios() {
+        try {
+    
+          const data = await api("GET", "/usuarios");
+    
+          setUsuarios(Array.isArray(data) ? data : []);
+        } catch (err) {
+          console.error("Erro ao carregar usuários:", err);
+    
+          setUsuarios([]);
+    
+          addToast({
+            type: "error",
+            title: "Erro",
+            message: "Não foi possível carregar os usuários.",
+          });
+        }
+      }
 
     /* =====================================================
        PROCESSAR QR / TOKEN
@@ -307,11 +369,31 @@ export default function Retirada() {
              * Pessoa que encontrou.
              */
 
-            const pessoaEncontrouId =
-                item.pessoa_encontrou?.id ??
-                item.pessoa_encontrou?._id ??
-                item.pessoa_encontrou_id ??
-                null;
+            const pessoaEncontrou =
+                item.pessoa_encontrou?.nome ??
+
+            console.log(item)
+
+            console.table(
+                {
+                    item_perdido_id: itemPerdidoId,
+
+                    item_encontrado_id:
+                        itemEncontradoId,
+
+                    pessoa_retirou_id:
+                        pessoaRetirouId,
+
+                    pessoa_perdeu_id:
+                        pessoaPerdeuId,
+
+                    pessoa_encontrou:
+                        pessoaEncontrou,
+
+                    observacao:
+                        "Retirada realizada mediante validação do QR Code/token."
+                }
+            )
 
             await api(
                 "POST",
@@ -322,14 +404,14 @@ export default function Retirada() {
                     item_encontrado_id:
                         itemEncontradoId,
 
+                    pessoa_retirou_id:
+                        pessoaRetirouId,
+
                     pessoa_perdeu_id:
                         pessoaPerdeuId,
 
-                    pessoa_encontrou_id:
-                        pessoaEncontrouId,
-
-                    data_devolucao:
-                        new Date().toISOString(),
+                    pessoa_encontrou:
+                        pessoaEncontrou,
 
                     observacao:
                         "Retirada realizada mediante validação do QR Code/token."
@@ -509,15 +591,40 @@ export default function Retirada() {
 
                     {!scannerAberto ? (
 
-                        <button
-                            type="button"
-                            className="retirada-confirmar-btn"
-                            onClick={abrirScanner}
-                        >
-                            <i className="bi bi-camera-fill"></i>
+                        <div className="retirada-opcoes-scanner">
 
-                            Ler QR Code
-                        </button>
+                            <button
+                                type="button"
+                                className="retirada-confirmar-btn"
+                                onClick={abrirScanner}
+                            >
+                                <i className="bi bi-camera-fill"></i>
+                                Usar câmera
+                            </button>
+
+                            <label
+                                htmlFor="qr-imagem"
+                                className="retirada-imagem-btn"
+                            >
+                                <i className="bi bi-image-fill"></i>
+                                Ler imagem
+                            </label>
+
+                            <input
+                                id="qr-imagem"
+                                type="file"
+                                accept="image/*"
+                                onChange={lerQrDaImagem}
+                                hidden
+                            />
+
+                            {/* Container usado pelo html5-qrcode para ler a imagem */}
+                            <div
+                                id="retirada-reader-imagem"
+                                style={{ display: "none" }}
+                            ></div>
+
+                        </div>
 
                     ) : (
 
@@ -597,6 +704,7 @@ export default function Retirada() {
                                 onChange={(event) =>
                                     setToken(event.target.value)
                                 }
+                                maxLength={6}
                                 placeholder="Digite o token de retirada"
                                 autoComplete="off"
                             />
@@ -749,32 +857,60 @@ export default function Retirada() {
 
                         </div>
 
-                        <button
-                            type="button"
-                            className="retirada-confirmar-btn"
-                            onClick={confirmarRetirada}
-                            disabled={retirando}
-                        >
+                        <div className="retirada-confirmar">
+                            <div className="select-group">
+                                <label htmlFor="pessoa_retirou_id">
+                                    Adicione o usuário que irá retirar o item
+                                </label>
 
-                            {retirando ? (
+                                <select
+                                    name="pessoa_retirou_id"
+                                    id="pessoa_retirou_id"
+                                    value={pessoaRetirouId}
+                                    onChange={(e) => setPessoaRetirouId(e.target.value)}
+                                >
+                                    <option value="">
+                                        Selecione a pessoa que retirou o item
+                                    </option>
 
-                                <>
-                                    <span className="retirada-button-spinner"></span>
+                                    {Usuarios.map((usuario) => (
+                                        <option
+                                            key={usuario.id}
+                                            value={usuario.id}
+                                        >
+                                            {usuario.nome}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
 
-                                    Registrando retirada...
-                                </>
+                            <button
+                                type="button"
+                                className="retirada-confirmar-btn"
+                                onClick={confirmarRetirada}
+                                disabled={retirando}
+                            >
 
-                            ) : (
+                                {retirando ? (
 
-                                <>
-                                    <i className="bi bi-check-circle-fill"></i>
+                                    <>
+                                        <span className="retirada-button-spinner"></span>
 
-                                    Confirmar retirada
-                                </>
+                                        Registrando retirada...
+                                    </>
 
-                            )}
+                                ) : (
 
-                        </button>
+                                    <>
+                                        <i className="bi bi-check-circle-fill"></i>
+
+                                        Confirmar retirada
+                                    </>
+
+                                )}
+
+                            </button>
+                        </div>
 
                     </div>
 

@@ -76,6 +76,15 @@ async findByEmail(email) {
   );
 },
 
+async findByName(name) {
+  await ready;
+
+  return get(
+    'SELECT * FROM usuarios WHERE nome = ?',
+    [name.toLowerCase().trim()]
+  );
+},
+
 
 async findByUsername(username, social = false) {
   await ready;

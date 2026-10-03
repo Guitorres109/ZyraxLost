@@ -63,19 +63,20 @@ const itemDevolvido = {
   // ---------------------
   // CREATE
   // ---------------------
-  async create({ item_perdido_id, item_encontrado_id, pessoa_perdeu_id, pessoa_encontrou_id, data_devolucao, observacao }) {
+  async create({ item_perdido_id, item_encontrado_id, pessoa_retirou_id, pessoa_perdeu_id, pessoa_encontrou_id,  observacao }) {
     await ready;
 
     const info = run(
       `INSERT INTO itens_devolvidos
-      (item_perdido_id, item_encontrado_id, pessoa_perdeu, pessoa_encontrou, data_devolucao, observacao)
-      VALUES (?, ?, ?, ?, ?, ?)`,
+      (item_perdido_id, item_encontrado_id, pessoa_retirou_id, pessoa_perdeu_id, pessoa_encontrou_id, data_devolucao, observacao)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         item_perdido_id,
         item_encontrado_id,
+        pessoa_retirou_id,
         pessoa_perdeu_id,
         pessoa_encontrou_id,
-        data_devolucao,
+        new Date().toISOString(),
         observacao
       ]
     );
@@ -87,12 +88,12 @@ const itemDevolvido = {
 
     run(
       `UPDATE itens_encontrados SET devolvido = ? WHERE id = ? `,
-      [1 , item_perdido_id]
+      [1 , item_encontrado_id]
     )
 
     const id = info.lastInsertRowid;
 
-    return this.findById(id);
+    return this.findById("O item foi devolvido com sucesso!");
   },
 
 

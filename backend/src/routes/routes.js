@@ -397,10 +397,7 @@ router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
         error: 'Este item não existe ou ainda não possui um token de retirada'
       });
     }
-    const qrData = {
-      usuarioId: req.usuario.id,
-      token: item_token
-    };
+    const qrData = { token: item_token };
 
     const qrBuffer = await QRCode.toBuffer(
       JSON.stringify(qrData)
@@ -605,6 +602,12 @@ router.get('/itens-devolvidos/:id', limiter, async (req, res) => {
 
 router.post("/itens-devolvidos", limiter, filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
+
+    req.body.pessoa_encontrou_id = Usuario.findByName(req.body.pessoa_encontrou)?.id
+    console.log(req.body.pessoa_encontrou_id)
+
+    if (req.body.pessoa_retirou_id != req.body.pessoa_perdeu_id) return res.status(403).json({ erro: "Apenas a pessoa que perdeu o item pode retirá-lo" })
+    
     const item = await itemDevolvido.create({
       ...req.body,
     });
