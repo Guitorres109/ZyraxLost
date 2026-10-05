@@ -63,8 +63,12 @@ const itemDevolvido = {
   // ---------------------
   // CREATE
   // ---------------------
-  async create({ item_perdido_id, item_encontrado_id, pessoa_retirou_id, pessoa_perdeu_id, pessoa_encontrou_id,  observacao }) {
+  async create({ item_perdido_id, item_encontrado_id, pessoa_retirou_id, pessoa_perdeu_username, pessoa_encontrou_id,  observacao }) {
     await ready;
+
+    const pessoa_perdeu = await Usuario.findByUsername(pessoa_perdeu_username)
+    const pessoa_perdeu_id = pessoa_perdeu.id
+    console.log(pessoa_perdeu_id)
 
     const info = run(
       `INSERT INTO itens_devolvidos
@@ -93,7 +97,7 @@ const itemDevolvido = {
 
     const id = info.lastInsertRowid;
 
-    return this.findById("O item foi devolvido com sucesso!");
+    return this.findById(id)
   },
 
 

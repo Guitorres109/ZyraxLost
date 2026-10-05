@@ -372,7 +372,6 @@ function normalizarTexto(texto) {
 }
 
 function contemPalavrao(texto) {
-    console.log(texto)
     if (typeof texto !== "string" || !texto.trim()) {
         return false
     }

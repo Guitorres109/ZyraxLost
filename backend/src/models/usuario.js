@@ -108,7 +108,7 @@ async findByUsername(username, social = false) {
     WHERE username = ?
     LIMIT 1
     `,
-    [username.trim().toLowerCase()]
+    [username.toLowerCase()]
   );
 
   if (!rows.length) {

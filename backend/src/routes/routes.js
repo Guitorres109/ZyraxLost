@@ -157,8 +157,6 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
       });
     }
 
-    console.log(req.body)
-
     const novoUsuario = await Usuario.create({
       nome,
       email,
@@ -368,7 +366,6 @@ router.get('/itens-encontrados/id/:id', async (req, res) => {
 
 router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
   try{
-    console.log(unslugify(req.params.nome))
     const item = await itemEncontrado.findByName(unslugify(req.params.nome));
     if (!item) {
       return res.status(404).json({ erro: 'Item não encontrado' });
@@ -600,30 +597,174 @@ router.get('/itens-devolvidos/:id', limiter, async (req, res) => {
   }
 })
 
-router.post("/itens-devolvidos", limiter, filtro(["titulo","descricao","local"]), async (req, res) => {
-  try {
+router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "local"]), async (req, res) => {
+    try {
+      console.log(req.body)
+      const {
+        token,
+        item_encontrado_id,
+        pessoa_retirou_id,
+        pessoa_encontrou,
+        observacao
+      } = req.body;
 
-    req.body.pessoa_encontrou_id = Usuario.findByName(req.body.pessoa_encontrou)?.id
-    console.log(req.body.pessoa_encontrou_id)
+      // =========================
+      // Validações iniciais
+      // =========================
 
-    if (req.body.pessoa_retirou_id != req.body.pessoa_perdeu_id) return res.status(403).json({ erro: "Apenas a pessoa que perdeu o item pode retirá-lo" })
-    
-    const item = await itemDevolvido.create({
-      ...req.body,
-    });
+      if (!token) {
+        return res.status(400).json({
+          erro: "Token não informado"
+        });
+      }
 
-    logInfo(`Um item perdido foi devolvido! ID: ${item._id}`)
+      if (!item_encontrado_id) {
+        return res.status(400).json({
+          erro: "item encontrado não informado"
+        });
+      }
 
-    res.status(201).json(item);
+      if (!req.pessoa_retirou_username) {
+        return res.status(400).json({
+          erro: "pessoa que retirou não informado"
+        });
+      }
 
-  } catch (e) {
-    console.error(e)
-    logError(`Erro na devolução dos itens`)
-    res.status(500).json({
-      erro: "Erro ao criar item devolvido",
-    });
+      // =========================
+      // Busca o item encontrado
+      // =========================
+
+      const token_item_Encontrado = await itemEncontrado.getToken(item_encontrado_id);
+
+      if (!token_item_Encontrado) {
+        return res.status(404).json({
+          erro: "Item encontrado não existe"
+        });
+      }
+
+      // =========================
+      // Validação do token
+      // =========================
+
+      /*
+       * Aqui você precisa comparar o token recebido
+       * com o token que foi gerado para esse item.
+       *
+       * Se o token estiver salvo no banco:
+       * 
+       */
+
+      if (token_item_Encontrado !== token) {
+        return res.status(403).json({
+          erro: "Token inválido"
+        });
+      }
+
+      // =========================
+      // Busca o item perdido relacionado
+      // =========================
+
+      const resultado =
+        await Similaridade.buscarItemPerdidoRelacionado(
+          item_encontrado_id
+        );
+
+
+      if (!resultado) {
+        return res.status(404).json({
+          erro: "Não foi encontrado um item perdido suficientemente semelhante"
+        });
+      }
+
+      const item_Perdido = resultado.itemPerdido;
+
+      // =========================
+      // Busca pessoa que encontrou
+      // =========================
+
+      const pessoaEncontrou =
+        await Usuario.findByUsername(pessoa_encontrou);
+
+      if (!pessoaEncontrou) {
+        return res.status(404).json({
+          erro: "Usuário que encontrou o item não existe"
+        });
+      }
+
+      // =========================
+      // Validação da pessoa que perdeu
+      // =========================
+
+      console.log(pessoa_retirou_id)
+
+      const pessoa_perdeu = await Usuario.findByUsername(req.pessoa_perdeu_username)
+      const pessoa_perdeu_id = pessoa_perdeu.id
+
+
+      console.log(pessoa_retirou_id, item_Perdido )
+
+      if (
+        String(pessoa_retirou_id) !==
+        String(pessoa_perdeu_id)
+      ) {
+        return res.status(403).json({
+          erro: "Apenas a pessoa que perdeu o item pode retirá-lo"
+        });
+      }
+
+
+      // =========================
+      // Cria devolução
+      // =========================
+
+      const item = await itemDevolvido.create({
+
+        item_perdido_id: item_Perdido.id,
+
+        item_encontrado_id: item_encontrado_id,
+
+        pessoa_retirou_id,
+
+        pessoa_perdeu_username: item_Perdido.pessoa_perdeu.username,
+
+        pessoa_encontrou_id: pessoaEncontrou.id,
+
+        observacao
+
+      });
+
+
+      logInfo(
+        `Um item perdido foi devolvido! ID: ${item.id}`
+      );
+
+
+      return res.status(201).json({
+        mensagem: "Item devolvido com sucesso",
+        itemDevolvido: item,
+
+        correspondencia: {
+          similaridade: Number(
+            (resultado.similaridade * 100).toFixed(2)
+          ),
+          itemPerdido: itemPerdido,
+          itemEncontrado: itemEncontrado
+        }
+      });
+
+
+    } catch (e) {
+
+      console.error(e);
+
+      logError(`Erro na devolução dos itens`);
+
+      return res.status(500).json({
+        erro: "Erro ao criar item devolvido"
+      });
+    }
   }
-});
+);
 
 router.put( "/itens-devolvidos/:id", limiter, auth, filtro(["titulo","descricao","local"]), async (req, res) => {
     try {

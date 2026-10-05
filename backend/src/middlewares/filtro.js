@@ -2,8 +2,6 @@ const { contemPalavrao } = require("../utils/filtro")
 
 function filtro(campos = []) {
     return (req, res, next) => {
-        console.log("BODY:", req.body)
-        console.log("CAMPOS:", campos)
         for (const campo of campos) {
             const valor = req.body?.[campo]
 

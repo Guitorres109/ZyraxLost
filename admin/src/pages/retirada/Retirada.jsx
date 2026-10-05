@@ -14,13 +14,14 @@ export default function Retirada() {
 
     const [item, setItem] = useState(null);
     const [Usuarios, setUsuarios] = useState([]);
-    const [pessoaRetirouId, setPessoaRetirouId] = useState("");
+    const [pessoaRetirouUsername, setpessoaRetirouUsername] = useState("");
 
     const [loading, setLoading] = useState(false);
     const [retirando, setRetirando] = useState(false);
 
     const [scannerAberto, setScannerAberto] = useState(false);
     const [confirmado, setConfirmado] = useState(false);
+    const [resultadoDevolucao, setResultadoDevolucao] = useState(null);
 
     const [erro, setErro] = useState("");
 
@@ -336,28 +337,24 @@ export default function Retirada() {
             return;
         }
 
+        if (!pessoaRetirouUsername) {
+            setErro("Selecione a pessoa que irá retirar o item.");
+            return;
+        }
+
         try {
 
             setRetirando(true);
-
             setErro("");
 
             const itemEncontradoId =
                 item.id ??
                 item._id;
 
-            /*
-             * Caso o item tenha vínculo com um item perdido.
-             */
-
             const itemPerdidoId =
                 item.item_perdido_id?.id ??
                 item.item_perdido_id ??
                 null;
-
-            /*
-             * Pessoa que perdeu o item.
-             */
 
             const pessoaPerdeuId =
                 item.pessoa_perdeu?.id ??
@@ -365,47 +362,25 @@ export default function Retirada() {
                 item.pessoa_perdeu_id ??
                 null;
 
-            /*
-             * Pessoa que encontrou.
-             */
-
             const pessoaEncontrou =
+                item.pessoa_encontrou?.username ??
                 item.pessoa_encontrou?.nome ??
+                item.pessoa_encontrou ??
+                "";
 
-            console.log(item)
-
-            console.table(
-                {
-                    item_perdido_id: itemPerdidoId,
-
-                    item_encontrado_id:
-                        itemEncontradoId,
-
-                    pessoa_retirou_id:
-                        pessoaRetirouId,
-
-                    pessoa_perdeu_id:
-                        pessoaPerdeuId,
-
-                    pessoa_encontrou:
-                        pessoaEncontrou,
-
-                    observacao:
-                        "Retirada realizada mediante validação do QR Code/token."
-                }
-            )
-
-            await api(
+            const resposta = await api(
                 "POST",
                 "/itens-devolvidos",
                 {
+                    token: token,
+
                     item_perdido_id: itemPerdidoId,
 
                     item_encontrado_id:
                         itemEncontradoId,
 
-                    pessoa_retirou_id:
-                        pessoaRetirouId,
+                    pessoa_retirou_username:
+                        pessoaRetirouUsername,
 
                     pessoa_perdeu_id:
                         pessoaPerdeuId,
@@ -417,6 +392,19 @@ export default function Retirada() {
                         "Retirada realizada mediante validação do QR Code/token."
                 }
             );
+
+            /*
+            * Guarda a resposta completa da API.
+            *
+            * Ela possui:
+            *
+            * resposta.itemDevolvido
+            * resposta.correspondencia.similaridade
+            * resposta.correspondencia.itemPerdido
+            * resposta.correspondencia.itemEncontrado
+            */
+
+            setResultadoDevolucao(resposta);
 
             setConfirmado(true);
 
@@ -438,6 +426,7 @@ export default function Retirada() {
         }
     }
 
+
     /* =====================================================
        RESET
     ===================================================== */
@@ -451,7 +440,12 @@ export default function Retirada() {
         setErro("");
 
         setConfirmado(false);
+
+        setResultadoDevolucao(null);
+
+        setpessoaRetirouUsername("");
     }
+
 
     /* =====================================================
        LOADING
@@ -484,7 +478,19 @@ export default function Retirada() {
        SUCESSO
     ===================================================== */
 
-    if (confirmado) {
+    if (confirmado && resultadoDevolucao) {
+
+        const correspondencia =
+            resultadoDevolucao.correspondencia;
+
+        const itemPerdido =
+            correspondencia?.itemPerdido;
+
+        const itemEncontrado =
+            correspondencia?.itemEncontrado;
+
+        const similaridade =
+            correspondencia?.similaridade ?? 0;
 
         return (
             <main className="retirada">
@@ -498,17 +504,19 @@ export default function Retirada() {
                         </span>
 
                         <h1>
-                            Retirada registrada
+                            Devolução concluída
                         </h1>
 
                         <p>
-                            O item foi retirado e a devolução
-                            foi registrada no sistema.
+                            A retirada foi registrada com sucesso.
                         </p>
 
                     </header>
 
+
                     <div className="retirada-card retirada-sucesso">
+
+                        {/* ÍCONE DE SUCESSO */}
 
                         <div className="retirada-sucesso-icon">
 
@@ -516,38 +524,103 @@ export default function Retirada() {
 
                         </div>
 
+
                         <h2>
-                            Retirada concluída!
+                            Item devolvido com sucesso!
                         </h2>
 
                         <p>
-                            O item foi marcado como devolvido.
+                            A pessoa responsável retirou o item
+                            e a devolução foi registrada no sistema.
                         </p>
 
-                        <section className="retirada-item">
 
-                            <div className="retirada-item-header">
+                        {/* =================================================
+                        CORRESPONDÊNCIA
+                        ================================================= */}
 
-                                <span>
-                                    Item
-                                </span>
+                        <section className="retirada-correspondencia">
 
-                                <h2>
-                                    {item?.titulo}
-                                </h2>
+                            <div className="retirada-correspondencia-header">
+
+                                <i className="bi bi-stars"></i>
+
+                                <div>
+
+                                    <span>
+                                        Correspondência encontrada
+                                    </span>
+
+                                    <h3>
+                                        Item perdido relacionado
+                                    </h3>
+
+                                </div>
 
                             </div>
 
+
+                            <div className="retirada-similaridade">
+
+                                <div>
+
+                                    <span>
+                                        Similaridade
+                                    </span>
+
+                                    <strong>
+                                        {similaridade}%
+                                    </strong>
+
+                                </div>
+
+                                <div className="retirada-similaridade-barra">
+
+                                    <div
+                                        style={{
+                                            width: `${similaridade}%`
+                                        }}
+                                    ></div>
+
+                                </div>
+
+                            </div>
+
+
                         </section>
+
+
+                        {/* =================================================
+                        STATUS
+                        ================================================= */}
+
+                        <div className="retirada-confirmacao-check">
+
+                            <i className="bi bi-shield-check"></i>
+
+                            <span>
+                                A devolução foi registrada e o item
+                                encontrado foi associado ao item perdido
+                                através da função de similaridade.
+                            </span>
+
+                        </div>
+
+
+                        {/* =================================================
+                        NOVA RETIRADA
+                        ================================================= */}
 
                         <button
                             type="button"
                             className="retirada-confirmar-btn"
                             onClick={novaRetirada}
                         >
+
                             <i className="bi bi-arrow-repeat"></i>
 
                             Nova retirada
+
                         </button>
 
                     </div>
@@ -557,6 +630,7 @@ export default function Retirada() {
             </main>
         );
     }
+
 
     /* =====================================================
        RENDER
@@ -866,8 +940,8 @@ export default function Retirada() {
                                 <select
                                     name="pessoa_retirou_id"
                                     id="pessoa_retirou_id"
-                                    value={pessoaRetirouId}
-                                    onChange={(e) => setPessoaRetirouId(e.target.value)}
+                                    value={pessoaRetirouUsername}
+                                    onChange={(e) => setpessoaRetirouUsername(e.target.value)}
                                 >
                                     <option value="">
                                         Selecione a pessoa que retirou o item
@@ -875,8 +949,8 @@ export default function Retirada() {
 
                                     {Usuarios.map((usuario) => (
                                         <option
-                                            key={usuario.id}
-                                            value={usuario.id}
+                                            key={usuario.username}
+                                            value={usuario.username}
                                         >
                                             {usuario.nome}
                                         </option>
