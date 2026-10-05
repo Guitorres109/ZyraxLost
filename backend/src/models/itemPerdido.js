@@ -17,7 +17,7 @@ async function formatar(row) {
     titulo: row.titulo,
     categoria: row.categoria,
     descricao:  row.descricao,
-    local: row.local,
+    localizacao: row.local,
     data_perda: row.data_perda,
     foto: row.foto,
     createdAt: row.created_at,
@@ -73,11 +73,11 @@ const itemPerdido = {
   // ---------------------
   // CREATE
   // ---------------------
-  async create({ pessoa_perdeu_id, titulo, categoria = '', descricao = '', local, data_perda, foto }) {
+  async create({ pessoa_perdeu_id, titulo, categoria = '', descricao = '', localizacao_x, localizacao_y, zona_id, zona_nome, tipo_localizacao, data_perda, foto }) {
     await ready;
 
     const fotoFinal = foto || 'noticias/default.svg';
-    
+
     const info = run(
       `INSERT INTO itens_perdidos
       (pessoa_perdeu_id, titulo, categoria, descricao, local, data_perda, foto)
@@ -87,13 +87,29 @@ const itemPerdido = {
         titulo,
         categoria.trim(),
         descricao.trim(),
-        local,
+        "",
         data_perda,
         fotoFinal,
       ]
     );
 
     const id = info.lastInsertRowid;
+
+    run(`
+        INSERT INTO localizacao_itens
+        (item_id, area_item, x, y, zona_id, zona_nome,tipo)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          "Perdidos",
+          localizacao_x,
+          localizacao_y,
+          zona_id,
+          zona_nome,
+          tipo_localizacao
+        ]
+    )
+    
     await Usuario.setCoins(10, pessoa_perdeu_id, "subtrair");
     return this.findById(id);
   },

@@ -112,15 +112,46 @@
 }
 
 .pin-icon {
+    position: absolute;
+
+    width: 42px;
+    height: 42px;
+
     font-size: 30px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(25, 27, 36, 0.88),
+        rgba(15, 17, 23, 0.88)
+    );
+
+    color: white;
+    font-size: 20px;
+
+    border-radius: 50% 50% 50% 0;
+
+    transform: translate(-50%, -100%) rotate(-45deg);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 10;
+    cursor: pointer;
 }
+
+
+.pin-icon::before {
+    transform: rotate(45deg);
+}
+
 
 .pin-info {
     display: none;
 
     position: absolute;
 
-    bottom: 35px;
+    bottom: 50px;
     left: 50%;
 
     transform: translateX(-50%);
@@ -129,7 +160,11 @@
 
     padding: 10px;
 
-    background: white;
+    background: linear-gradient(
+        145deg,
+        rgba(25, 27, 36, 0.88),
+        rgba(15, 17, 23, 0.88)
+    );
 
     border-radius: 8px;
 
@@ -146,9 +181,10 @@
 
 .pin-info strong {
     font-size: 14px;
+    color: white;
 }
 
 .pin-info span {
     font-size: 12px;
-    color: #666;
+    color: #d4d4d4;
 }

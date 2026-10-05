@@ -327,9 +327,7 @@ export default function Mapa({ onLocalSelecionado }) {
                         }}
                     >
 
-                        <span className="pin-icon">
-                            📍
-                        </span>
+                        <i class="pin-icon bi bi-box2-fill"></i>
 
                         <div className="pin-info">
 

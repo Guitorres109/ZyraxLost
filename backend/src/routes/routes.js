@@ -342,6 +342,7 @@ router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
 
 router.post("/itens-perdidos", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
+    console.log(req.body)
     req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
