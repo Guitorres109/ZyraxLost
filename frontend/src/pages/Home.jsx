@@ -585,7 +585,7 @@ function PostCard({ item }) {
                 </p>
 
                 {item.similaridade && (
-                    <Link className="Link" to={`item/${item.similaridade.tipo}?q=${slugify(item.similaridade.item?.titulo)}`}>
+                    <Link className="Link" to={`/item/${item.similaridade.tipo}/${item.similaridade.item?.id}`}>
                         <div className="similarity-suggestion">
                             <div className="similarity-icon">
                                 <i className="bi bi-stars"></i>
@@ -647,7 +647,7 @@ function PostCard({ item }) {
                     </div>
                 </div>
 
-                <Link className="Link" to={`/item/${isFound ? "encontrado" : "perdido"}?q=${slugify(item.titulo)}`}>
+                <Link className="Link" to={`/item/${isFound ? "encontrado" : "perdido"}/${item.id}`}>
                     <button className="post-contact">
                         Ver Mais
                         <i className="bi bi-arrow-right"></i>

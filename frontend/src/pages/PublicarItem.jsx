@@ -141,7 +141,7 @@ function PublicarItem() {
                 return
             }
 
-            navigate(`/item/${tipo}?q=${slugify(titulo)}`)
+            navigate(`/item/${tipo}/${resultado.id}`)
         } catch (err) {
             console.error(err)
 

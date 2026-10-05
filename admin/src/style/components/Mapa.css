@@ -13,7 +13,7 @@
     width: 100%;
     max-width: 1000px;
 
-    overflow: hidden;
+    /* overflow: hidden; */
 
     border-radius: 12px;
 
@@ -358,6 +358,116 @@
 .item-balao-local i {
     color: var(--secondary);
 }
+
+/* =========================================================
+   POSIÇÃO AUTOMÁTICA DO BALÃO
+========================================================= */
+
+/* Posição padrão — acima do pin */
+.item-balao {
+    bottom: 50px;
+    left: 50%;
+}
+
+
+/* =========================================================
+   PIN PRÓXIMO DA BORDA ESQUERDA
+========================================================= */
+
+.item-pin.borda-esquerda .item-balao {
+    left: 0;
+
+    transform:
+        translateX(0)
+        translateY(8px);
+}
+
+.item-pin.borda-esquerda:hover .item-balao {
+    transform:
+        translateX(0)
+        translateY(0);
+}
+
+
+/* =========================================================
+   PIN PRÓXIMO DA BORDA DIREITA
+========================================================= */
+
+.item-pin.borda-direita .item-balao {
+    left: auto;
+    right: 0;
+
+    transform:
+        translateX(0)
+        translateY(8px);
+}
+
+.item-pin.borda-direita:hover .item-balao {
+    transform:
+        translateX(0)
+        translateY(0);
+}
+
+
+/* =========================================================
+   PIN PRÓXIMO DO TOPO
+   Mostra o card para baixo
+========================================================= */
+
+.item-pin.borda-topo .item-balao {
+    top: 50px;
+    bottom: auto;
+
+    transform:
+        translateX(-50%)
+        translateY(-8px);
+}
+
+.item-pin.borda-topo:hover .item-balao {
+    transform:
+        translateX(-50%)
+        translateY(0);
+}
+
+
+/* =========================================================
+   CANTO SUPERIOR ESQUERDO
+========================================================= */
+
+.item-pin.borda-topo.borda-esquerda .item-balao {
+    left: 0;
+
+    transform:
+        translateX(0)
+        translateY(-8px);
+}
+
+.item-pin.borda-topo.borda-esquerda:hover .item-balao {
+    transform:
+        translateX(0)
+        translateY(0);
+}
+
+
+/* =========================================================
+   CANTO SUPERIOR DIREITO
+========================================================= */
+
+.item-pin.borda-topo.borda-direita .item-balao {
+    left: auto;
+    right: 0;
+
+    transform:
+        translateX(0)
+        translateY(-8px);
+}
+
+.item-pin.borda-topo.borda-direita:hover .item-balao {
+    transform:
+        translateX(0)
+        translateY(0);
+}
+
 
 
 /* =========================================================

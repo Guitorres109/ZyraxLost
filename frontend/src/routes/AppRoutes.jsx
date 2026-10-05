@@ -83,7 +83,7 @@ function AppRoutes() {
                 >
 
                     <Route
-                        path="/item/:tipo"
+                        path="/item/:tipo/:id"
                         element={<ItemDetalhes />}
                     />
 

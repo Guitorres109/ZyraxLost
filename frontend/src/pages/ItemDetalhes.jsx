@@ -11,7 +11,7 @@ function ItemDetalhes() {
   const { tipo, id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const itemParams = searchParams.get("q")
+  // const itemParams = searchParams.get("q")
 
   const [modalAberto, setModalAberto] = useState(false);
 
@@ -30,8 +30,8 @@ function ItemDetalhes() {
       try {
         const endpoint =
           tipo === "encontrado"
-            ? `/itens-encontrados/${slugify(itemParams)}`
-            : `/itens-perdidos/${slugify(itemParams)}`;
+            ? `/itens-encontrados/id/${id}`
+            : `/itens-perdidos/id/${id}`;
 
         // Busca o item e as similaridades simultaneamente
         const [data, similaridadesData] = await Promise.all([
@@ -286,7 +286,7 @@ function ItemDetalhes() {
                             ========================= */}
 
               {similaridade && (
-                <Link className="Link" to={`/item/${isFound ? "perdido" : "encontrado"}?q=${similaridade.item.titulo}`}>
+                <Link className="Link" to={`/item/${isFound ? "perdido" : "encontrado"}/${similaridade.item.id}`}>
                   <div className="similarity-suggestion">
                     <div className="similarity-icon">
                       <i className="bi bi-stars"></i>

@@ -275,8 +275,77 @@ export default function Mapa() {
 
 
         carregarLocalizacoes();
+        ajustarBaloes();
 
     }, []);
+
+    function ajustarBaloes() {
+        const mapa = document.querySelector('.mapa-escola');
+
+        if (!mapa) return;
+
+        const pins = mapa.querySelectorAll('.item-pin');
+
+        const mapaRect = mapa.getBoundingClientRect();
+
+        pins.forEach(pin => {
+
+            pin.classList.remove(
+                'borda-esquerda',
+                'borda-direita',
+                'borda-topo'
+            );
+
+            const rect = pin.getBoundingClientRect();
+
+            const distanciaEsquerda =
+                rect.left - mapaRect.left;
+
+            const distanciaDireita =
+                mapaRect.right - rect.right;
+
+            const distanciaTopo =
+                rect.top - mapaRect.top;
+
+
+            /*
+            * Largura aproximada do card.
+            */
+            const larguraBalao = 230;
+
+            /*
+            * Margem de segurança.
+            */
+            const margem = 15;
+
+
+            // Próximo da esquerda
+            if (
+                distanciaEsquerda <
+                (larguraBalao / 2) + margem
+            ) {
+                pin.classList.add('borda-esquerda');
+            }
+
+
+            // Próximo da direita
+            if (
+                distanciaDireita <
+                (larguraBalao / 2) + margem
+            ) {
+                pin.classList.add('borda-direita');
+            }
+
+
+            // Próximo do topo
+            if (
+                distanciaTopo < 150
+            ) {
+                pin.classList.add('borda-topo');
+            }
+        });
+    }
+
 
 
     /*

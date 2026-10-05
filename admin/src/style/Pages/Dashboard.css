@@ -150,6 +150,16 @@
 
     background:var(--card);
 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+}
+
+.dashboard-table-header .btn-primary{
+    max-width: 120px;
+    height: 20px;
+    gap: 5px;
 }
 
 .dashboard-table-header::before{
@@ -620,6 +630,10 @@
 
         padding:18px 20px;
 
+    }
+
+    .dashboard-table-header .btn-primary{
+         display: none;
     }
 
 }

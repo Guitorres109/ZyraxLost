@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../../style/Pages/Dashboard.css";
 import { api } from "../../services/api";
+import { Link } from "react-router-dom"
 import {getUsuario} from "../../services/authService";
 
 import {
@@ -23,22 +24,6 @@ const COLORS = [
     "#A5B4FC",
     "#C7D2FE",
     "#E0E7FF",
-];
-
-
-const meses = [
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez"
 ];
 
 function Dashboard() {
@@ -264,6 +249,10 @@ useEffect(() => {
                                         <i className="bi bi-geo-alt-fill charts-icon"></i>
                                         {" "}Locais onde mais se perdem itens
                                     </h3>
+                                    <Link className="btn-primary" to="/locais">
+                                        <i className="bi bi-box-arrow-in-up-right"></i>
+                                        Ver Mapa
+                                    </Link>
                                 </div>
 
                                 <ResponsiveContainer width="100%" height={320}>
@@ -291,7 +280,7 @@ useEffect(() => {
                                       <Tooltip
                                           cursor={false}
                                           contentStyle={{
-                                              background: "#fff",
+                                              background: "#000000",
                                               border: "1px solid #E5E7EB",
                                               borderRadius: "8px",
                                               boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
@@ -367,7 +356,7 @@ useEffect(() => {
                                     />
 
                                     <Tooltip
-                                        cursor={{ fill: "#F9FAFB" }}
+                                        cursor={{ fill: "#00000054" }}
                                         contentStyle={{
                                             background: "#FFFFFF",
                                             border: "1px solid #E5E7EB",
