@@ -16,7 +16,7 @@ const { unslugify } = require('../utils/slugify');
 const filtro = require('../middlewares/filtro')
 const { limiter } = require('../utils/limiters');
 const turmas = require('../models/turma');
-
+const { enviarParaUsuario } = require("../websocket/websocketServer.js");
 const router = express.Router();
 
 
@@ -809,11 +809,18 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
 
       });
 
+      const usuarioId = req.usuario.id;
 
       logInfo(
         `O usuario ${pessoa_retirou_username} retirou um item`
       );
 
+      enviarParaUsuario(usuarioId, {
+          type: "ITEM_RETIRADO",
+          actionId,
+          itemId,
+          message: "Item retirado com sucesso!"
+      });
 
       return res.status(201).json({
         mensagem: "Item devolvido com sucesso",
@@ -827,7 +834,6 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
           itemEncontrado: itemEncontrado
         }
       });
-
 
     } catch (e) {
 

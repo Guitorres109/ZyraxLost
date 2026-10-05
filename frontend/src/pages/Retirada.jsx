@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState,  useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useWebSocket } from "../hooks/useWebsocket.jsx";
 import { api } from "../services/api";
 import "../style/pages/Retirada.css";
 
@@ -14,6 +15,17 @@ export default function Retirada() {
     const [confirmado, setConfirmado] = useState(false);
 
     const [erro, setErro] = useState("");
+
+    const handleWebSocketMessage = useCallback((data) => {
+
+        console.log(
+            "Evento recebido:",
+            data
+        );
+
+    }, []);
+
+    useWebSocket( handleWebSocketMessage);
 
     useEffect(() => {
         async function buscarItem() {

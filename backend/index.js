@@ -1,6 +1,8 @@
 import "dotenv/config";
 
 import express from "express";
+import http from "http";
+import { iniciarWebSocket } from "./src/websocket/websocketServer.js";
 import cors from "cors";
 import path from "path";
 import helmet from "helmet";
@@ -212,13 +214,17 @@ ready
         // INICIAR SERVIDOR HTTP
         // ==================================================
 
-        app.listen(PORT, () => {
+        const server = http.createServer(app);
+        iniciarWebSocket(server);
+
+        server.listen(PORT, () => {
 
             logger.info(
-                `Servidor iniciado na porta ${PORT}`
+                `Servidor HTTP + WebSocket iniciado na porta ${PORT}`
             );
 
         });
+
 
     })
     .catch((err) => {
