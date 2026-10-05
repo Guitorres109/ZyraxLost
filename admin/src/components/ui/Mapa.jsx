@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import "../../style/components/Mapa.css";
 
 export default function Mapa() {

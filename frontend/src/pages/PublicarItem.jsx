@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async"
 import { api } from "../services/api"
 import "../style/pages/PublicarItem.css"
 import slugify from "../utils/slugify";
+import Mapa from "../components/Mapa"
 
 function PublicarItem() {
     const navigate = useNavigate()
@@ -13,7 +14,6 @@ function PublicarItem() {
     const itemParams = searchParams.get("item") || ""
     const catParams = searchParams.get("categoria") || ""
     const descParams = ""
-    const localParams = ""
     const dataParams = ""
 
     const [tipo, setTipo] = useState(
@@ -23,8 +23,8 @@ function PublicarItem() {
     const [titulo, setTitulo] = useState(itemParams)
     const [categoria, setCategoria] = useState(catParams)
     const [descricao, setDescricao] = useState(descParams)
-    const [local, setLocal] = useState(localParams)
     const [data, setData] = useState(dataParams)
+    const [localizacao, setLocalizacao] = useState(null)
 
     const [foto, setFoto] = useState(null)
     const [fotoPreview, setFotoPreview] = useState(null)
@@ -78,7 +78,7 @@ function PublicarItem() {
             !titulo.trim() ||
             !categoria ||
             !descricao.trim() ||
-            !local.trim() ||
+            !localizacao ||
             !data
         ) {
             setErro("Preencha todos os campos obrigatórios.")
@@ -99,7 +99,31 @@ function PublicarItem() {
             formData.append("titulo", titulo)
             formData.append("categoria", categoria)
             formData.append("descricao", descricao)
-            formData.append("local", local)
+            formData.append(
+                "localizacao_x",
+                localizacao.x
+            )
+
+            formData.append(
+                "localizacao_y",
+                localizacao.y
+            )
+
+            formData.append(
+                "zona_id",
+                localizacao.zonaId ?? ""
+            )
+
+            formData.append(
+                "zona_nome",
+                localizacao.zonaNome
+            )
+
+            formData.append(
+                "tipo_localizacao",
+                localizacao.tipo
+            )
+
 
             formData.append(
                 isFound ? "data_encontro" : "data_perda",
@@ -280,24 +304,6 @@ function PublicarItem() {
                             </div>
 
                             <div className="campo">
-                                <label htmlFor="local">
-                                    {tipo === "encontrado"
-                                        ? "Onde encontrou"
-                                        : "Onde perdeu"}
-                                </label>
-
-                                <input
-                                    id="local"
-                                    type="text"
-                                    placeholder="Ex: Pátio"
-                                    value={local}
-                                    onChange={(e) =>
-                                        setLocal(e.target.value)
-                                    }
-                                />
-                            </div>
-
-                            <div className="campo">
                                 <label htmlFor="data">
                                     {tipo === "encontrado"
                                         ? "Data em que encontrou"
@@ -315,6 +321,9 @@ function PublicarItem() {
                             </div>
 
                         </div>
+                        <Mapa
+                            onLocalSelecionado={setLocalizacao}
+                        />
 
                         {erro && (
                             <div className="publicar-erro">
