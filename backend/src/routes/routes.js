@@ -599,11 +599,10 @@ router.get('/itens-devolvidos/:id', limiter, async (req, res) => {
 
 router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "local"]), async (req, res) => {
     try {
-      console.log(req.body)
       const {
         token,
         item_encontrado_id,
-        pessoa_retirou_id,
+        pessoa_retirou_username,
         pessoa_encontrou,
         observacao
       } = req.body;
@@ -624,7 +623,7 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
         });
       }
 
-      if (!req.pessoa_retirou_username) {
+      if (!req.body.pessoa_retirou_username) {
         return res.status(400).json({
           erro: "pessoa que retirou não informado"
         });
@@ -691,21 +690,22 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
         });
       }
 
+      const pessoaPerdeu =
+        await Usuario.findByUsername(item_Perdido.pessoa_perdeu.username);
+
+      if (!pessoaPerdeu) {
+        return res.status(404).json({
+          erro: "Usuário que encontrou o item não existe"
+        });
+      }
+
       // =========================
       // Validação da pessoa que perdeu
       // =========================
 
-      console.log(pessoa_retirou_id)
-
-      const pessoa_perdeu = await Usuario.findByUsername(req.pessoa_perdeu_username)
-      const pessoa_perdeu_id = pessoa_perdeu.id
-
-
-      console.log(pessoa_retirou_id, item_Perdido )
-
       if (
-        String(pessoa_retirou_id) !==
-        String(pessoa_perdeu_id)
+        String(pessoa_retirou_username) !==
+        String(pessoaPerdeu.username)
       ) {
         return res.status(403).json({
           erro: "Apenas a pessoa que perdeu o item pode retirá-lo"
@@ -723,7 +723,7 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
 
         item_encontrado_id: item_encontrado_id,
 
-        pessoa_retirou_id,
+        pessoa_retirou_username,
 
         pessoa_perdeu_username: item_Perdido.pessoa_perdeu.username,
 

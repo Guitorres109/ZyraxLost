@@ -410,11 +410,6 @@ export default function Retirada() {
 
         } catch (error) {
 
-            console.error(
-                "Erro ao registrar retirada:",
-                error
-            );
-
             setErro(
                 error?.message ||
                 "Não foi possível registrar a retirada."
@@ -497,22 +492,6 @@ export default function Retirada() {
 
                 <div className="retirada-container">
 
-                    <header className="retirada-header">
-
-                        <span className="retirada-eyebrow">
-                            Retirada
-                        </span>
-
-                        <h1>
-                            Devolução concluída
-                        </h1>
-
-                        <p>
-                            A retirada foi registrada com sucesso.
-                        </p>
-
-                    </header>
-
 
                     <div className="retirada-card retirada-sucesso">
 
@@ -538,56 +517,6 @@ export default function Retirada() {
                         {/* =================================================
                         CORRESPONDÊNCIA
                         ================================================= */}
-
-                        <section className="retirada-correspondencia">
-
-                            <div className="retirada-correspondencia-header">
-
-                                <i className="bi bi-stars"></i>
-
-                                <div>
-
-                                    <span>
-                                        Correspondência encontrada
-                                    </span>
-
-                                    <h3>
-                                        Item perdido relacionado
-                                    </h3>
-
-                                </div>
-
-                            </div>
-
-
-                            <div className="retirada-similaridade">
-
-                                <div>
-
-                                    <span>
-                                        Similaridade
-                                    </span>
-
-                                    <strong>
-                                        {similaridade}%
-                                    </strong>
-
-                                </div>
-
-                                <div className="retirada-similaridade-barra">
-
-                                    <div
-                                        style={{
-                                            width: `${similaridade}%`
-                                        }}
-                                    ></div>
-
-                                </div>
-
-                            </div>
-
-
-                        </section>
 
 
                         {/* =================================================
