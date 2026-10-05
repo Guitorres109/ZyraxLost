@@ -817,8 +817,6 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
 
       enviarParaUsuario(usuarioId, {
           type: "ITEM_RETIRADO",
-          actionId,
-          itemId,
           message: "Item retirado com sucesso!"
       });
 

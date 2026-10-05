@@ -13,19 +13,35 @@ export default function Retirada() {
     const [loading, setLoading] = useState(true);
     const [liberando, setLiberando] = useState(false);
     const [confirmado, setConfirmado] = useState(false);
+    const [mensagemSucesso, setMensagemSucesso] = useState("");
 
     const [erro, setErro] = useState("");
 
-    const handleWebSocketMessage = useCallback((data) => {
+        const handleWebSocketMessage = useCallback((data) => {
 
         console.log(
-            "Evento recebido:",
+            "📨 Evento recebido:",
             data
         );
 
+
+        if (data.type === "ITEM_RETIRADO") {
+
+            setMensagemSucesso(
+                data.message || "Item retirado com sucesso!"
+            );
+
+        }
+
     }, []);
 
-    useWebSocket( handleWebSocketMessage);
+
+    useWebSocket(
+        id,
+        handleWebSocketMessage
+    );
+
+    console.log(mensagemSucesso)
 
     useEffect(() => {
         async function buscarItem() {
@@ -167,6 +183,12 @@ export default function Retirada() {
 
     return (
         <main className="retirada">
+
+            {mensagemSucesso && (
+                <div className="mensagem-sucesso">
+                    ✅ {mensagemSucesso}
+                </div>
+            )}
 
             <div className="retirada-container">
 

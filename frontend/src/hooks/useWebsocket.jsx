@@ -1,10 +1,14 @@
 import { useEffect, useRef } from "react";
 
-export function useWebSocket(onMessage) {
+export function useWebSocket(itemId, onMessage) {
 
     const socketRef = useRef(null);
 
     useEffect(() => {
+
+        if (!itemId) {
+            return;
+        }
 
         const socket = new WebSocket(
             "ws://10.106.208.27:3000/ws"
@@ -18,9 +22,13 @@ export function useWebSocket(onMessage) {
                 "WebSocket conectado"
             );
 
-            // NÃO precisa enviar deviceId
-            // NÃO precisa enviar token
-            // O cookie será enviado pelo navegador
+            socket.send(
+                JSON.stringify({
+                    type: "register_item",
+                    itemId: String(itemId)
+                })
+            );
+
         };
 
         socket.onmessage = (event) => {
@@ -74,8 +82,7 @@ export function useWebSocket(onMessage) {
 
         };
 
-    }, [onMessage]);
+    }, [itemId, onMessage]);
 
     return socketRef;
-
 }
