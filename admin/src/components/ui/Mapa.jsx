@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { api } from "../../services/api";
 
 import "../../style/components/Mapa.css";
 
 export default function Mapa() {
 
     const [pins, setPins] = useState([]);
+    const [carregando, setCarregando] = useState(true);
 
     const zonas = [
-        
+
         {
             id: 1,
             nome: "Anfiteatro",
@@ -29,7 +31,7 @@ export default function Mapa() {
                 [6, 84]
             ]
         },
-        
+
         {
             id: 3,
             nome: "Quadra",
@@ -40,7 +42,7 @@ export default function Mapa() {
                 [20, 60]
             ]
         },
-        
+
         {
             id: 4,
             nome: "Pátio",
@@ -62,7 +64,7 @@ export default function Mapa() {
                 [60, 86]
             ]
         },
-        
+
         {
             id: 6,
             nome: "Bloco 1",
@@ -73,7 +75,7 @@ export default function Mapa() {
                 [60, 66]
             ]
         },
-        
+
         {
             id: 7,
             nome: "Bloco 2",
@@ -84,6 +86,7 @@ export default function Mapa() {
                 [15, 39]
             ]
         },
+
         {
             id: 8,
             nome: "Refeitório",
@@ -93,146 +96,238 @@ export default function Mapa() {
                 [50, 30],
                 [32, 30]
             ]
-        },
-    ];
-
-    const areasExternas = [
-        {
-            id: 101,
-            nome: "Área Externa Norte",
-            pontos: [
-                [0, 0],
-                [50, 0],
-                [50, 50],
-                [0, 50]
-            ]
-        },
-
-        {
-            id: 102,
-            nome: "Área Externa Leste",
-            pontos: [
-                [50, 0],
-                [100, 0],
-                [100, 50],
-                [50, 50]
-            ]
-        },
-
-        {
-            id: 103,
-            nome: "Área Externa Oeste",
-            pontos: [
-                [0, 50],
-                [50, 50],
-                [50, 100],
-                [0, 100]
-            ]
-        },
-
-        {
-            id: 104,
-            nome: "Área Externa Sul",
-            pontos: [
-                [50, 50],
-                [100, 50],
-                [100, 100],
-                [50, 100]
-            ]
         }
+
     ];
 
-    function pontoDentroDaZona(x, y, pontos) {
-        let dentro = false;
 
-        for (let i = 0, j = pontos.length - 1; i < pontos.length; j = i++) {
+    /*
+     * ==========================================
+     * BUSCAR LOCALIZAÇÕES
+     * ==========================================
+     */
 
-            const xi = pontos[i][0];
-            const yi = pontos[i][1];
+    useEffect(() => {
 
-            const xj = pontos[j][0];
-            const yj = pontos[j][1];
+        async function carregarLocalizacoes() {
 
-            const cruza =
-                ((yi > y) !== (yj > y)) &&
-                (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+            try {
 
-            if (cruza) {
-                dentro = !dentro;
+                setCarregando(true);
+
+                /*
+                 * Busca:
+                 *
+                 * [
+                 *   {
+                 *      id: 1,
+                 *      item_id: 70,
+                 *      area_item: "Perdidos",
+                 *      x: 73.64,
+                 *      y: 62.3,
+                 *      zona_id: 104,
+                 *      zona_nome: "Área Externa Sul",
+                 *      tipo: "externa"
+                 *   }
+                 * ]
+                 */
+
+                const localizacoes =
+                    await api(
+                        "GET",
+                        "/localizacoes"
+                    );
+
+
+                if (!Array.isArray(localizacoes)) {
+
+                    console.error(
+                        "A API não retornou uma lista de localizações."
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * Para cada localização,
+                 * busca os dados do item.
+                 */
+
+                const pinsComDados =
+                    await Promise.all(
+
+                        localizacoes.map(
+                            async (localizacao) => {
+
+                                try {
+
+                                    const item =
+                                        await buscarItem(
+                                            localizacao
+                                        );
+
+
+                                    return {
+
+                                        id:
+                                            localizacao.id,
+
+                                        itemId:
+                                            localizacao.item_id,
+
+                                        x:
+                                            Number(
+                                                localizacao.x
+                                            ),
+
+                                        y:
+                                            Number(
+                                                localizacao.y
+                                            ),
+
+                                        zonaId:
+                                            localizacao.zona_id,
+
+                                        zonaNome:
+                                            localizacao.zona_nome,
+
+                                        tipo:
+                                            localizacao.tipo,
+
+                                        areaItem:
+                                            localizacao.area_item,
+
+                                        item
+
+                                    };
+
+                                } catch (erro) {
+
+                                    console.error(
+                                        `Erro ao buscar item ${localizacao.item_id}:`,
+                                        erro
+                                    );
+
+
+                                    /*
+                                     * Mesmo se os dados do item
+                                     * falharem, mantém o pin.
+                                     */
+
+                                    return {
+
+                                        id:
+                                            localizacao.id,
+
+                                        itemId:
+                                            localizacao.item_id,
+
+                                        x:
+                                            Number(
+                                                localizacao.x
+                                            ),
+
+                                        y:
+                                            Number(
+                                                localizacao.y
+                                            ),
+
+                                        zonaId:
+                                            localizacao.zona_id,
+
+                                        zonaNome:
+                                            localizacao.zona_nome,
+
+                                        tipo:
+                                            localizacao.tipo,
+
+                                        areaItem:
+                                            localizacao.area_item,
+
+                                        item: null
+
+                                    };
+
+                                }
+
+                            }
+                        )
+                    );
+
+
+                setPins(pinsComDados);
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao carregar localizações:",
+                    erro
+                );
+
+            } finally {
+
+                setCarregando(false);
+
             }
+
         }
 
-        return dentro;
-    }
+
+        carregarLocalizacoes();
+
+    }, []);
 
 
-    function adicionarPin(e) {
+    /*
+     * ==========================================
+     * BUSCAR ITEM
+     * ==========================================
+     */
 
-        const mapa = e.currentTarget.getBoundingClientRect();
+    async function buscarItem(localizacao) {
 
-        const x =
-            ((e.clientX - mapa.left) / mapa.width) * 100;
+        const itemId =
+            localizacao.item_id;
+        /*
+         * Se a localização pertence a
+         * itens encontrados.
+         */
 
-        const y =
-            ((e.clientY - mapa.top) / mapa.height) * 100;
+        if ( localizacao.area_item === "Encontrados") {
+            const data = await api("GET", `/itens-encontrados/${itemId}`);
+            console.log(data)
+            return data
 
-
-        // Primeiro procura nas zonas principais
-        const zonaEncontrada = zonas.find(zona =>
-            pontoDentroDaZona(x, y, zona.pontos)
-        );
-
-
-        // Se não encontrou, procura nas áreas externas
-        const areaExternaEncontrada = !zonaEncontrada
-            ? areasExternas.find(area =>
-                pontoDentroDaZona(x, y, area.pontos)
-            )
-            : null;
+        }
 
 
-        const localEncontrado =
-            zonaEncontrada || areaExternaEncontrada;
+        /*
+         * Se pertence a itens perdidos.
+         */
+
+        if (
+            localizacao.area_item ===
+            "Perdidos"
+        ) {
+
+            return await api(
+                "GET",
+                `/itens-perdidos/${itemId}`
+            );
+
+        }
 
 
-        const novoPin = {
-
-            id: Date.now(),
-
-            x,
-            y,
-
-            nome: `Local ${pins.length + 1}`,
-
-            zonaId: localEncontrado?.id ?? null,
-
-            zonaNome:
-                localEncontrado?.nome ??
-                "Área não mapeada",
-
-            tipo:
-                zonaEncontrada
-                    ? "zona"
-                    : areaExternaEncontrada
-                        ? "externa"
-                        : "desconhecida"
-        };
-
-
-        setPins(prev => [
-            ...prev,
-            novoPin
-        ]);
+        return null;
     }
 
 
     return (
+
         <div className="locais">
 
-            <div
-                className="mapa-escola"
-                onClick={adicionarPin}
-            >
+            <div className="mapa-escola">
 
                 <img
                     src="/Mapa-senai.svg"
@@ -240,9 +335,9 @@ export default function Mapa() {
                 />
 
 
-                {/* =========================
+                {/* ==================================
                     ZONAS
-                ========================= */}
+                ================================== */}
 
                 <svg
                     className="zonas-svg"
@@ -256,7 +351,10 @@ export default function Mapa() {
                             key={zona.id}
                             className="zona"
                             points={zona.pontos
-                                .map(([x, y]) => `${x},${y}`)
+                                .map(
+                                    ([x, y]) =>
+                                        `${x},${y}`
+                                )
                                 .join(" ")
                             }
                         />
@@ -266,108 +364,160 @@ export default function Mapa() {
                 </svg>
 
 
-                {/* =========================
+                {/* ==================================
                     NOMES DAS ZONAS
-                ========================= */}
+                ================================== */}
 
                 {zonas.map(zona => {
 
-                    // Calcula o centro aproximado da zona
                     const centroX =
                         zona.pontos.reduce(
-                            (soma, ponto) => soma + ponto[0],
+                            (soma, ponto) =>
+                                soma + ponto[0],
                             0
                         ) / zona.pontos.length;
+
 
                     const centroY =
                         zona.pontos.reduce(
-                            (soma, ponto) => soma + ponto[1],
+                            (soma, ponto) =>
+                                soma + ponto[1],
                             0
                         ) / zona.pontos.length;
 
+
                     return (
+
                         <div
                             key={`nome-${zona.id}`}
                             className="nome-zona"
                             style={{
-                                left: `${centroX}%`,
-                                top: `${centroY}%`
+                                left:
+                                    `${centroX}%`,
+
+                                top:
+                                    `${centroY}%`
                             }}
                         >
                             {zona.nome}
                         </div>
+
                     );
 
                 })}
-{/* 
-                {areasExternas.map(area => (
-                    <polygon
-                        key={area.id}
-                        className="zona zona-externa"
-                        points={area.pontos
-                            .map(([x, y]) => `${x},${y}`)
-                            .join(" ")
-                        }
-                    />
-                ))}
-
-                {areasExternas.map(area => {
-
-                    const centroX =
-                        area.pontos.reduce(
-                            (soma, ponto) => soma + ponto[0],
-                            0
-                        ) / area.pontos.length;
-
-                    const centroY =
-                        area.pontos.reduce(
-                            (soma, ponto) => soma + ponto[1],
-                            0
-                        ) / area.pontos.length;
-
-                    return (
-                        <div
-                            key={`nome-externa-${area.id}`}
-                            className="nome-zona nome-externa"
-                            style={{
-                                left: `${centroX}%`,
-                                top: `${centroY}%`
-                            }}
-                        >
-                            {area.nome}
-                        </div>
-                    );
-
-                })} */}
 
 
-                {/* =========================
+                {/* ==================================
+                    CARREGANDO
+                ================================== */}
+
+                {carregando && (
+
+                    <div className="mapa-carregando">
+                        Carregando itens...
+                    </div>
+
+                )}
+
+
+                {/* ==================================
                     PINS
-                ========================= */}
+                ================================== */}
 
                 {pins.map(pin => (
+
+                    
                     <div
-                        key={pin.id}
-                        className="pin"
-                        style={{
-                            left: `${pin.x}%`,
-                            top: `${pin.y}%`
-                        }}
+                    key={pin.id}
+                    className={`item-pin ${
+                        pin.areaItem === "Perdidos"
+                        ? "item-pin-perdido"
+                        : "item-pin-encontrado"
+                    }`}
+                    style={{
+                        left: `${pin.x}%`,
+                        top: `${pin.y}%`
+                    }}
                     >
-                        <span className="pin-icon">📍</span>
+                        {/* Ícone do pin */}
 
-                        <div className="pin-info">
-                            <strong>{pin.nome}</strong>
+                        <div className="item-pin-icon">
 
-                            <span>
-                                {pin.zonaNome}
-                            </span>
+                            {pin.areaItem === "Perdidos"
+                                ? "!"
+                                : "✓"
+                            }
+
                         </div>
+
+
+                        {/* ==================================
+                            BALÃO
+                        ================================== */}
+
+                        <div className="item-balao">
+
+                            {pin.item?.foto && (
+
+                                <img
+                                    className="item-balao-foto"
+                                    src={pin.item.foto}
+                                    alt={
+                                        pin.item.titulo ||
+                                        "Foto do item"
+                                    }
+                                />
+
+                            )}
+
+
+                            <div className="item-balao-conteudo">
+
+                                <span
+                                    className={`item-balao-tipo ${
+                                        pin.areaItem === "Perdidos"
+                                            ? "tipo-perdido"
+                                            : "tipo-encontrado"
+                                    }`}
+                                >
+                                    {pin.areaItem}
+                                </span>
+
+
+                                <strong>
+                                    {pin.item?.titulo ||
+                                        `Item #${pin.itemId}`}
+                                </strong>
+
+
+                                {pin.item?.categoria && (
+
+                                    <span>
+                                        {pin.item.categoria}
+                                    </span>
+
+                                )}
+
+
+                                <span className="item-balao-local">
+
+                                    <i className="bi bi-geo-alt-fill"></i>
+
+                                    {pin.zonaNome}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
                     </div>
+
                 ))}
 
             </div>
 
         </div>
+
     );
 }
