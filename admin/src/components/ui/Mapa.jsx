@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../../services/api";
+import { api, API_URL } from "../../services/api";
 
 import "../../style/components/Mapa.css";
 
@@ -295,7 +295,7 @@ export default function Mapa() {
          */
 
         if ( localizacao.area_item === "Encontrados") {
-            const data = await api("GET", `/itens-encontrados/${itemId}`);
+            const data = await api("GET", `/itens-encontrados/id/${itemId}`);
             console.log(data)
             return data
 
@@ -313,7 +313,7 @@ export default function Mapa() {
 
             return await api(
                 "GET",
-                `/itens-perdidos/${itemId}`
+                `/itens-perdidos/id/${itemId}`
             );
 
         }
@@ -443,10 +443,15 @@ export default function Mapa() {
 
                         <div className="item-pin-icon">
 
-                            {pin.areaItem === "Perdidos"
+                            {/* {pin.areaItem === "Perdidos"
                                 ? "!"
                                 : "✓"
+                            } */}
+
+                            {pin.item.foto && 
+                                <img className="pin-foto" src={`${API_URL}/uploads/${pin.item.foto}`} alt="" />
                             }
+
 
                         </div>
 
@@ -461,7 +466,7 @@ export default function Mapa() {
 
                                 <img
                                     className="item-balao-foto"
-                                    src={pin.item.foto}
+                                    src={`${API_URL}/uploads/${pin.item.foto}`}
                                     alt={
                                         pin.item.titulo ||
                                         "Foto do item"

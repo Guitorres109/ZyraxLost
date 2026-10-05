@@ -316,17 +316,17 @@ router.get('/itens-perdidos', limiter, async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
 })
 
-// router.get('/itens-perdidos/:id', async (req, res) => {
-//   try{
-//     const item = await itemPerdido.findById(req.params.id);
-//     if (!item) {
-//       return res.status(404).json({ erro: 'Item não encontrado' });
-//     }
-//     res.json(item);
-//   } catch(e){ 
-//     req.log.error({erro: e},`Erro ao fornecer dados de itens perdidos`)
-//     res.status(500).json({ erro: "erro ao buscar item" });}
-// })
+router.get('/itens-perdidos/id/:id', async (req, res) => {
+  try{
+    const item = await itemPerdido.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ erro: 'Item não encontrado' });
+    }
+    res.json(item);
+  } catch(e){ 
+    req.log.error({erro: e},`Erro ao fornecer dados de itens perdidos`)
+    res.status(500).json({ erro: "erro ao buscar item" });}
+})
 
 router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
   try{
