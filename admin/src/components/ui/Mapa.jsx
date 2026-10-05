@@ -12,7 +12,7 @@ export default function Mapa() {
 
         {
             id: 1,
-            nome: "Anfiteatro",
+            nome: "Auditório",
             pontos: [
                 [67, 13],
                 [85, 13],
@@ -67,7 +67,7 @@ export default function Mapa() {
 
         {
             id: 6,
-            nome: "Bloco 1",
+            nome: "Gestão",
             pontos: [
                 [60, 9],
                 [70, 9],
@@ -78,7 +78,7 @@ export default function Mapa() {
 
         {
             id: 7,
-            nome: "Bloco 2",
+            nome: "Elétrica",
             pontos: [
                 [15, 13],
                 [29, 13],
