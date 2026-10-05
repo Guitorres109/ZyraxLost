@@ -50,6 +50,7 @@ function Header() {
 
         {
             path: "/usuarios",
+            icon: "bi bi-person-circle",
             title: "Usuários",
             subtitle:
                 "Gerencie os usuários e os níveis de acesso ao sistema.",
@@ -57,13 +58,18 @@ function Header() {
 
         {
             path: "/retirada",
+            icon: "bi bi-shield-fill-check",
             title: "Retirada",
             subtitle:
                 "Leia o QR Code do item ou informe manualmente o token de retirada.",
+            btn_title: "Visualizar similaridades",
+            btn_href: "/similaridades",
+            btn_icon: "bi bi-stars"
         },
 
         {
             path: "/itens-perdidos",
+            icon: "bi bi-box-seam",
             title: "Itens Perdidos",
             subtitle:
                 "Gerencie e visualize os itens perdidos pelos usuarios do sistema.",
@@ -71,6 +77,7 @@ function Header() {
 
         {
             path: "/itens-encontrados",
+            icon: "bi bi-box-seam-fill",
             title: "Itens Encontrados",
             subtitle:
                 "Gerencie e visualize os itens encontrados pelos usuarios do sistema.",
@@ -78,6 +85,7 @@ function Header() {
 
         {
             path: "/similaridades",
+            icon: "bi bi-stars",
             title: "Similaridades",
             subtitle:
                 "Confira os itens perdidos e encontrados que possuem características semelhantes.",
@@ -86,6 +94,7 @@ function Header() {
         {
             path: "/turmas",
             title: "Turmas",
+            icon: "bi bi-people-fill",
             subtitle:
                 "Gerencie as turmas e visualize os usuários vinculados a cada uma.",
             btn_title: "Nova Turma",
@@ -94,6 +103,7 @@ function Header() {
 
         {
             path: "/turmas/cadastrar",
+            icon: "bi bi-plus-circle-fill",
             title: "Cadastrar nova Turma",
             subtitle:
                 "Cadastre uma nova turma e defina o docente responsável.",
@@ -101,6 +111,7 @@ function Header() {
         
         {
             path: "/locais",
+            icon: "bi bi-geo-alt-fill",
             title: "Locais",
             subtitle:
                 "Visualize o mapa da escola e edite os locais",
@@ -108,6 +119,7 @@ function Header() {
 
         {
             path: "/painel-de-controle",
+            icon: "bi bi-terminal-fill",
             title: "Painel de Controle",
             subtitle:
                 "Monitore dos eventos do servidor e faça Backups no sistema",
@@ -127,8 +139,15 @@ function Header() {
     return (
         <header className="all-pages-header">
             <div className="header-content">
-                <h3>{route?.title || "Painel Administrativo"}</h3>
-                <p>{route?.subtitle || ""}</p>
+                {route.icon &&
+                    <div className="header-content-icon">
+                        <i className={route.icon}></i>
+                    </div>
+                }
+                <div className="header-content-text">
+                    <h3>{route?.title || "Painel Administrativo"}</h3>
+                    <p>{route?.subtitle || ""}</p>
+                </div>
             </div>
             <div className="header-actions">
             {route.btn_title &&  route.btn_href &&

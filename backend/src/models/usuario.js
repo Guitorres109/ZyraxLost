@@ -355,7 +355,7 @@ async definirTitulo(usuarioId) {
       username,
       senha,
       turma,
-      perfil = "Usuário",
+      perfil,
   }) {
       await ready;
 

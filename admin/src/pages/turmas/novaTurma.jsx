@@ -173,7 +173,7 @@ export default function NovaTurma() {
                                 </>
                             ) : (
                                 <>
-                                    <i className="fa-solid fa-plus"></i>
+                                    <i className="bi bi-plus-circle-fill"></i>
                                     Cadastrar turma
                                 </>
                             )}

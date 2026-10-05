@@ -225,7 +225,7 @@ function Home() {
 
     const h = new Date().getHours();
     const s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-    const saudacao = `${s}, ${usuarioLogado?.nome || "usuário"}`
+    const saudacao = `${s}, ${usuarioLogado?.nome || "usuário"}.`
 
     return (
         <>

@@ -246,7 +246,7 @@ export default function Similaridades() {
 
             {!loading && !erro && similaridades.length === 0 && (
                 <div className="similaridades-state">
-                    <i className="fa-solid fa-link-slash"></i>
+                    <i className="bi bi-exclamation-circle-fill"></i>
 
                     <h2>Nenhuma similaridade encontrada</h2>
 

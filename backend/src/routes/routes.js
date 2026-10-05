@@ -9,6 +9,7 @@ const itemPerdido = require('../models/itemPerdido');
 const itemEncontrado = require('../models/itemEncontrado');
 const itemDevolvido = require('../models/itemDevolvido');
 const Similaridade = require('../services/similaridadeService');
+const Sessao = require("../models/sessao")
 const backup = require('../services/backupService');
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
 const { unslugify } = require('../utils/slugify');
@@ -149,7 +150,8 @@ router.get('/usuarios/social/:username', limiter, async (req, res) => {
 
 router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
-    const { nome, email, username, senha, turma, perfil} = req.body;
+    const { nome, email, username, senha, turma} = req.body;
+    const perfil = "Usuário"
 
     if (!nome || !email || !username || !senha || !turma) {
       return res.status(400).json({
@@ -211,20 +213,94 @@ router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), a
   }
 });
 
-router.delete('/usuarios/:id', limiter, auth, async (req, res) => {
-  try {
-    if (req.params.id != req.usuario.id) return res.status(403).json({ erro: "Acesso não autorizado"})
-    const ok = await Usuario.delete(req.params.id);
-    if (!ok) return res.status(404).json({ erro: 'Usuário não encontrado' });
-    logWarn(`${req.usuario.nome} excluiu seu proprio usuario`)
-    res.json({ mensagem: 'Usuário deletado' });
-    await Sessao.excluirDoUsuario(req.params.id)
-  } catch (e) {
-    logError(`${req.usuario.nome} tentou excluir seu proprio usuario`)
-    console.error(e)
-    res.status(500).json({ erro: "Erro ao deletar usuário" });
+router.delete(
+  "/usuarios/:id",
+  limiter,
+  auth,
+  async (req, res) => {
+    try {
+      const idAlvo = req.params.id;
+      const usuarioLogado = req.usuario;
+
+      if (!idAlvo) {
+        return res.status(400).json({
+          erro: "ID do usuário não informado"
+        });
+      }
+
+      const usuarioAlvo =
+        await Usuario.findById(idAlvo);
+
+      if (!usuarioAlvo) {
+        return res.status(404).json({
+          erro: "Usuário não encontrado"
+        });
+      }
+
+      if (usuarioLogado.perfil !== "Administrador") {
+        if (
+          String(usuarioLogado.id) !==
+          String(idAlvo)
+        ) {
+          return res.status(403).json({
+            erro:
+              "Você só pode excluir o seu próprio perfil"
+          });
+        }
+      }
+
+      else {
+        if (
+          String(usuarioAlvo.perfil) ===
+          "Administrador" &&
+          String(usuarioLogado.id) !==
+          String(idAlvo)
+        ) {
+          return res.status(403).json({
+            erro:
+              "Um administrador não pode excluir outro administrador"
+          });
+        }
+      }
+      const ok =
+        await Usuario.delete(idAlvo);
+      if (!ok) {
+        return res.status(404).json({
+          erro: "Usuário não encontrado"
+        });
+      }
+      // =====================================================
+      // REMOVE SESSÕES
+      // =====================================================
+      await Sessao.excluirDoUsuario(idAlvo);
+      if (
+        String(usuarioLogado.id) ===
+        String(idAlvo)
+      ) {
+        logWarn(
+          `${usuarioLogado.nome} excluiu o próprio usuário`
+        );
+      } else {
+        logWarn(
+          `${usuarioLogado.nome} excluiu o usuário ${usuarioAlvo.nome}`
+        );
+      }
+      return res.json({
+        mensagem: "Usuário deletado"
+      });
+    } catch (e) {
+      console.error(e);
+      logError(
+        `${req.usuario?.nome || "Usuário"} tentou excluir um usuário`
+      );
+      return res.status(500).json({
+        erro: "Erro ao deletar usuário"
+      });
+
+    }
   }
-});
+);
+
 
 // ===========================================
 // Itens Perdidos
@@ -735,7 +811,7 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
 
 
       logInfo(
-        `Um item perdido foi devolvido! ID: ${item.id}`
+        `O usuario ${pessoa_retirou_username} retirou um item`
       );
 
 

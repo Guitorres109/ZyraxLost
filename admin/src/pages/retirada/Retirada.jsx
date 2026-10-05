@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import useToast from "../../hooks/useToast";
 
 import { api, API_URL } from "../../services/api";
 import "../../style/Pages/Retirada.css";
@@ -11,6 +12,7 @@ function getUsuarioId(usuario) {
 export default function Retirada() {
 
     const [token, setToken] = useState("");
+    const { addToast } = useToast();
 
     const [item, setItem] = useState(null);
     const [Usuarios, setUsuarios] = useState([]);
@@ -301,6 +303,13 @@ export default function Retirada() {
                 "Token inválido ou item não encontrado."
             );
 
+            addToast({
+                type: "error",
+                title: "Erro",
+                message: error?.message ||
+                "Token inválido ou item não encontrado."
+            });
+
         } finally {
 
             setLoading(false);
@@ -321,6 +330,12 @@ export default function Retirada() {
                 "Digite ou cole um token."
             );
 
+            addToast({
+                type: "error",
+                title: "Erro",
+                message:  "Digite ou cole um token."
+            });
+
             return;
         }
 
@@ -339,6 +354,11 @@ export default function Retirada() {
 
         if (!pessoaRetirouUsername) {
             setErro("Selecione a pessoa que irá retirar o item.");
+            addToast({
+                type: "error",
+                title: "Erro",
+                message:  "Selecione a pessoa que irá retirar o item."
+            });
             return;
         }
 
@@ -404,6 +424,12 @@ export default function Retirada() {
             * resposta.correspondencia.itemEncontrado
             */
 
+            addToast({
+                type: "success",
+                title: "Retirada efetuada",
+                message: "A retirada do item foi efetuada com sucesso",
+            });
+
             setResultadoDevolucao(resposta);
 
             setConfirmado(true);
@@ -414,6 +440,14 @@ export default function Retirada() {
                 error?.message ||
                 "Não foi possível registrar a retirada."
             );
+
+            addToast({
+                type: "error",
+                title: "Erro",
+                message:
+                    error?.message ||
+                    "Não foi possível registrar a retirada.",
+            });
 
         } finally {
 
