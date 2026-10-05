@@ -16,6 +16,7 @@ const { unslugify } = require('../utils/slugify');
 const filtro = require('../middlewares/filtro')
 const { limiter } = require('../utils/limiters');
 const turmas = require('../models/turma');
+const {obterLocalizacoes} = require('../services/localizacaoService.js')
 const { enviarParaUsuario } = require("../websocket/websocketServer.js");
 const router = express.Router();
 
@@ -935,6 +936,16 @@ router.post("/turmas", limiter, auth, async (req, res) => {
 
     res.status(201).json(novaTurma);
   }catch(e){
+    console.error(e)
+    logError(`O administrador ${req.usuario.nome} tentou cadastrar uma nova turma`)
+    res.status(500).json({ erro: "Erro ao criar nova turma" });
+  }
+})
+
+router.get("/localizacoes", limiter, async (req, res) => {
+  try{
+    res.json( await obterLocalizacoes())
+  } catch(e){
     console.error(e)
     logError(`O administrador ${req.usuario.nome} tentou cadastrar uma nova turma`)
     res.status(500).json({ erro: "Erro ao criar nova turma" });

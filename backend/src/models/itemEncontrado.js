@@ -9,6 +9,7 @@ async function formatar(row) {
   if (!row) return null;
   const userId = row.pessoa_encontrou_id
   const pessoa_encontrou = await Usuario.findById(userId, true);
+  const localizacao = query( 'SELECT * FROM localizacao_itens WHERE item_id = ? AND area_item = ?', [row.id, "Encontrados"]);
 
   return {
     _id: row.id,
@@ -17,7 +18,7 @@ async function formatar(row) {
     titulo: row.titulo,
     categoria: row.categoria,
     descricao:  row.descricao,
-    local: row.local,
+    local: localizacao[0]?.zona_nome ?? null,
     data_encontro: row.data_encontro,
     foto: row.foto,
     createdAt: row.created_at,
@@ -118,14 +119,13 @@ const itemEncontrado = {
 
     const info = run(
       `INSERT INTO itens_encontrados
-      (pessoa_encontrou_id, titulo, categoria, descricao, local, data_encontro, foto)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      (pessoa_encontrou_id, titulo, categoria, descricao, data_encontro, foto)
+      VALUES (?, ?, ?, ?, ?, ?)`,
       [
         pessoa_encontrou_id,
         titulo,
         categoria.trim(),
         descricao.trim(),
-        "",
         data_encontro,
         fotoFinal,
       ]
