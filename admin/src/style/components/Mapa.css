@@ -21,6 +21,7 @@
 }
 
 .mapa-escola img {
+    user-select: none;
     display: block;
 
     width: 100%;
