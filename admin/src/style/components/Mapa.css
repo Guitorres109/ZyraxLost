@@ -355,6 +355,10 @@
     line-height: 1.4;
 }
 
+.item-balao-local i {
+    color: var(--secondary);
+}
+
 
 /* =========================================================
    INDICADOR DE CARREGAMENTO
@@ -391,39 +395,40 @@
 
 
 /* =========================================================
-   RESPONSIVIDADE
+   RESPONSIVIDADE — TABLETS
 ========================================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
 
     .locais {
-        padding: 15px;
+        padding: 20px;
     }
 
     .mapa-escola {
+        width: 100%;
         border-radius: 10px;
     }
 
     .item-pin {
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
     }
 
     .item-pin-icon {
-        width: 28px;
-        height: 28px;
+        width: 29px;
+        height: 29px;
 
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .item-balao {
-        width: 210px;
+        width: 220px;
 
-        bottom: 36px;
+        bottom: 42px;
     }
 
     .item-balao-foto {
-        height: 105px;
+        height: 110px;
     }
 
     .nome-zona {
@@ -432,4 +437,217 @@
         font-size: 11px;
     }
 }
+
+
+/* =========================================================
+   RESPONSIVIDADE — CELULARES
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .locais {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .mapa-escola {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 8px;
+    }
+
+
+    /* =========================
+       PIN
+    ========================= */
+
+    .item-pin {
+        width: 32px;
+        height: 32px;
+
+        border-width: 2px;
+    }
+
+    .item-pin:hover {
+        transform:
+            translate(-50%, -100%)
+            scale(1.05);
+    }
+
+
+    /* =========================
+       ÍCONE DO PIN
+    ========================= */
+
+    .item-pin-icon {
+        width: 25px;
+        height: 25px;
+
+        font-size: 13px;
+    }
+
+
+    /* =========================
+       NOME DA ZONA
+    ========================= */
+
+    .nome-zona {
+        padding: 4px 7px;
+
+        max-width: 120px;
+
+        overflow: hidden;
+
+        font-size: 10px;
+
+        text-overflow: ellipsis;
+    }
+
+
+    /* =========================
+       BALÃO
+    ========================= */
+
+    .item-balao {
+        width: 190px;
+
+        max-width: calc(100vw - 30px);
+
+        bottom: 34px;
+
+        border-radius: 10px;
+    }
+
+    .item-balao-foto {
+        height: 95px;
+    }
+
+    .item-balao-conteudo {
+        gap: 4px;
+
+        padding: 10px;
+    }
+
+    .item-balao-conteudo strong {
+        font-size: 13px;
+    }
+
+    .item-balao-conteudo > span {
+        font-size: 11px;
+    }
+
+    .item-balao-tipo {
+        padding: 3px 7px;
+
+        font-size: 10px !important;
+    }
+
+    .item-balao-local {
+        font-size: 10px !important;
+    }
+
+
+    /* =========================
+       CARREGAMENTO
+    ========================= */
+
+    .mapa-carregando {
+        top: 10px;
+
+        max-width: calc(100% - 20px);
+
+        padding: 6px 10px;
+
+        font-size: 11px;
+
+        white-space: nowrap;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE — CELULARES PEQUENOS
+========================================================= */
+
+@media (max-width: 400px) {
+
+    .locais {
+        padding: 8px;
+    }
+
+    .mapa-escola {
+        border-radius: 6px;
+    }
+
+    .item-pin {
+        width: 28px;
+        height: 28px;
+    }
+
+    .item-pin-icon {
+        width: 22px;
+        height: 22px;
+
+        font-size: 11px;
+    }
+
+    .nome-zona {
+        padding: 3px 5px;
+
+        max-width: 90px;
+
+        font-size: 9px;
+    }
+
+    .item-balao {
+        width: 175px;
+
+        max-width: calc(100vw - 20px);
+
+        bottom: 30px;
+    }
+
+    .item-balao-foto {
+        height: 85px;
+    }
+
+    .item-balao-conteudo {
+        padding: 8px;
+    }
+
+    .item-balao-conteudo strong {
+        font-size: 12px;
+    }
+
+    .item-balao-conteudo > span {
+        font-size: 10px;
+    }
+
+    .item-balao-local {
+        font-size: 9px !important;
+    }
+
+    .mapa-carregando {
+        font-size: 10px;
+    }
+}
+
+
+/* =========================================================
+   DISPOSITIVOS SEM MOUSE
+   Evita efeitos de hover problemáticos no celular
+========================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+    .item-pin:hover {
+        transform: translate(-50%, -100%);
+        box-shadow:
+            0 3px 8px rgba(0, 0, 0, 0.22),
+            0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+}
+
+
+
 

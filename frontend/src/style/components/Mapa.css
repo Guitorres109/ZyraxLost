@@ -188,3 +188,144 @@
     font-size: 12px;
     color: #d4d4d4;
 }
+
+/* =========================================================
+   RESPONSIVIDADE — TABLETS E CELULARES
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .locais {
+        padding: 15px 10px;
+    }
+
+    .mapa-escola {
+        width: 100%;
+
+        border-radius: 10px;
+    }
+
+
+    /* =========================
+       NOME DAS ZONAS
+    ========================= */
+
+    .nome-zona {
+        padding: 4px 7px;
+
+        font-size: 10px;
+
+        border-radius: 5px;
+    }
+
+
+    /* =========================
+       PIN
+    ========================= */
+
+    .pin {
+        transform: translate(-50%, -100%);
+    }
+
+    .pin-icon {
+        width: 34px;
+        height: 34px;
+
+        font-size: 16px;
+
+        border-radius: 50% 50% 50% 0;
+    }
+
+
+    /* =========================
+       INFORMAÇÕES DO PIN
+    ========================= */
+
+    .pin-info {
+        bottom: 42px;
+
+        max-width: 180px;
+
+        padding: 8px 10px;
+
+        border-radius: 7px;
+
+        white-space: normal;
+
+        box-shadow:
+            0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .pin-info strong {
+        font-size: 12px;
+    }
+
+    .pin-info span {
+        font-size: 10px;
+    }
+}
+
+
+/* =========================================================
+   CELULARES PEQUENOS
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .locais {
+        padding: 10px 5px;
+    }
+
+    .mapa-escola {
+        border-radius: 8px;
+    }
+
+
+    /* =========================
+       NOME DAS ZONAS
+    ========================= */
+
+    .nome-zona {
+        padding: 3px 6px;
+
+        font-size: 8px;
+
+        border-radius: 4px;
+    }
+
+
+    /* =========================
+       PIN
+    ========================= */
+
+    .pin-icon {
+        width: 28px;
+        height: 28px;
+
+        font-size: 14px;
+    }
+
+
+    /* =========================
+       INFORMAÇÕES
+    ========================= */
+
+    .pin-info {
+        bottom: 35px;
+
+        max-width: 150px;
+
+        padding: 7px 8px;
+
+        border-radius: 6px;
+    }
+
+    .pin-info strong {
+        font-size: 11px;
+    }
+
+    .pin-info span {
+        font-size: 9px;
+    }
+}
+

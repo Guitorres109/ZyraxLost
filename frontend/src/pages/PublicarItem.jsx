@@ -303,7 +303,7 @@ function PublicarItem() {
                                 />
                             </div>
 
-                            <div className="campo">
+                            <div className="campo campo-full">
                                 <label htmlFor="data">
                                     {tipo === "encontrado"
                                         ? "Data em que encontrou"
@@ -321,9 +321,12 @@ function PublicarItem() {
                             </div>
 
                         </div>
-                        <Mapa
-                            onLocalSelecionado={setLocalizacao}
-                        />
+                        <div className="campo campo-full">
+                            <label>Insira a baixo o local aproximado onde você perdeu o item </label>
+                            <Mapa
+                                onLocalSelecionado={setLocalizacao}
+                            />
+                        </div>
 
                         {erro && (
                             <div className="publicar-erro">
