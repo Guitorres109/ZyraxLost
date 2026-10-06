@@ -303,8 +303,9 @@
 .user-adm {
     position: absolute;
     color: white;
-    top: 22px;
-    left: 27px;
+    top: 24px;
+    left: 28px;
+    font-size: 14px;
 }
 
 .item-user div:last-child {

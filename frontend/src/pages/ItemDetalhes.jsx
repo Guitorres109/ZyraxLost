@@ -267,7 +267,7 @@ function ItemDetalhes() {
               <div className="item-user">
                 <div className="container-user-avatar">
                   <div className="user-avatar">{primeiraLetra}</div>
-                  <i class="bi bi-gear-fill user-adm"></i>
+                  {item.pessoa.perfil === "Administrador" && <i class="bi bi-gear-fill user-adm"></i>}
                 </div>
 
                 <Link className="Link" to={`/${item.pessoa?.username}`}>

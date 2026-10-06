@@ -96,6 +96,16 @@ const itemDevolvido = {
       [1 , item_encontrado_id]
     )
 
+    run(
+      `UPDATE localizacao_itens SET disponivel = ? WHERE item_id = ? AND area_item = ? `,
+      [0, item_perdido_id, "Perdidos"]
+    )
+
+    run(
+      `UPDATE localizacao_itens SET disponivel = ? WHERE item_id = ? AND area_item = ? `,
+      [0, item_encontrado_id, "Encontrados"]
+    )
+
     const id = info.lastInsertRowid;
 
     return this.findById(id)
