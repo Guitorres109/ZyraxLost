@@ -18,6 +18,8 @@ const { limiter } = require('../utils/limiters');
 const turmas = require('../models/turma');
 const {obterLocalizacoes} = require('../services/localizacaoService.js')
 const { enviarParaUsuario } = require("../websocket/websocketServer.js");
+const authAdm = require('../middlewares/authAdm.js');
+const authAny = require('../middlewares/authAny.js');
 const router = express.Router();
 
 
@@ -29,7 +31,7 @@ router.get("/similaridades", limiter, async (req, res) => {
 
 });
 
-router.get("/logs", auth, limiter, async (req, res) => {
+router.get("/logs", authAdm, limiter, async (req, res) => {
   try {
     if (req.usuario?.perfil !== "Administrador")
       return res.status(403).json({ erro: "Acesso restrito" });
@@ -45,7 +47,7 @@ router.get("/logs", auth, limiter, async (req, res) => {
   }
 });
 
-router.get("/backups", auth, async (req, res) => {
+router.get("/backups", authAdm, async (req, res) => {
   try {
     if (req.usuario?.perfil !== "Administrador") {
       return res.status(403).json({
@@ -64,7 +66,7 @@ router.get("/backups", auth, async (req, res) => {
   }
 });
 
-router.post('/backup', limiter, auth, (req, res) => {
+router.post('/backup', limiter, authAdm, (req, res) => {
   try{
     if (req.usuario?.perfil !== "Administrador")
       return res.status(403).json({ erro: "Acesso restrito" });
@@ -85,7 +87,7 @@ router.post('/backup', limiter, auth, (req, res) => {
 // Usuarios
 // ===========================================
 
-router.get('/usuarios', auth, limiter, async (req, res) => {
+router.get('/usuarios', authAny, limiter, async (req, res) => {
   try {
     res.json(await Usuario.findAll(false));
   } catch (e) {
@@ -187,7 +189,7 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
   }
 });
 
-router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), async (req, res) => {
+router.put('/usuarios/:id', limiter, authAny, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
     if (req.params.id != req.usuario.id) return res.status(403).json({ erro: "Acesso não autorizado"})
     const { nome, email, turma, username, senha} = req.body;
@@ -218,7 +220,7 @@ router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), a
 router.delete(
   "/usuarios/:id",
   limiter,
-  auth,
+  authAny,
   async (req, res) => {
     try {
       const idAlvo = req.params.id;
@@ -342,7 +344,7 @@ router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
     res.status(500).json({ erro: "erro ao buscar item" });}
 })
 
-router.post("/itens-perdidos", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
+router.post("/itens-perdidos", limiter, authAny, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_perdeu_id = req.usuario.id
@@ -364,7 +366,7 @@ router.post("/itens-perdidos", limiter, auth, setUploadFolder("itens-perdidos"),
   }
 });
 
-router.put("/itens-perdidos/:id", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
+router.put("/itens-perdidos/:id", limiter, authAny, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -399,7 +401,7 @@ router.put("/itens-perdidos/:id", limiter, auth, setUploadFolder("itens-perdidos
 );
 
 
-router.delete("/itens-perdidos/:id", limiter, auth, async (req, res) => {
+router.delete("/itens-perdidos/:id", limiter, authAny, async (req, res) => {
   try {
     const item = await itemPerdido.findById(req.params.id);
     if (!item) {
@@ -456,7 +458,7 @@ router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar item" });}
 })
 
-router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
+router.get('/itens-encontrados/retirar/qrcode/:id', authAny, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -497,7 +499,7 @@ router.get('/itens-encontrados/retirar/qrcode/:id', auth, async (req, res) => {
   }
 });
 
-router.get("/itens-encontrados/retirar/token/:id", auth, async (req, res) => {
+router.get("/itens-encontrados/retirar/token/:id", authAny, async (req, res) => {
   try{
     const { id } = req.params;
 
@@ -529,7 +531,7 @@ router.get("/itens-encontrados/retirar/token/:id", auth, async (req, res) => {
 
 router.post(
   "/itens-encontrados/retirar/consultar",
-  auth,
+  authAny,
   async (req, res) => {
     try {
       const { token } = req.body;
@@ -566,7 +568,7 @@ router.post(
   }
 );
 
-router.post("/itens-encontrados", limiter, auth, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
+router.post("/itens-encontrados", limiter, authAny, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_encontrou_id = req.usuario.id
@@ -631,7 +633,7 @@ router.put( "/itens-encontrados/:id", limiter, setUploadFolder("itens-encontrado
 );
 
 
-router.delete("/itens-encontrados/:id", limiter, auth, async (req, res) => {
+router.delete("/itens-encontrados/:id", limiter, authAny, async (req, res) => {
   try {
     const item = await itemEncontrado.findById(req.params.id);
     if (!item) {
@@ -677,7 +679,7 @@ router.get('/itens-devolvidos/:id', limiter, async (req, res) => {
   }
 })
 
-router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "local"]), async (req, res) => {
+router.post("/itens-devolvidos", authAny, limiter, filtro(["titulo", "descricao", "local"]), async (req, res) => {
     try {
       const {
         token,
@@ -850,7 +852,7 @@ router.post("/itens-devolvidos", auth, limiter, filtro(["titulo", "descricao", "
   }
 );
 
-router.put( "/itens-devolvidos/:id", limiter, auth, filtro(["titulo","descricao","local"]), async (req, res) => {
+router.put( "/itens-devolvidos/:id", limiter, authAny, filtro(["titulo","descricao","local"]), async (req, res) => {
     try {
       const clean = (v) => (v === undefined ? null : v);
       const dados = {
@@ -883,7 +885,7 @@ router.put( "/itens-devolvidos/:id", limiter, auth, filtro(["titulo","descricao"
 );
 
 
-router.delete("/itens-devolvidos/:id", limiter, auth, async (req, res) => {
+router.delete("/itens-devolvidos/:id", limiter, authAny, async (req, res) => {
   try {
     const item = await itemDevolvido.findById(req.params.id);
     if (!item) {
@@ -927,7 +929,7 @@ router.get("/turmas/:id", limiter, async (req, res) => {
   }
 })
 
-router.post("/turmas", limiter, auth, async (req, res) => {
+router.post("/turmas", limiter, authAny, async (req, res) => {
   try{
     if (req.usuario.perfil != "Administrador") return res.status(403).json("Acesso não autorizado")
     const novaTurma = await turmas.create({

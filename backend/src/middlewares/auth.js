@@ -1,42 +1,75 @@
 const jwt = require('jsonwebtoken');
 const Sessao = require('../models/sessao');
 
+const COOKIE_USUARIO = 'sessaoUsuario';
+
+const COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/'
+};
+
+
 async function auth(req, res, next) {
+
     try {
 
-        const sessaoId = req.cookies['sessaoId'];
+        // =====================================================
+        // SOMENTE COOKIE DO SISTEMA DE USUÁRIOS
+        // =====================================================
 
-        // console.log('Cookie recebido:', sessaoId ? 'SIM' : 'NÃO');
+        const sessaoId = req.cookies?.[COOKIE_USUARIO];
 
         if (!sessaoId) {
+
             return res.status(401).json({
                 erro: 'Não autenticado'
             });
         }
 
+
+        // =====================================================
+        // BUSCA SESSÃO
+        // =====================================================
+
         const sessao = await Sessao.buscarPorId(sessaoId);
 
         if (!sessao) {
+
+            res.clearCookie(
+                COOKIE_USUARIO,
+                COOKIE_OPTIONS
+            );
+
             return res.status(401).json({
                 erro: 'Sessão inválida'
             });
         }
 
-        if (new Date(sessao.expira_em) <= new Date()) {
+
+        // =====================================================
+        // VERIFICA EXPIRAÇÃO
+        // =====================================================
+
+        if (new Date(sessao.expiraEm) <= new Date()) {
 
             await Sessao.excluir(sessaoId);
 
-            res.clearCookie('sessaoId', {
-                httpOnly: true,
-                secure: false,
-                sameSite: 'lax',
-                path: '/'
-            });
+            res.clearCookie(
+                COOKIE_USUARIO,
+                COOKIE_OPTIONS
+            );
 
             return res.status(401).json({
                 erro: 'Sessão expirada'
             });
         }
+
+
+        // =====================================================
+        // VALIDA JWT
+        // =====================================================
 
         const payload = jwt.verify(
             sessao.token,
@@ -47,6 +80,11 @@ async function auth(req, res, next) {
             }
         );
 
+
+        // =====================================================
+        // DISPONIBILIZA USUÁRIO PARA AS ROTAS
+        // =====================================================
+
         req.usuario = payload;
         req.sessao = sessao;
 
@@ -54,9 +92,13 @@ async function auth(req, res, next) {
 
     } catch (erro) {
 
-        console.error('Erro na autenticação:', erro);
+        console.error(
+            'Erro na autenticação:',
+            erro
+        );
 
         if (erro.name === 'TokenExpiredError') {
+
             return res.status(401).json({
                 erro: 'Sessão expirada'
             });
@@ -67,5 +109,6 @@ async function auth(req, res, next) {
         });
     }
 }
+
 
 module.exports = auth;

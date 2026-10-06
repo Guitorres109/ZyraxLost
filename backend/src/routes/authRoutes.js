@@ -1,15 +1,42 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+
 const auth = require('../middlewares/auth');
-const logger = require('../utils/logger');
-const { logInfo, logWarn, logError, logDebug } = require('../utils/logger');
+const { logInfo, logWarn, logError } = require('../utils/logger');
+
 const Usuario = require('../models/usuario');
 const Sessao = require('../models/sessao');
 
-const { limiter, loginLimiter } = require('../utils/limiters')
+const { limiter, loginLimiter } = require('../utils/limiters');
+const authAdm = require('../middlewares/authAdm');
+const authAny = require('../middlewares/authAny');
 
 const authRoute = express.Router();
+
+const COOKIE_USUARIO = 'sessaoUsuario';
+const COOKIE_ADM = 'sessaoAdm';
+
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 8 * 60 * 60 * 1000
+};
+
+const COOKIE_CLEAR_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/'
+};
+
+
+
+// =====================================================
+// LOGIN - USUÁRIO NORMAL
+// =====================================================
 
 authRoute.post('/login', loginLimiter, async (req, res) => {
   try {
@@ -59,7 +86,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     }
 
     // =====================================================
-    // 1. GERA O JWT
+    // GERA JWT
     // =====================================================
 
     const token = jwt.sign(
@@ -78,21 +105,17 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     );
 
     // =====================================================
-    // 2. CRIA O ID DA SESSÃO
+    // CRIA ID DA SESSÃO
     // =====================================================
 
     const sessaoId = crypto.randomBytes(32).toString('hex');
-
-    // =====================================================
-    // 3. DEFINE QUANDO A SESSÃO VAI EXPIRAR
-    // =====================================================
 
     const expiraEm = new Date(
       Date.now() + 8 * 60 * 60 * 1000
     );
 
     // =====================================================
-    // 4. SALVA A SESSÃO NO BANCO
+    // SALVA SESSÃO
     // =====================================================
 
     await Sessao.criar({
@@ -103,28 +126,24 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
     });
 
     // =====================================================
-    // 5. ENVIA SOMENTE O ID DA SESSÃO PARA O NAVEGADOR
+    // GARANTE QUE NÃO EXISTE COOKIE ADM NESTE SISTEMA
     // =====================================================
 
-    res.cookie('sessaoId', sessaoId, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 8 * 60 * 60 * 1000
-  });
+    res.clearCookie(COOKIE_ADM, COOKIE_OPTIONS, COOKIE_CLEAR_OPTIONS);
 
     // =====================================================
-    // 6. REGISTRA O LOGIN
+    // CRIA COOKIE DO USUÁRIO
     // =====================================================
+
+    res.cookie(
+      COOKIE_USUARIO,
+      sessaoId,
+      COOKIE_OPTIONS
+    );
 
     logInfo(
       `${usuario.nome} fez login no sistema`
     );
-
-    // =====================================================
-    // 7. NÃO DEVOLVE O TOKEN
-    // =====================================================
 
     return res.json({
       usuario: {
@@ -136,20 +155,22 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
       }
     });
 
-
   } catch (e) {
 
-    console.error(e)
+    console.error(e);
 
-    logError(
-      'Erro no Login'
-    );
+    logError('Erro no Login');
 
     return res.status(500).json({
       erro: 'Erro ao fazer Login'
     });
   }
 });
+
+
+// =====================================================
+// LOGIN - ADMINISTRAÇÃO
+// =====================================================
 
 authRoute.post('/login/adm', loginLimiter, async (req, res) => {
   try {
@@ -183,9 +204,14 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
       });
     }
 
-    if (usuario.perfil != "Administrador") {
+    // =====================================================
+    // SOMENTE ADMINISTRADOR
+    // =====================================================
+
+    if (usuario.perfil !== 'Administrador') {
+
       logWarn(
-        `Tentativa de Login do usuario do sistema ${usuario.nome} no sistema de ADM`
+        `Tentativa de acesso ADM pelo usuario ${usuario.nome}`
       );
 
       return res.status(401).json({
@@ -209,7 +235,7 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
     }
 
     // =====================================================
-    // 1. GERA O JWT
+    // GERA JWT
     // =====================================================
 
     const token = jwt.sign(
@@ -217,7 +243,7 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
         id: usuario.id,
         nome: usuario.nome,
         email: usuario.email,
-        perfil: usuario.perfil,
+        perfil: usuario.perfil
       },
       process.env.JWT_SECRET,
       {
@@ -228,21 +254,17 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
     );
 
     // =====================================================
-    // 2. CRIA O ID DA SESSÃO
+    // CRIA ID DA SESSÃO
     // =====================================================
 
     const sessaoId = crypto.randomBytes(32).toString('hex');
-
-    // =====================================================
-    // 3. DEFINE QUANDO A SESSÃO VAI EXPIRAR
-    // =====================================================
 
     const expiraEm = new Date(
       Date.now() + 8 * 60 * 60 * 1000
     );
 
     // =====================================================
-    // 4. SALVA A SESSÃO NO BANCO
+    // SALVA SESSÃO
     // =====================================================
 
     await Sessao.criar({
@@ -253,28 +275,25 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
     });
 
     // =====================================================
-    // 5. ENVIA SOMENTE O ID DA SESSÃO PARA O NAVEGADOR
+    // GARANTE QUE NÃO EXISTE COOKIE DE USUÁRIO NESTE SISTEMA
     // =====================================================
 
-    res.cookie('sessaoId', sessaoId, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 8 * 60 * 60 * 1000
-  });
+    res.clearCookie(COOKIE_USUARIO, COOKIE_OPTIONS,   COOKIE_CLEAR_OPTIONS
+);
 
     // =====================================================
-    // 6. REGISTRA O LOGIN
+    // CRIA COOKIE ADM
     // =====================================================
+
+    res.cookie(
+      COOKIE_ADM,
+      sessaoId,
+      COOKIE_OPTIONS
+    );
 
     logInfo(
       `${usuario.nome} fez login no sistema de Administração`
     );
-
-    // =====================================================
-    // 7. NÃO DEVOLVE O TOKEN
-    // =====================================================
 
     return res.json({
       usuario: {
@@ -286,14 +305,11 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
       }
     });
 
-
   } catch (e) {
 
-    console.error(e)
+    console.error(e);
 
-    logError(
-      'Erro no Login'
-    );
+    logError('Erro no Login ADM');
 
     return res.status(500).json({
       erro: 'Erro ao fazer Login'
@@ -301,9 +317,16 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
   }
 });
 
+
+// =====================================================
+// VERIFY - USUÁRIO NORMAL
+// =====================================================
+
 authRoute.get('/verify', async (req, res) => {
   try {
-    const sessaoId = req.cookies?.sessaoId;
+
+    // SOMENTE sessão do usuário
+    const sessaoId = req.cookies?.[COOKIE_USUARIO];
 
     if (!sessaoId) {
       return res.status(401).json({
@@ -314,20 +337,29 @@ authRoute.get('/verify', async (req, res) => {
     const sessao = await Sessao.buscarPorId(sessaoId);
 
     if (!sessao) {
+
+      res.clearCookie(
+        COOKIE_USUARIO,
+        COOKIE_OPTIONS,
+        COOKIE_CLEAR_OPTIONS
+
+      );
+
       return res.status(401).json({
         autenticado: false
       });
     }
 
     if (new Date(sessao.expiraEm) <= new Date()) {
-      await Sessao.deletar(sessaoId);
 
-      res.clearCookie('sessaoId', {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        path: '/'
-      });
+      await Sessao.excluir(sessaoId);
+
+      res.clearCookie(
+        COOKIE_USUARIO,
+        COOKIE_OPTIONS,
+        COOKIE_CLEAR_OPTIONS
+
+      );
 
       return res.status(401).json({
         autenticado: false
@@ -339,10 +371,10 @@ authRoute.get('/verify', async (req, res) => {
     });
 
   } catch (error) {
-    logError(
-      'Erro ao verificar sessão'
-    );
-    console.error(error)
+
+    logError('Erro ao verificar sessão');
+
+    console.error(error);
 
     return res.status(500).json({
       erro: 'Erro ao verificar sessão'
@@ -351,35 +383,153 @@ authRoute.get('/verify', async (req, res) => {
 });
 
 
-authRoute.post("/logout", async (req, res) => {
-    try {
-        const sessaoId = req.cookies?.sessaoId;
+// =====================================================
+// VERIFY - ADMIN
+// =====================================================
 
-        if (sessaoId) {
-            await Sessao.excluir(sessaoId);
-        }
+authRoute.get('/verify/adm', async (req, res) => {
+  try {
 
-        res.clearCookie("sessaoId", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        });
+    // SOMENTE sessão ADM
+    const sessaoId = req.cookies?.[COOKIE_ADM];
 
-        return res.status(200).json({
-            mensagem: "Logout realizado com sucesso",
-        });
-
-    } catch (erro) {
-        console.error(erro);
-
-        return res.status(500).json({
-            erro: "Erro ao realizar logout",
-        });
+    if (!sessaoId) {
+      return res.status(401).json({
+        autenticado: false
+      });
     }
-});
-authRoute.get("/me", limiter, auth, (req, res) => {
-    return res.status(200).json(req.usuario);
+
+    const sessao = await Sessao.buscarPorId(sessaoId);
+
+    if (!sessao) {
+
+      res.clearCookie(
+        COOKIE_ADM,
+        COOKIE_OPTIONS,
+        COOKIE_CLEAR_OPTIONS
+
+      );
+
+      return res.status(401).json({
+        autenticado: false
+      });
+    }
+
+    if (new Date(sessao.expiraEm) <= new Date()) {
+
+      await Sessao.excluir(sessaoId);
+
+      res.clearCookie(
+        COOKIE_ADM,
+        COOKIE_OPTIONS,
+        COOKIE_CLEAR_OPTIONS
+
+      );
+
+      return res.status(401).json({
+        autenticado: false
+      });
+    }
+
+    return res.json({
+      autenticado: true
+    });
+
+  } catch (error) {
+
+    logError('Erro ao verificar sessão ADM');
+
+    console.error(error);
+
+    return res.status(500).json({
+      erro: 'Erro ao verificar sessão'
+    });
+  }
 });
 
-module.exports = authRoute
+
+// =====================================================
+// LOGOUT - USUÁRIO NORMAL
+// =====================================================
+
+authRoute.post('/logout', async (req, res) => {
+  try {
+
+    const sessaoId = req.cookies?.[COOKIE_USUARIO];
+
+    if (sessaoId) {
+      await Sessao.excluir(sessaoId);
+    }
+
+    res.clearCookie(
+      COOKIE_USUARIO,
+      COOKIE_OPTIONS,
+      COOKIE_CLEAR_OPTIONS
+
+    );
+
+    return res.status(200).json({
+      mensagem: 'Logout realizado com sucesso'
+    });
+
+  } catch (erro) {
+
+    console.error(erro);
+
+    return res.status(500).json({
+      erro: 'Erro ao realizar logout'
+    });
+  }
+});
+
+
+// =====================================================
+// LOGOUT - ADMIN
+// =====================================================
+
+authRoute.post('/logout/adm', async (req, res) => {
+  try {
+
+    const sessaoId = req.cookies?.[COOKIE_ADM];
+
+    if (sessaoId) {
+      await Sessao.excluir(sessaoId);
+    }
+
+    res.clearCookie(
+      COOKIE_ADM,
+      COOKIE_OPTIONS,
+      COOKIE_CLEAR_OPTIONS
+
+    );
+
+    return res.status(200).json({
+      mensagem: 'Logout realizado com sucesso'
+    });
+
+  } catch (erro) {
+
+    console.error(erro);
+
+    return res.status(500).json({
+      erro: 'Erro ao realizar logout'
+    });
+  }
+});
+
+
+// =====================================================
+// ME - USUÁRIO NORMAL
+// =====================================================
+
+authRoute.get(
+  '/me',
+  limiter,
+  authAny,
+  (req, res) => {
+    return res.status(200).json(req.usuario);
+  }
+);
+
+
+module.exports = authRoute;

@@ -10,7 +10,7 @@ function PrivateRoute({ children }) {
     async function verificarSessao() {
       try {
         const resposta = await fetch(
-          `${import.meta.env.VITE_API_URL}/auth/verify`,
+          `${import.meta.env.VITE_API_URL}/auth/verify/adm`,
           {
             method: "GET",
             credentials: "include", // essencial: envia o cookie httpOnly
