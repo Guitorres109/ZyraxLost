@@ -56,9 +56,9 @@ async function autenticarWebSocket(req) {
 
         if (!sessaoId) {
 
-            console.log(
-                "❌ WebSocket sem cookie de sessão"
-            );
+            // console.log(
+            //     "❌ WebSocket sem cookie de sessão"
+            // );
 
             return null;
         }
@@ -72,9 +72,9 @@ async function autenticarWebSocket(req) {
 
         if (!sessao) {
 
-            console.log(
-                "❌ Sessão não encontrada"
-            );
+            // console.log(
+            //     "❌ Sessão não encontrada"
+            // );
 
             return null;
         }
@@ -85,9 +85,9 @@ async function autenticarWebSocket(req) {
             <= new Date()
         ) {
 
-            console.log(
-                "❌ Sessão expirada"
-            );
+            // console.log(
+            //     "❌ Sessão expirada"
+            // );
 
             return null;
         }
@@ -137,9 +137,9 @@ export function iniciarWebSocket(server) {
         "connection",
         async (ws, req) => {
 
-            console.log(
-                "🔌 Nova conexão WebSocket"
-            );
+            // console.log(
+            //     "🔌 Nova conexão WebSocket"
+            // );
 
 
             // ==================================================
@@ -152,9 +152,9 @@ export function iniciarWebSocket(server) {
 
             if (!autenticacao) {
 
-                console.log(
-                    "❌ WebSocket rejeitado"
-                );
+                // console.log(
+                //     "❌ WebSocket rejeitado"
+                // );
 
                 ws.close(
                     1008,
@@ -188,9 +188,9 @@ export function iniciarWebSocket(server) {
             }
 
 
-            console.log(
-                `✅ WebSocket autenticado: usuário ${usuarioId}`
-            );
+            // console.log(
+            //     `✅ WebSocket autenticado: usuário ${usuarioId}`
+            // );
 
 
             // ==================================================
@@ -236,10 +236,10 @@ export function iniciarWebSocket(server) {
                             );
 
 
-                        console.log(
-                            "📨 Mensagem WebSocket recebida:",
-                            data
-                        );
+                        // console.log(
+                        //     "📨 Mensagem WebSocket recebida:",
+                        //     data
+                        // );
 
 
                         // ==========================================
@@ -284,17 +284,17 @@ export function iniciarWebSocket(server) {
                                 itemId;
 
 
-                            console.log(
-                                `📦 WebSocket registrado para item ${itemId}`
-                            );
+                            // console.log(
+                            //     `📦 WebSocket registrado para item ${itemId}`
+                            // );
 
 
-                            console.log(
-                                "📋 Itens conectados:",
-                                [
-                                    ...clientsPorItem.keys()
-                                ]
-                            );
+                            // console.log(
+                            //     "📋 Itens conectados:",
+                            //     [
+                            //         ...clientsPorItem.keys()
+                            //     ]
+                            // );
 
 
                             // ======================================
@@ -333,9 +333,9 @@ export function iniciarWebSocket(server) {
                 "close",
                 () => {
 
-                    console.log(
-                        `🔌 WebSocket desconectado: usuário ${usuarioId}`
-                    );
+                    // console.log(
+                    //     `🔌 WebSocket desconectado: usuário ${usuarioId}`
+                    // );
 
 
                     // ==========================================
@@ -380,9 +380,9 @@ export function iniciarWebSocket(server) {
                         }
 
 
-                        console.log(
-                            `📦 WebSocket removido do item ${itemId}`
-                        );
+                        // console.log(
+                        //     `📦 WebSocket removido do item ${itemId}`
+                        // );
 
                     }
 
@@ -431,9 +431,9 @@ export function enviarParaUsuario(
 
     if (!ws) {
 
-        console.log(
-            `❌ Usuário ${usuarioId} não possui WebSocket conectado`
-        );
+        // console.log(
+        //     `❌ Usuário ${usuarioId} não possui WebSocket conectado`
+        // );
 
         return false;
     }
@@ -444,9 +444,9 @@ export function enviarParaUsuario(
         WebSocket.OPEN
     ) {
 
-        console.log(
-            `❌ WebSocket do usuário ${usuarioId} não está aberto`
-        );
+        // console.log(
+        //     `❌ WebSocket do usuário ${usuarioId} não está aberto`
+        // );
 
         return false;
     }
@@ -478,9 +478,9 @@ export function enviarParaItem(
 
     if (!ws) {
 
-        console.log(
-            `❌ Nenhum WebSocket conectado ao item ${itemId}`
-        );
+        // console.log(
+        //     `❌ Nenhum WebSocket conectado ao item ${itemId}`
+        // );
 
         return false;
     }
@@ -491,9 +491,9 @@ export function enviarParaItem(
         WebSocket.OPEN
     ) {
 
-        console.log(
-            `❌ WebSocket do item ${itemId} não está aberto`
-        );
+        // console.log(
+        //     `❌ WebSocket do item ${itemId} não está aberto`
+        // );
 
         return false;
     }
@@ -504,9 +504,9 @@ export function enviarParaItem(
     );
 
 
-    console.log(
-        `✅ Evento enviado para o item ${itemId}`
-    );
+    // console.log(
+    //     `✅ Evento enviado para o item ${itemId}`
+    // );
 
 
     return true;

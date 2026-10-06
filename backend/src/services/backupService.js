@@ -70,8 +70,6 @@ function criarBackup() {
 
         fs.copyFileSync(DATABASE, destino);
 
-        console.log('✔ Backup criado:', destino);
-
         limparBackups();
 
     } catch (err) {
@@ -109,8 +107,6 @@ function limparBackups() {
         );
 
         fs.unlinkSync(caminho);
-
-        console.log('🗑 Backup removido:', arquivo.nome);
 
     });
 

@@ -365,7 +365,6 @@ export default function Mapa() {
 
         if ( localizacao.area_item === "Encontrados") {
             const data = await api("GET", `/itens-encontrados/id/${itemId}`);
-            console.log(data)
             return data
 
         }

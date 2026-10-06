@@ -52,7 +52,7 @@ const itemPerdido = {
     await ready;
 
     const row = get(
-      'SELECT * FROM itens_perdidos WHERE id = ?',
+      'SELECT * FROM itens_perdidos WHERE id = ? AND encontrado = 0',
       [id]
     );
 
@@ -63,7 +63,7 @@ const itemPerdido = {
     await ready;
 
     const row = get(
-      'SELECT * FROM itens_perdidos WHERE LOWER(titulo) = LOWER(?)',
+      'SELECT * FROM itens_perdidos WHERE LOWER(titulo) = LOWER(?) AND encontrado = 0',
       [name]
     );
 

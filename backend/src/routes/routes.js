@@ -189,7 +189,6 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
 
 router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
-    console.log(req.body)
     if (req.params.id != req.usuario.id) return res.status(403).json({ erro: "Acesso não autorizado"})
     const { nome, email, turma, username, senha} = req.body;
 
@@ -345,7 +344,7 @@ router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
 
 router.post("/itens-perdidos", limiter, auth, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
-    console.log(req.body)
+    if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
       ...req.body,
@@ -569,6 +568,7 @@ router.post(
 
 router.post("/itens-encontrados", limiter, auth, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
+    if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_encontrou_id = req.usuario.id
     // if (req.body.pessoa_encontrou_id !== req.usuario.id) {
     //   return res.status(403).json({ erro: "Acesso negado" });

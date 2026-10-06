@@ -52,7 +52,7 @@ const itemEncontrado = {
     await ready;
 
     const row = get(
-      'SELECT * FROM itens_encontrados WHERE id = ?',
+      'SELECT * FROM itens_encontrados WHERE id = ? AND devolvido = 0',
       [id]
     );
 
@@ -63,7 +63,7 @@ const itemEncontrado = {
     await ready;
 
     const row = get(
-      'SELECT * FROM itens_encontrados WHERE LOWER(titulo) = LOWER(?)',
+      'SELECT * FROM itens_encontrados WHERE LOWER(titulo) = LOWER(?) AND devolvido = 0',
       [name]
     );
 
