@@ -1151,7 +1151,7 @@
     pointer-events: none;
 }
 
-.meu-perfil-input-wrapper input {
+.meu-perfil-input-wrapper input, select, option {
     width: 100%;
 
     height: 46px;
@@ -1176,11 +1176,16 @@
         box-shadow 0.2s ease;
 }
 
-.meu-perfil-input-wrapper input::placeholder {
+.meu-perfil-input-wrapper select option {
+    background: #191b24;
+    color: white;
+}
+
+.meu-perfil-input-wrapper input::placeholder, select::placeholder {
     color: rgba(255, 255, 255, 0.22);
 }
 
-.meu-perfil-input-wrapper input:focus {
+.meu-perfil-input-wrapper input:focus, select:focus {
     border-color: rgba(124, 92, 255, 0.55);
 
     background: rgba(124, 92, 255, 0.035);

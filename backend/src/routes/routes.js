@@ -189,8 +189,9 @@ router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req
 
 router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
+    console.log(req.body)
     if (req.params.id != req.usuario.id) return res.status(403).json({ erro: "Acesso não autorizado"})
-    const { nome, email, username, senha} = req.body;
+    const { nome, email, turma, username, senha} = req.body;
 
     const usuarioAtual = await Usuario.findById(req.params.id);
     if (!usuarioAtual) {
@@ -200,6 +201,7 @@ router.put('/usuarios/:id', limiter, auth, filtro(["nome", "email", "turma"]), a
     const u = await Usuario.update(req.params.id, {
       nome,
       email,
+      turma,
       username,
       senha,
     });
@@ -405,9 +407,9 @@ router.delete("/itens-perdidos/:id", limiter, auth, async (req, res) => {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
     
-    if (item.pessoa_perdeu.id != req.usuario.id) return res.status(403).json("Não autorizado")
+    if (item.pessoa_perdeu.username != req.usuario.username) return res.status(403).json("Não autorizado")
     logWarn(`${req.usuario.nome} excluiu o item "${item.titulo}"`)
-    deleteImage(itemPerdido.foto);
+    deleteImage(item.foto);
     await itemPerdido.delete(req.params.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {
@@ -635,9 +637,9 @@ router.delete("/itens-encontrados/:id", limiter, auth, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: "Item não encontrado" });
     }
-    if (item.pessoa_encontrou.id != req.usuario.id) return res.status(403).json("Não autorizado")
+    if (item.pessoa_encontrou.username != req.usuario.username) return res.status(403).json("Não autorizado")
     logWarn(`${req.usuario.nome} excluiu o item ${item.titulo}`)
-    deleteImage(itemEncontrado.foto);
+    deleteImage(item.foto);
     await itemEncontrado.delete(req.params.id);
     res.json({ mensagem: "Item deletado com sucesso" });
   } catch (e) {

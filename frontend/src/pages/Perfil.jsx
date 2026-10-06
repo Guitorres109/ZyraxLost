@@ -1076,7 +1076,7 @@ function Perfil() {
 
                                 const abrirItem = () => {
                                     navigate(
-                                        `/item/${item.tipo}?q=${item.titulo}`
+                                        `/item/${item.tipo}/${item.id}`
                                     );
                                 };
 
@@ -1202,14 +1202,13 @@ function Perfil() {
                                             <div className="perfil-post-info">
 
                                                 <span>
-                                                    <i className="fa-solid fa-location-dot" />
+                                                    <i class="bi bi-geo-alt-fill"></i>
 
-                                                    {item.local ||
-                                                        "Local não informado"}
+                                                    {item.local || "Local não informado"}
                                                 </span>
 
                                                 <span>
-                                                    <i className="fa-regular fa-calendar" />
+                                                    <i class="bi bi-calendar-event-fill"></i>
 
                                                     {obterData(
                                                         item

@@ -160,6 +160,7 @@
     max-width: 120px;
     height: 20px;
     gap: 5px;
+    transition: all 0.5s ease;
 }
 
 .dashboard-table-header::before{

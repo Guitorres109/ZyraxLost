@@ -208,7 +208,7 @@ function ItemDetalhes() {
           {/* Voltar */}
           <button
             className="back-button"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => navigate(-1)}
           >
             <i className="bi bi-arrow-left"></i>
             Voltar

@@ -177,6 +177,11 @@ const itemPerdido = {
       [id]
     );
 
+    run(
+      'DELETE FROM localizacao_itens WHERE item_id = ? AND area_item = ?',
+      [id, "Perdidos"]
+    );
+
     return true;
   }
 };

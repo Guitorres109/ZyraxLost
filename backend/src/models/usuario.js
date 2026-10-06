@@ -406,7 +406,7 @@ async definirTitulo(usuarioId) {
 
 
   //Atualizar usuarios
-  async update(id, { nome, email, username, senha}) {
+  async update(id, { nome, email, turma, username, senha}) {
       await ready;
 
       const atual = await get(
@@ -428,7 +428,6 @@ async definirTitulo(usuarioId) {
 
         if (existente) {
           throw new Error('E-mail já cadastrado');
-          console.error("E-mail já cadastrado:", email);
         }
 
         emailFinal = email;
@@ -442,7 +441,6 @@ async definirTitulo(usuarioId) {
 
         if (existente) {
           throw new Error('Username já cadastrado');
-          console.error("E-mail já cadastrado:", email);
         }
       }
 
@@ -459,6 +457,7 @@ async definirTitulo(usuarioId) {
         nome: nome ?? atual.nome,
         username: username ?? atual.username,
         email: emailFinal,
+        turma: turma,
         senha: senhaFinal
       };
 
@@ -467,6 +466,7 @@ async definirTitulo(usuarioId) {
         UPDATE usuarios SET
           nome       = ?,
           email      = ?,
+          turma_id      = ?,
           username   = ?,
           senha      = ?,
           updated_at = datetime('now')
@@ -474,6 +474,7 @@ async definirTitulo(usuarioId) {
       `, [
         dados.nome,
         dados.email,
+        dados.turma,
         dados.username,
         dados.senha,
         id

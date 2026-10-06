@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { API_URL } from "../services/api";
+import { api, API_URL } from "../services/api";
 import "../style/pages/Perfil.css";
 
 export default function MeuPerfil() {
@@ -15,11 +15,13 @@ export default function MeuPerfil() {
     const [email, setEmail] = useState("");
     const [usernameUpdate, setUsernameUpdate] = useState("");
     const [turma, setTurma] = useState("");
+    const [turmas, setTurmas] = useState([]);
 
     const [senha, setSenha] = useState("");
     const [confirmarSenha, setConfirmarSenha] = useState("");
 
     const [carregando, setCarregando] = useState(true);
+    const [carregandoTurmas, setCarregandoTurmas] = useState(true);
     const [salvando, setSalvando] = useState(false);
 
     const [erro, setErro] = useState("");
@@ -95,7 +97,7 @@ export default function MeuPerfil() {
 
                 setNome(data.nome || "");
                 setEmail(data.email || "");
-                setTurma(data.turma || "");
+                setTurma(data.turma.nome || "");
                 setUsernameUpdate(data.username || "")
             } catch (error) {
                 console.error(
@@ -115,6 +117,47 @@ export default function MeuPerfil() {
                 }
             }
         }
+
+        const buscarTurmas = async () => {
+            try {
+                setCarregandoTurmas(true);
+                setErro("");
+
+                const data = await api("GET", "/turmas");
+
+                /*
+                * Caso a API retorne diretamente:
+                *
+                * [
+                *     { id: 1, nome: "1º A" },
+                *     { id: 2, nome: "1º B" },
+                *     { id: 3, nome: "2º A" }
+                * ]
+                */
+
+                if (Array.isArray(data)) {
+                    setTurmas(data);
+                } else {
+                    setTurmas([]);
+                    setErro("A API retornou um formato inválido.");
+                }
+
+            } catch (error) {
+                console.error("Erro ao buscar turmas:", error);
+
+                setTurmas([]);
+
+                setErro(
+                    error.message ||
+                    "Não foi possível carregar as turmas."
+                );
+
+            } finally {
+                setCarregandoTurmas(false);
+            }
+        };
+
+        buscarTurmas();
 
         carregarUsuario();
 
@@ -147,7 +190,7 @@ export default function MeuPerfil() {
         const nomeLimpo = nome.trim();
         const emailLimpo = email.trim();
         const usernameLimpo = usernameUpdate.trim();
-        const turmaLimpa = turma.trim();
+        const turmaLimpa = turma;
 
         if (!nomeLimpo) {
             setErro("Informe seu nome.");
@@ -529,16 +572,25 @@ export default function MeuPerfil() {
 
                                     <i className="fa-solid fa-graduation-cap"></i>
 
-                                    <input
-                                        id="meu-perfil-turma"
-                                        type="text"
+                                    <select
+                                        id="turma"
                                         value={turma}
-                                        onChange={(e) =>
-                                            setTurma(e.target.value)
-                                        }
-                                        disabled={salvando}
-                                        placeholder="Sua turma"
-                                    />
+                                        onChange={(e) => setTurma(e.target.value)}
+                                        disabled={carregando || carregandoTurmas}
+                                        required
+                                    >
+                                        <option value="">
+                                            {carregandoTurmas
+                                                ? "Carregando turmas..."
+                                                : "Selecione sua turma"}
+                                        </option>
+
+                                        {turmas.map((item) => (
+                                            <option key={item.id} value={item.id}>
+                                                {item.nome}
+                                            </option>
+                                        ))}
+                                    </select>
 
                                 </div>
 

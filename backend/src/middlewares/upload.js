@@ -13,8 +13,6 @@ function slugify(text) {
 
 const storage = multer.diskStorage({
   destination(req, file, cb) {
-    console.log(file)
-    console.log(req.uploadFolder)
     // Pasta definida na rota
     const folder = req.uploadFolder || "geral";
 
@@ -45,18 +43,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 function deleteImage(filename) {
-  if (!filename) return;
-  console.log(filename)
+  if (!filename) return
 
   // Não remove imagens padrão
-  if (filename.includes("default.svg")) {
-    console.log("Não é possível deletar uma imagem padrão.");
-    return;
-  }
+  if (filename.includes("default.svg")) return;
 
   const filePath = path.join(process.cwd(), "uploads", filename);
-  console.log(filePath)
-
 
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);

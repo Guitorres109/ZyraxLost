@@ -572,14 +572,54 @@ export default function Mapa() {
 
                                 )}
 
+                                <div className="item-balao-container-infos">
+                                    <span className="item-balao-local">
 
-                                <span className="item-balao-local">
+                                        <i className="bi bi-geo-alt-fill"></i>
 
-                                    <i className="bi bi-geo-alt-fill"></i>
+                                        {pin.zonaNome}
 
-                                    {pin.zonaNome}
+                                    </span>
 
-                                </span>
+                                    <span className="item-balao-local">
+
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                            {
+                                                pin.areaItem === "Perdidos"
+                                                    ? new Date(pin.item.data_perda).toLocaleDateString("pt-BR")
+                                                    : new Date(pin.item.data_encontro).toLocaleDateString("pt-BR")
+                                            }
+
+                                    </span>
+                                </div>
+
+                                <div className="pin-user">
+
+                                    <div className="pin-user-avatar">
+
+                                        <i className="bi bi-person-fill"></i>
+
+                                    </div>
+
+                                    <div className="pin-user-info">
+
+                                        <span className="pin-user-label">
+                                            {pin.areaItem === "Perdidos"
+                                                    ? "Perdido por"
+                                                    : "Encontrado por"
+                                            }
+                                        </span>
+
+                                        <span className="pin-user-name">
+                                            {pin.areaItem === "Perdidos"
+                                                    ? pin.item.pessoa_perdeu.nome
+                                                    : pin.item.pessoa_encontrou.nome
+                                            }
+                                        </span>
+
+                                    </div>
+
+                                </div>
 
                             </div>
 

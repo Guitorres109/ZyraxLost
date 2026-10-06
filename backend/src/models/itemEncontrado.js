@@ -216,6 +216,11 @@ const itemEncontrado = {
       [id]
     );
 
+    run(
+      'DELETE FROM localizacao_itens WHERE item_id = ? AND area_item = ?',
+      [id, "Encontrados"]
+    );
+
     return true;
   }
 };

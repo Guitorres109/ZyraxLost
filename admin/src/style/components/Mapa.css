@@ -129,9 +129,7 @@
         0 3px 8px rgba(0, 0, 0, 0.22),
         0 1px 3px rgba(0, 0, 0, 0.12);
 
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: all 0.7s ease
 }
 
 .item-pin:hover {
@@ -240,7 +238,7 @@
         0 2px 8px rgba(0, 0, 0, 0.08);
 
     transition:
-        opacity 0.2s ease,
+        opacity 0.5s ease,
         visibility 0.2s ease,
         transform 0.2s ease;
 }
@@ -355,8 +353,53 @@
     line-height: 1.4;
 }
 
+.item-balao-container-infos {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
 .item-balao-local i {
     color: var(--secondary);
+}
+
+.pin-user {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.192);
+    padding-top: 10px;
+    margin-top: 5px;
+}
+
+.pin-user-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.pin-user-label{
+    font-size: 10px;
+    font-weight: 200;
+    color: rgba(255, 255, 255, 0.534);
+}
+
+.pin-user-name {
+    font-weight: 500;
+    font-size: 15px;
+}
+
+.pin-user-avatar {
+    background-color: var(--primary);
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 15px;
 }
 
 /* =========================================================

@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { Helmet } from "react-helmet-async"
 import { api } from "../services/api"
 import "../style/pages/PublicarItem.css"
-import slugify from "../utils/slugify";
 import Mapa from "../components/Mapa"
 
 function PublicarItem() {
@@ -322,7 +321,11 @@ function PublicarItem() {
 
                         </div>
                         <div className="campo campo-full">
-                            <label>Insira a baixo o local aproximado onde você perdeu o item </label>
+                            <label htmlFor="mapa">
+                                {tipo === "encontrado"
+                                    ? "Insira a baixo o local onde o item foi encontrado"
+                                    : "Insira abaixo o local aproximado onde você perdeu o item"}
+                            </label>
                             <Mapa
                                 onLocalSelecionado={setLocalizacao}
                             />
