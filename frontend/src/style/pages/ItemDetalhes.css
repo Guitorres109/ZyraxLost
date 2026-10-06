@@ -296,6 +296,17 @@
     font-weight: 800;
 }
 
+.container-user-avatar{
+    position: relative;
+}
+
+.user-adm {
+    position: absolute;
+    color: white;
+    top: 22px;
+    left: 27px;
+}
+
 .item-user div:last-child {
     display: flex;
     flex-direction: column;

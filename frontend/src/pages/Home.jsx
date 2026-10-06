@@ -3,7 +3,6 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from "react-router-dom"
 import { api, API_URL } from "../services/api"
 import "../style/pages/Home.css"
-import slugify from "../utils/slugify";
 const PERDIDOS_ENDPOINT = "/itens-perdidos"
 const ENCONTRADOS_ENDPOINT = "/itens-encontrados"
 
@@ -507,14 +506,17 @@ function PostCard({ item }) {
             {/* Cabeçalho do post */}
             <div className="post-header">
                 <Link to={`/${item.pessoa?.username}`} title={`Ir para o perfil de ${item.pessoa?.nome}`} className="user-area Link">
-                    <div className="user-avatar">
-                        {primeiraLetra}
+                    <div>
+                        <div className="user-avatar">
+                            {primeiraLetra}
+                        </div>
+                        {item.pessoa.perfil === "Administrador" && <i className="bi bi-gear-fill perfil-adm"></i> }   
                     </div>
                     <div className="post-user">
                         <strong>{item.pessoa?.nome || "Usuário"}</strong>
                         <div className="user-infos">
                             <div className="user-titulo">{item.pessoa.titulo}</div>
-                            <span className="coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
+                            <span className="coins user-coins"><i className="bi bi-coin"></i> {item.pessoa.coins}</span>
                         </div>
                     </div>
 

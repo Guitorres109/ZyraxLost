@@ -686,7 +686,7 @@ function Perfil() {
                     <div className="perfil-container">
                         <div className="perfil-empty error-state">
                             <div className="perfil-empty-icon">
-                                <i className="fa-solid fa-circle-exclamation" />
+                                <i className="bi bi-exclamation-circle-fill" />
                             </div>
 
                             <h2>
@@ -735,9 +735,12 @@ function Perfil() {
                     <section className="perfil-card">
 
                         <div className="perfil-info">
-                            <h1>
-                                {obterNomeUsuario()}
-                            </h1>
+                            <div className="perfil-info-nome">
+                                <h1>
+                                    {obterNomeUsuario()}
+                                </h1>
+                                {usuario.perfil === "Administrador" && <i class="bi bi-gear-fill"></i>}
+                            </div>
 
                             <div className="container-infos">
 
@@ -1141,8 +1144,8 @@ function Perfil() {
                                                 <i
                                                     className={
                                                         perdido
-                                                            ? "fa-solid fa-circle-exclamation"
-                                                            : "fa-solid fa-circle-check"
+                                                            ? "bi bi-exclamation-circle-fill"
+                                                            : "bi bi-check-circle-fill"
                                                     }
                                                 />
 

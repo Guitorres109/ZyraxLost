@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../../services/api";
 
 import useToast from "../../hooks/useToast";
 
@@ -98,6 +99,9 @@ function Usuarios() {
 
   const [form, setForm] = useState(initialForm);
 
+  const [usuarioLogado, setUsuarioLogado] = useState(null);
+
+
   const { addToast } = useToast();
 
   /* =====================================================
@@ -106,6 +110,7 @@ function Usuarios() {
 
   useEffect(() => {
     load();
+    carregarUsuarioLogado()
   }, []);
 
   async function load() {
@@ -130,6 +135,42 @@ function Usuarios() {
     }
   }
 
+  let ativo = true;
+  async function carregarUsuarioLogado() {
+              try {
+                  const response = await fetch(
+                      `${API_URL}/auth/me`,
+                      {
+                          method: "GET",
+                          credentials: "include",
+                      }
+                  );
+  
+                  if (!response.ok) {
+                      if (ativo) {
+                          setUsuarioLogado(null);
+                      }
+  
+                      return;
+                  }
+  
+                  const data = await response.json();
+  
+                  if (ativo) {
+                      setUsuarioLogado(data);
+                  }
+              } catch (error) {
+                  console.error(
+                      "Erro ao carregar usuário logado:",
+                      error
+                  );
+  
+                  if (ativo) {
+                      setUsuarioLogado(null);
+                  }
+              }
+          }
+  
   /* =====================================================
      NOVO USUÁRIO
   ===================================================== */
@@ -616,24 +657,24 @@ function Usuarios() {
 
                         <td>
                           <div className="buttons-users">
-                            <button
-                              type="button"
-                              className="btn-edit-users"
-                              onClick={() =>
-                                editarUsuario(usuario)
-                              }
-                              title={
-                                possuiId
-                                  ? "Editar usuário"
-                                  : "Usuário sem ID"
-                              }
-                              aria-label={`Editar ${
-                                usuario.nome || "usuário"
-                              }`}
-                              disabled={!possuiId}
-                            >
-                              <i className="bi bi-pencil-fill"></i>
-                            </button>
+                              <button
+                                type="button"
+                                className="btn-edit-users"
+                                onClick={() =>
+                                  editarUsuario(usuario)
+                                }
+                                title={
+                                  possuiId
+                                    ? "Editar usuário"
+                                    : "Usuário sem ID"
+                                }
+                                aria-label={`Editar ${
+                                  usuario.nome || "usuário"
+                                }`}
+                                disabled={!possuiId}
+                              >
+                                <i className="bi bi-pencil-fill"></i>
+                              </button>
 
                             <button
                               type="button"

@@ -44,6 +44,7 @@ async function formatarUsuario(row, social = false) {
     email: row.email,
     username: row.username,
     turma: turmaUser,
+    perfil: row.perfil,
     coins: row.coins,
     titulo: row.titulo,
     foto: row.foto

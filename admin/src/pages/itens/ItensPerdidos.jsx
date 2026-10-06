@@ -187,7 +187,7 @@ export default function ItensPerdidos() {
 
                                         <span>
                                             <strong>Perdido em:</strong>{" "}
-                                            {item.data_perda || "Não informado"}
+                                            {new Date(item.data_perda).toLocaleDateString("pt-BR") || "Não informado"}
                                         </span>
 
                                     </div>

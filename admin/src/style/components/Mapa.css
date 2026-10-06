@@ -233,6 +233,8 @@
 
     pointer-events: none;
 
+    z-index: 1000;
+
     box-shadow:
         0 8px 25px rgba(0, 0, 0, 0.18),
         0 2px 8px rgba(0, 0, 0, 0.08);
@@ -697,6 +699,19 @@
 
     .item-balao-local {
         font-size: 10px !important;
+    }
+
+    .pin-user-avatar {
+        width: 25px;
+        height: 25px;
+    }
+
+    .pin-user-label {
+        font-size: 8px;
+    }
+
+    .pin-user-name{
+        font-size: 10px;
     }
 
 

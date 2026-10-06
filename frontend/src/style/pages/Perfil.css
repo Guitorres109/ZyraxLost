@@ -176,7 +176,14 @@
     text-transform: uppercase;
 }
 
-.perfil-info h1 {
+.perfil-info-nome {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.perfil-info-nome h1 {
     margin: 0;
 
     overflow: hidden;
@@ -190,6 +197,11 @@
 
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.perfil-info-nome i {
+    font-size: 30px;
+    color: var(--color-primary-500);
 }
 
 .container-infos{

@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams} from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { api, API_URL } from "../services/api";
 import "../style/pages/ItemDetalhes.css";
-import Modal from "../components/Modal";
-import slugify from "../utils/slugify";
 import { Link } from "react-router-dom";
 
 function ItemDetalhes() {
   const { tipo, id } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   // const itemParams = searchParams.get("q")
-
-  const [modalAberto, setModalAberto] = useState(false);
 
   const [item, setItem] = useState(null);
   const [similaridade, setSimilaridade] = useState(null);
@@ -270,7 +265,10 @@ function ItemDetalhes() {
 
               {/* Pessoa */}
               <div className="item-user">
-                <div className="user-avatar">{primeiraLetra}</div>
+                <div className="container-user-avatar">
+                  <div className="user-avatar">{primeiraLetra}</div>
+                  <i class="bi bi-gear-fill user-adm"></i>
+                </div>
 
                 <Link className="Link" to={`/${item.pessoa?.username}`}>
                   <div>

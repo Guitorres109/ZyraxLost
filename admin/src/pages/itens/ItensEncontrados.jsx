@@ -187,7 +187,7 @@ export default function ItensEncontrados() {
 
                                         <span>
                                             <strong>Encontrado em:</strong>{" "}
-                                            {item.data_encontro || "Não informado"}
+                                            {new Date(item.data_encontro).toLocaleDateString("pt-BR") || "Não informado"}
                                         </span>
 
                                     </div>
