@@ -361,63 +361,67 @@ function Painel_de_controle() {
 
                 </div>
 
+                <div className="logs-terminal-container">
 
-                <div className="logs-terminal">
+                    <div className="logs-terminal">
 
-                    {loading && (
-                        <div className="logs-message">
-                            Carregando logs...
-                        </div>
-                    )}
-
-
-                    {!loading && erro && (
-                        <div className="logs-message error-message">
-                            {erro}
-                        </div>
-                    )}
-
-
-                    {!loading &&
-                        !erro &&
-                        logs.length === 0 && (
+                        {loading && (
                             <div className="logs-message">
-                                Nenhum log encontrado.
+                                Carregando logs...
                             </div>
                         )}
 
 
-                    {!loading &&
-                        !erro &&
-                        logs.map((log) => (
-                            <div
-                                className={`log-item ${classeNivel(log.nivel)}`}
-                                key={`${log.id}-${log.criado_em}`}
-                            >
-
-                                <span className="log-date">
-                                    [{formatarData(log.criado_em)}]
-                                </span>
-
-                                <span className="log-level">
-                                    {log.nivel?.toUpperCase()}
-                                </span>
-
-                                <span className="log-message">
-                                    {log.mensagem}
-                                </span>
-
-
-                                {log.dados && (
-                                    <pre className="log-data">
-                                        {formatarDados(log.dados)}
-                                    </pre>
-                                )}
-
+                        {!loading && erro && (
+                            <div className="logs-message error-message">
+                                {erro}
                             </div>
-                        ))}
+                        )}
 
+
+                        {!loading &&
+                            !erro &&
+                            logs.length === 0 && (
+                                <div className="logs-message">
+                                    Nenhum log encontrado.
+                                </div>
+                            )}
+
+
+                        {!loading &&
+                            !erro &&
+                            logs.map((log) => (
+                                <div
+                                    className={`log-item ${classeNivel(log.nivel)}`}
+                                    key={`${log.id}-${log.criado_em}`}
+                                >
+
+                                    <span className="log-date">
+                                        [{formatarData(log.criado_em)}]
+                                    </span>
+
+                                    <span className="log-level">
+                                        {log.nivel?.toUpperCase()}
+                                    </span>
+
+                                    <span className="log-message">
+                                        {log.mensagem}
+                                    </span>
+
+
+                                    {log.dados && (
+                                        <pre className="log-data">
+                                            {formatarDados(log.dados)}
+                                        </pre>
+                                    )}
+
+                                </div>
+                            ))}
+
+                    </div>
                 </div>
+
+
 
             </section>
 

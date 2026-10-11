@@ -1,6 +1,7 @@
 const { ready, query, run, get } = require('../database/sqlite');
 const Usuario = require('./usuario');
 const { deleteImage } = require("../middlewares/upload");
+const { deleteLocalizacao, createLocalizacao } = require('../services/localizacaoService');
 
 // =====================
 // FORMATAR
@@ -95,20 +96,7 @@ const itemPerdido = {
 
     const id = info.lastInsertRowid;
 
-    run(`
-        INSERT INTO localizacao_itens
-        (item_id, area_item, x, y, zona_id, zona_nome,tipo)
-        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          id,
-          "Perdidos",
-          localizacao_x,
-          localizacao_y,
-          zona_id,
-          zona_nome,
-          tipo_localizacao
-        ]
-    )
+    await createLocalizacao(id, "Perdidos", localizacao_x, localizacao_y, zona_id, zona_nome, tipo_localizacao);
     
     await Usuario.setCoins(10, pessoa_perdeu_id, "subtrair");
     return this.findById(id);
@@ -177,10 +165,7 @@ const itemPerdido = {
       [id]
     );
 
-    run(
-      'DELETE FROM localizacao_itens WHERE item_id = ? AND area_item = ?',
-      [id, "Perdidos"]
-    );
+    await deleteLocalizacao(id, "Perdidos");
 
     return true;
   }

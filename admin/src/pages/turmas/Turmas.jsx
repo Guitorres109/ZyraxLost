@@ -261,7 +261,7 @@ export default function Turmas() {
         return (
             <div className="turma-users-list">
 
-                {usuariosDaTurma.slice(0, 6).map(
+                {usuariosDaTurma.map(
                     (usuario, index) => {
 
                         const id =
@@ -449,8 +449,8 @@ export default function Turmas() {
                             e.target.value
                         )
                     }
-                    placeholder="Buscar turma ou usuário..."
-                    aria-label="Buscar turma ou usuário"
+                    placeholder="Buscar turma..."
+                    aria-label="Buscar turma"
                 />
 
             </div>

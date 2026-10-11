@@ -499,6 +499,43 @@
     text-overflow: ellipsis;
 }
 
+.token-area{
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 12px;
+}
+
+.item-token {
+    text-align: center;
+    letter-spacing: 15px;
+    font-size: 30px;
+}
+
+.item-token-area-button{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+
+    padding: 10px 0;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: var(--primary);
+
+    color: white;
+
+    font-size: .9rem;
+    cursor: pointer;
+    font-weight: bold;
+}
+
 /* ===================================================
    LOADING
 =================================================== */

@@ -5,6 +5,8 @@ import "../../style/Pages/Itens.css";
 
 export default function ItensEncontrados() {
     const [itens, setItens] = useState([]);
+    const [tokens, setTokens] = useState({});
+    const [gerandoToken, setGerandoToken] = useState({});
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
 
@@ -19,11 +21,57 @@ export default function ItensEncontrados() {
                     "/itens-encontrados"
                 );
 
-                setItens(
-                    Array.isArray(resposta)
-                        ? resposta
-                        : []
+                const lista = Array.isArray(resposta)
+                    ? resposta
+                    : [];
+
+                setItens(lista);
+
+                // Busca o token de cada item individualmente.
+                const resultados = await Promise.all(
+                    lista.map(async (item) => {
+                        const id = item._id ?? item.id;
+
+                        if (id == null) {
+                            return null;
+                        }
+
+                        try {
+                            const tokenResposta = await api(
+                                "GET",
+                                `/itens-encontrados/retirar/token/${id}`
+                            );
+
+                            return {
+                                id: String(id),
+                                token:
+                                    tokenResposta.item_token ??
+                                    tokenResposta.token ??
+                                    null
+                            };
+                        } catch (error) {
+                            console.error(
+                                `Erro ao buscar token do item ${id}:`,
+                                error
+                            );
+
+                            return {
+                                id: String(id),
+                                token: null
+                            };
+                        }
+                    })
                 );
+
+                const mapaTokens = {};
+
+                resultados.forEach((resultado) => {
+                    if (resultado) {
+                        mapaTokens[resultado.id] = resultado.token;
+                    }
+                });
+
+                setTokens(mapaTokens);
             } catch (error) {
                 console.error(error);
 
@@ -38,6 +86,65 @@ export default function ItensEncontrados() {
 
         carregarItens();
     }, []);
+
+    async function buscarToken(id) {
+        try {
+            const resposta = await api(
+                "GET",
+                `/itens-encontrados/retirar/token/${id}`
+            );
+            setItemToken(resposta.item_token || null);
+        } catch (error) {
+            console.error("Erro ao buscar token:", error);
+        }
+    }
+
+    async function criarToken(id) {
+        if (id == null) return;
+
+        const chave = String(id);
+
+        try {
+            setGerandoToken((anterior) => ({
+                ...anterior,
+                [chave]: true
+            }));
+
+            const resposta = await api(
+                "POST",
+                `/itens-encontrados/token/gerar/${id}`
+            );
+
+            const token =
+                resposta.token ??
+                resposta.item_token ??
+                null;
+
+            if (!token) {
+                throw new Error(
+                    "O servidor não retornou o token gerado."
+                );
+            }
+
+            setTokens((anterior) => ({
+                ...anterior,
+                [chave]: token
+            }));
+        } catch (error) {
+            console.error("Erro ao criar token:", error);
+
+            alert(
+                error.message ||
+                "Não foi possível gerar o token."
+            );
+        } finally {
+            setGerandoToken((anterior) => ({
+                ...anterior,
+                [chave]: false
+            }));
+        }
+
+    }
 
     const caminhoImagem = `${API_URL}/uploads/`
 
@@ -219,6 +326,34 @@ export default function ItensEncontrados() {
 
                                     </div>
 
+                                </div>
+                                <div className="token-area">
+                                    {(() => {
+                                        const id = item._id ?? item.id;
+                                        const chave = String(id);
+                                        const token = tokens[chave];
+
+                                        return (
+                                            <div className="item-token-area">
+                                                {token ? (
+                                                    <div className="item-token">
+                                                        <strong>{token}</strong>
+                                                    </div>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        className="item-token-area-button"
+                                                        onClick={() => criarToken(id)}
+                                                        disabled={id == null || gerandoToken[chave]}
+                                                    >
+                                                        {gerandoToken[chave]
+                                                            ? "Gerando..."
+                                                            : "Gerar Token"}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
 
                             </div>

@@ -64,6 +64,7 @@
     border-radius: 10px;
 
     background: #0d1117;
+    padding: 0;
 
     box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.15);
@@ -112,6 +113,10 @@
 /* =========================
    LOGS
 ========================= */
+
+.logs-terminal-container{
+    padding: 15px;
+}
 
 .logs-terminal {
     height: 60vh;

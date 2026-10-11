@@ -3,7 +3,7 @@ const Usuario = require('./usuario');
 const itemEncontrado = require('./itemEncontrado')
 const itemPerdido = require('./itemPerdido')
 const { deleteImage } = require("../middlewares/upload");
-
+const { updateStatusLocalizacao } = require('../services/localizacaoService');
 // =====================
 // FORMATAR
 // =====================
@@ -96,15 +96,9 @@ const itemDevolvido = {
       [1 , item_encontrado_id]
     )
 
-    run(
-      `UPDATE localizacao_itens SET disponivel = ? WHERE item_id = ? AND area_item = ? `,
-      [0, item_perdido_id, "Perdidos"]
-    )
+    await updateStatusLocalizacao(item_perdido_id, "Perdidos", 0)
 
-    run(
-      `UPDATE localizacao_itens SET disponivel = ? WHERE item_id = ? AND area_item = ? `,
-      [0, item_encontrado_id, "Encontrados"]
-    )
+    await updateStatusLocalizacao(item_encontrado_id, "Encontrados", 0)
 
     const id = info.lastInsertRowid;
 

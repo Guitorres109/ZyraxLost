@@ -182,15 +182,22 @@
 ========================================================= */
 
 .turma-card {
-    overflow: hidden;
+    padding: 15px;
 
     background: var(--card);
-
     border: 1px solid var(--border);
-
     border-radius: var(--radius-md);
-
     box-shadow: var(--shadow-md);
+
+    box-sizing: border-box;
+
+    height: 60vh;
+    max-height: 600px;
+    min-height: 300px;
+
+    /* Ativa a scrollbar somente quando necessário */
+    overflow-y: auto;
+    overflow-x: hidden;
 
     transition:
         transform var(--transition-fast),

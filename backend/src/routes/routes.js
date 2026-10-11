@@ -20,6 +20,7 @@ const {obterLocalizacoes} = require('../services/localizacaoService.js')
 const { enviarParaUsuario } = require("../websocket/websocketServer.js");
 const authAdm = require('../middlewares/authAdm.js');
 const authAny = require('../middlewares/authAny.js');
+const createToken = require('../services/createToken.js');
 const router = express.Router();
 
 
@@ -568,6 +569,21 @@ router.post(
   }
 );
 
+router.post("/itens-encontrados/token/gerar/:id", async (req, res) => {
+  try {
+      const id = req.params.id
+      const item = await itemEncontrado.findById(id)
+      const token = await createToken(item)
+      logInfo(`Token de retirada gerado para o item ${item.titulo}`)
+      return res.json({token: token})
+  } catch (error) {
+    console.error(error);
+    logError('Erro ao gerar token de retirada');
+    return res.status(500).json({
+      erro: "Erro ao gerar token"
+    });
+  }
+})
 router.post("/itens-encontrados", limiter, authAny, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
