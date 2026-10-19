@@ -719,7 +719,7 @@ function Perfil() {
         <>
             <Helmet>
                 <title>
-                    Zyrax Lost | Perfil
+                    {`Zyrax Lost | ${obterNomeUsuario()}`}
                 </title>
 
                 <meta

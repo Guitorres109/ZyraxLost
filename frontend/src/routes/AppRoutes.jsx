@@ -11,6 +11,7 @@ import Cadastro from "../pages/Cadastro";
 import Layout from "../components/layout/Layout";
 import MeuPerfil from "../pages/MeuPerfil";
 import Retirada from "../pages/Retirada";
+import PoliticaPrivacidade from "../pages/PoliticaPrivacidade";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -100,6 +101,11 @@ function AppRoutes() {
                     <Route
                         path="/publicar"
                         element={<PublicarItem />}
+                    />
+
+                    <Route
+                        path="/politica-de-privacidade"
+                        element={<PoliticaPrivacidade />}
                     />
 
                 </Route>

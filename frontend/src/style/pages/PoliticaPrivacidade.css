@@ -1,0 +1,393 @@
+/* ==========================================
+   PÁGINA
+========================================== */
+
+.privacy-page {
+    min-height: 100vh;
+    width: 100%;
+    color: var(--text-primary);
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.privacy-header {
+    width: 100%;
+    padding: 80px 24px 70px;
+
+    color: var(--text-on-primary);
+
+    border-bottom: 1px solid
+        rgba(255, 255, 255, 0.08);
+}
+
+.privacy-header-content {
+    width: min(100%, 900px);
+    margin: 0 auto;
+}
+
+.privacy-header-images{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+}
+
+.privacy-badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 12px;
+
+    margin-bottom: 18px;
+
+    border-radius: 999px;
+
+    background: rgba(60, 171, 210, 0.14);
+
+    border: 1px solid
+        rgba(98, 199, 226, 0.25);
+
+    color: var(--color-secondary-200);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.privacy-header h1 {
+    margin: 0;
+
+    font-size: clamp(2.1rem, 5vw, 3.5rem);
+    line-height: 1.08;
+
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.privacy-header p {
+    max-width: 720px;
+
+    margin: 22px 0 0;
+
+    color: var(--color-primary-100);
+
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+
+.privacy-updated {
+    display: block;
+
+    margin-top: 22px;
+
+    color: var(--color-primary-300);
+
+    font-size: 0.85rem;
+}
+
+
+/* ==========================================
+   CONTEÚDO
+========================================== */
+
+.privacy-content {
+    width: min(100%, 1000px);
+
+    margin: 0 auto;
+
+    padding: 55px 24px 80px;
+}
+
+
+/* ==========================================
+   CARD
+========================================== */
+
+.privacy-card {
+    overflow: hidden;
+
+    background: var(--surface-0);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-md);
+}
+
+
+/* ==========================================
+   SEÇÕES
+========================================== */
+
+.privacy-section {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 20px;
+
+    padding: 38px 42px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.privacy-section:last-of-type {
+    border-bottom: none;
+}
+
+.privacy-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+
+    background: var(--color-primary-50);
+
+    color: var(--color-primary-500);
+
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+
+    border: 1px solid var(--color-primary-100);
+}
+
+.privacy-section h2 {
+    margin: 2px 0 14px;
+
+    color: var(--color-neutral-100);
+
+    font-size: 1.35rem;
+    line-height: 1.3;
+
+    font-weight: 750;
+}
+
+.privacy-section p {
+    margin: 0 0 13px;
+
+    color: var(--text-secondary);
+
+    font-size: 0.96rem;
+    line-height: 1.75;
+}
+
+.privacy-section p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   LISTAS
+========================================== */
+
+.privacy-section ul {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    margin: 12px 0 18px;
+    padding: 0;
+
+    list-style: none;
+}
+
+.privacy-section li {
+    position: relative;
+
+    padding-left: 23px;
+
+    color: var(--text-secondary);
+
+    font-size: 0.96rem;
+    line-height: 1.65;
+}
+
+.privacy-section li::before {
+    content: "";
+
+    position: absolute;
+
+    left: 2px;
+    top: 0.65em;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--color-secondary-500);
+}
+
+
+/* ==========================================
+   DESTAQUE — RETIRADA
+========================================== */
+
+.privacy-section:nth-child(6) .privacy-number {
+    background: var(--color-primary-500);
+
+    color: white;
+
+    border-color: var(--color-primary-500);
+}
+
+
+/* ==========================================
+   CONTATO
+========================================== */
+
+
+/* ==========================================
+   FOOTER DO CARD
+========================================== */
+
+.privacy-footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+
+    margin: 0;
+
+    padding: 28px 42px;
+
+    border-top: 1px solid var(--border);
+}
+
+.privacy-footer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+
+    background: var(--surface-0);
+
+    border: 1px solid var(--color-primary-100);
+
+    box-shadow: var(--shadow-sm);
+
+    font-size: 1.1rem;
+}
+
+.privacy-footer strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--color-primary-200);
+
+    font-size: 0.95rem;
+}
+
+.privacy-footer p {
+    margin: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 700px) {
+
+    .privacy-header {
+        padding: 70px 20px 48px;
+    }
+
+    .privacy-header h1 {
+        font-size: 2.2rem;
+    }
+
+    .privacy-header p {
+        font-size: 0.95rem;
+        line-height: 1.65;
+    }
+
+    .privacy-content {
+        padding: 30px 15px 50px;
+    }
+
+    .privacy-section {
+        grid-template-columns: 1fr;
+        gap: 14px;
+
+        padding: 28px 24px;
+    }
+
+    .privacy-number {
+        width: 38px;
+        height: 38px;
+    }
+
+    .privacy-section h2 {
+        font-size: 1.2rem;
+    }
+
+    .privacy-section p,
+    .privacy-section li {
+        font-size: 0.92rem;
+    }
+
+    .privacy-footer {
+        padding: 24px;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .privacy-header {
+        padding: 60px 16px 40px;
+    }
+
+    .privacy-header h1 {
+        font-size: 1.9rem;
+    }
+
+    .privacy-content {
+        padding: 20px 10px 40px;
+    }
+
+    .privacy-card {
+        border-radius: 10px;
+    }
+
+    .privacy-section {
+        padding: 24px 18px;
+    }
+
+    .privacy-footer {
+        flex-direction: column;
+        padding: 22px 18px;
+    }
+}
+
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .privacy-page * {
+        scroll-behavior: auto;
+        transition: none !important;
+        animation: none !important;
+    }
+}

@@ -1,0 +1,164 @@
+/* ==========================================
+   FOOTER
+========================================== */
+
+footer {
+    width: 100%;
+
+    margin: 0;
+    padding: 42px 24px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text-muted);
+}
+
+
+/* ==========================================
+   CONTEÚDO
+========================================== */
+
+.footer-content {
+    width: min(100%, 900px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    gap: 12px;
+
+    text-align: center;
+}
+
+
+/* ==========================================
+   LOGO
+========================================== */
+
+.footer-logo {
+    display: block;
+
+    width: 200px;
+    height: 70px;
+    object-fit: cover;
+    object-position: center;
+
+    margin-bottom: 4px;
+
+    transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.footer-logo:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
+
+
+/* ==========================================
+   COPYRIGHT
+========================================== */
+
+.footer-content p {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   LINK
+========================================== */
+
+.footer-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 2px;
+
+    color: var(--color-primary-500);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.footer-link:hover {
+    color: var(--color-primary-400);
+
+    text-decoration: underline;
+
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 600px) {
+    footer {
+        padding: 34px 20px 26px;
+    }
+
+    .footer-logo {
+        width: min(135px, 50vw);
+    }
+
+    .footer-content p {
+        font-size: 11px;
+    }
+
+    .footer-link {
+        font-size: 13px;
+    }
+}
+
+
+@media (max-width: 380px) {
+    footer {
+        padding: 30px 16px 24px;
+    }
+
+    .footer-logo {
+        width: 180px;
+    }
+
+    .footer-content {
+        gap: 10px;
+    }
+}
+
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-logo,
+    .footer-link {
+        transition: none;
+    }
+
+    .footer-logo:hover,
+    .footer-link:hover {
+        transform: none;
+    }
+}
