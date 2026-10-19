@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 import { API_URL } from "../../services/api";
+import { Link } from "react-router-dom"
+export const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
 import "../../style/Pages/Itens.css";
 
 export default function ItensEncontrados() {
@@ -50,10 +52,10 @@ export default function ItensEncontrados() {
                                     null
                             };
                         } catch (error) {
-                            console.error(
-                                `Erro ao buscar token do item ${id}:`,
-                                error
-                            );
+                            // console.error(
+                            //     `Erro ao buscar token do item ${id}:`,
+                            //     error
+                            // );
 
                             return {
                                 id: String(id),
@@ -214,8 +216,10 @@ export default function ItensEncontrados() {
 
                     {itens.map((item) => (
 
-                        <article
+                        <Link
+                            to={`${FRONTEND_URL}/item/encontrado/${item.id}`}
                             className="item-card"
+                            target="_blank"
                             key={item._id || item.id}
                         >
 
@@ -358,7 +362,7 @@ export default function ItensEncontrados() {
 
                             </div>
 
-                        </article>
+                        </Link>
 
                     ))}
 

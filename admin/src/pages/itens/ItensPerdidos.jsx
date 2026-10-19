@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 import { API_URL } from "../../services/api";
+import { Link } from "react-router-dom"
+export const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
 import "../../style/Pages/Itens.css";
 
 export default function ItensPerdidos() {
@@ -107,8 +109,10 @@ export default function ItensPerdidos() {
 
                     {itens.map((item) => (
 
-                        <article
+                        <Link
+                            to={`${FRONTEND_URL}/item/perdido/${item.id}`}
                             className="item-card"
+                            target="_blank"
                             key={item._id || item.id}
                         >
 
@@ -223,7 +227,7 @@ export default function ItensPerdidos() {
 
                             </div>
 
-                        </article>
+                        </Link>
 
                     ))}
 

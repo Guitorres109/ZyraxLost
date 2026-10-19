@@ -452,7 +452,7 @@ export default function Mapa({
                         >
                             <strong>
                                 {modo === "output"
-                                    ? "Local do item"
+                                    ? `Local do item`
                                     : "Local selecionado"
                                 }
                             </strong>
