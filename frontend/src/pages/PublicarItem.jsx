@@ -327,6 +327,7 @@ function PublicarItem() {
                                     : "Insira abaixo o local aproximado onde você perdeu o item"}
                             </label>
                             <Mapa
+                                modo="input"
                                 onLocalSelecionado={setLocalizacao}
                             />
                         </div>

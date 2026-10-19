@@ -111,6 +111,14 @@
     cursor: pointer;
 }
 
+#item-perdido {
+    background: rgba(190, 40, 68);
+}
+
+#item-encontrado {
+    background: rgba(20, 135, 91);
+}
+
 .pin-icon {
     position: absolute;
 

@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { api, API_URL } from "../services/api";
 import "../style/pages/ItemDetalhes.css";
 import { Link } from "react-router-dom";
+import Mapa from "../components/Mapa";
 
 function ItemDetalhes() {
   const { tipo, id } = useParams();
@@ -12,12 +13,39 @@ function ItemDetalhes() {
 
   const [item, setItem] = useState(null);
   const [similaridade, setSimilaridade] = useState(null);
+  const [localizacao, setLocalizacao] = useState(null)
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
+    async function carregarLocalizacao(id) {
+      const localizacoes = await api("GET", "/localizacoes");
+
+      if (!Array.isArray(localizacoes)) {
+          console.error(
+              "A API não retornou uma lista de localizações."
+          );
+          return null;
+      }
+
+      const localizacao = localizacoes.find(
+          local => Number(local.item_id) === Number(id)
+      );
+
+      setLocalizacao(localizacao)
+
+      if (!localizacao) {
+          console.warn(
+              `Nenhuma localização encontrada para o item ${id}.`
+          );
+          return null;
+      }
+
+      return localizacao;
+  }
+
     async function carregarItem() {
       setLoading(true);
       setError(false);
@@ -99,6 +127,7 @@ function ItemDetalhes() {
     }
 
     carregarItem();
+    carregarLocalizacao(id)
   }, [id, tipo]);
 
   const formatarData = (data) => {
@@ -318,17 +347,6 @@ function ItemDetalhes() {
 
               {/* Informações */}
               <div className="item-info">
-                <div className="info-item">
-                  <div className="info-icon">
-                    <i className="bi bi-geo-alt-fill"></i>
-                  </div>
-
-                  <div>
-                    <span>Local</span>
-
-                    <strong>{item.local || "Não informado"}</strong>
-                  </div>
-                </div>
 
                 <div className="info-item">
                   <div className="info-icon">
@@ -340,9 +358,23 @@ function ItemDetalhes() {
                     <strong>{formatarData(item.data)}</strong>
                   </div>
                 </div>
-                <time className="post-created">
-                  Publicado em {formatarData(item.createdAt)}
-                </time>
+                <div className="info-item">
+                  <div className="info-icon">
+                    <i className="bi bi-geo-alt-fill"></i>
+                  </div>
+
+                  <div>
+                    <span>Local</span>
+
+                    <strong>{item.local || "Não informado"}</strong>
+                  </div>
+                </div>
+              </div>
+              <div className="item-info-mapa">
+                <Mapa
+                    modo="output"
+                    localizacao={localizacao}
+                />
               </div>
 
               {/* Botão de contato */}
@@ -364,6 +396,11 @@ function ItemDetalhes() {
 
                 <i className="bi bi-arrow-right"></i>
               </button>
+              <div>
+                <time className="post-created">
+                  Publicado em {formatarData(item.createdAt)}
+                </time>
+              </div>
             </div>
           </div>
         </div>

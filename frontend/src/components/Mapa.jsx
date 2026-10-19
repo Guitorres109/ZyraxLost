@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../style/components/Mapa.css";
 
-export default function Mapa({ onLocalSelecionado }) {
+export default function Mapa({
+    onLocalSelecionado,
+    localizacao = null,
+    modo = "input"
+}) {
 
     const [pin, setPin] = useState(null);
 
     const zonas = [
-        
         {
             id: 1,
             nome: "Auditório",
@@ -28,7 +31,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [6, 84]
             ]
         },
-        
+
         {
             id: 3,
             nome: "Quadra",
@@ -39,7 +42,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [20, 60]
             ]
         },
-        
+
         {
             id: 4,
             nome: "Pátio",
@@ -61,7 +64,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [60, 86]
             ]
         },
-        
+
         {
             id: 6,
             nome: "Gestão",
@@ -72,7 +75,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [60, 66]
             ]
         },
-        
+
         {
             id: 7,
             nome: "Elétrica",
@@ -83,6 +86,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [15, 39]
             ]
         },
+
         {
             id: 8,
             nome: "Refeitório",
@@ -92,7 +96,7 @@ export default function Mapa({ onLocalSelecionado }) {
                 [50, 30],
                 [32, 30]
             ]
-        },
+        }
     ];
 
     const areasExternas = [
@@ -141,7 +145,13 @@ export default function Mapa({ onLocalSelecionado }) {
         }
     ];
 
+
+    /* ==========================================
+       VERIFICAR SE PONTO ESTÁ DENTRO DA ZONA
+    ========================================== */
+
     function pontoDentroDaZona(x, y, pontos) {
+
         let dentro = false;
 
         for (
@@ -173,19 +183,13 @@ export default function Mapa({ onLocalSelecionado }) {
         return dentro;
     }
 
-    function selecionarLocal(e) {
 
-        const mapa =
-            e.currentTarget.getBoundingClientRect();
+    /* ==========================================
+       ENCONTRAR ZONA PELAS COORDENADAS
+    ========================================== */
 
-        const x =
-            ((e.clientX - mapa.left) / mapa.width) * 100;
+    function encontrarZona(x, y) {
 
-        const y =
-            ((e.clientY - mapa.top) / mapa.height) * 100;
-
-
-        // Procura nas zonas principais
         const zonaEncontrada = zonas.find(zona =>
             pontoDentroDaZona(
                 x,
@@ -194,23 +198,118 @@ export default function Mapa({ onLocalSelecionado }) {
             )
         );
 
+        if (zonaEncontrada) {
+            return {
+                ...zonaEncontrada,
+                tipo: "zona"
+            };
+        }
 
-        // Se não encontrou, procura nas áreas externas
         const areaExternaEncontrada =
-            !zonaEncontrada
-                ? areasExternas.find(area =>
-                    pontoDentroDaZona(
-                        x,
-                        y,
-                        area.pontos
-                    )
+            areasExternas.find(area =>
+                pontoDentroDaZona(
+                    x,
+                    y,
+                    area.pontos
                 )
-                : null;
+            );
+
+        if (areaExternaEncontrada) {
+            return {
+                ...areaExternaEncontrada,
+                tipo: "externa"
+            };
+        }
+
+        return null;
+    }
+
+
+    /* ==========================================
+       OUTPUT
+       Recebe localização salva no banco
+    ========================================== */
+
+    useEffect(() => {
+
+        if (
+            modo !== "output" ||
+            !localizacao
+        ) {
+            return;
+        }
+
+        const x = Number(localizacao.x);
+        const y = Number(localizacao.y);
+
+        if (
+            Number.isNaN(x) ||
+            Number.isNaN(y)
+        ) {
+            setPin(null);
+            return;
+        }
+
+        const zona =
+            encontrarZona(x, y);
+
+        setPin({
+            x,
+            y,
+
+            zonaId:
+                localizacao.zona_id ??
+                zona?.id ??
+                null,
+
+            zonaNome:
+                localizacao.zona_nome ??
+                zona?.nome ??
+                "Área não mapeada",
+
+            tipo:
+                localizacao.tipo ??
+                zona?.tipo ??
+                "desconhecida",
+
+            itemId:
+                localizacao.item_id ??
+                null,
+
+            areaItem:
+                localizacao.area_item ??
+                null
+        });
+
+    }, [localizacao, modo]);
+
+
+    /* ==========================================
+       INPUT
+       Clique do usuário no mapa
+    ========================================== */
+
+    function selecionarLocal(e) {
+
+        // No modo output o mapa não recebe novos locais
+        if (modo === "output") {
+            return;
+        }
+
+        const mapa =
+            e.currentTarget.getBoundingClientRect();
+
+        const x =
+            ((e.clientX - mapa.left) /
+                mapa.width) * 100;
+
+        const y =
+            ((e.clientY - mapa.top) /
+                mapa.height) * 100;
 
 
         const localEncontrado =
-            zonaEncontrada ||
-            areaExternaEncontrada;
+            encontrarZona(x, y);
 
 
         const local = {
@@ -228,19 +327,14 @@ export default function Mapa({ onLocalSelecionado }) {
                 "Área não mapeada",
 
             tipo:
-                zonaEncontrada
-                    ? "zona"
-                    : areaExternaEncontrada
-                        ? "externa"
-                        : "desconhecida"
+                localEncontrado?.tipo ??
+                "desconhecida"
         };
 
 
-        // Mostra o pin no mapa
         setPin(local);
 
 
-        // Envia a localização para o PublicarItem
         if (onLocalSelecionado) {
             onLocalSelecionado(local);
         }
@@ -251,7 +345,7 @@ export default function Mapa({ onLocalSelecionado }) {
         <div className="locais">
 
             <div
-                className="mapa-escola"
+                className={`mapa-escola mapa-${modo}`}
                 onClick={selecionarLocal}
             >
 
@@ -260,6 +354,10 @@ export default function Mapa({ onLocalSelecionado }) {
                     alt="Mapa da escola"
                 />
 
+
+                {/* ==================================
+                    ZONAS
+                ================================== */}
 
                 <svg
                     className="zonas-svg"
@@ -273,8 +371,9 @@ export default function Mapa({ onLocalSelecionado }) {
                             key={zona.id}
                             className="zona"
                             points={zona.pontos
-                                .map(([x, y]) =>
-                                    `${x},${y}`
+                                .map(
+                                    ([x, y]) =>
+                                        `${x},${y}`
                                 )
                                 .join(" ")
                             }
@@ -285,6 +384,10 @@ export default function Mapa({ onLocalSelecionado }) {
                 </svg>
 
 
+                {/* ==================================
+                    NOMES DAS ZONAS
+                ================================== */}
+
                 {zonas.map(zona => {
 
                     const centroX =
@@ -292,14 +395,18 @@ export default function Mapa({ onLocalSelecionado }) {
                             (soma, ponto) =>
                                 soma + ponto[0],
                             0
-                        ) / zona.pontos.length;
+                        ) /
+                        zona.pontos.length;
+
 
                     const centroY =
                         zona.pontos.reduce(
                             (soma, ponto) =>
                                 soma + ponto[1],
                             0
-                        ) / zona.pontos.length;
+                        ) /
+                        zona.pontos.length;
+
 
                     return (
                         <div
@@ -317,6 +424,10 @@ export default function Mapa({ onLocalSelecionado }) {
                 })}
 
 
+                {/* ==================================
+                    PIN
+                ================================== */}
+
                 {pin && (
 
                     <div
@@ -327,18 +438,26 @@ export default function Mapa({ onLocalSelecionado }) {
                         }}
                     >
 
-                        <i class="pin-icon bi bi-box2-fill"></i>
+                        <i className="pin-icon bi bi-box2-fill" id={
+                            modo === "output"
+                                ? pin.areaItem === "Perdidos"
+                                ? `item-perdido`
+                                : `item-encontrado`
+                                : undefined
+                            }></i>
 
-                        <div className="pin-info">
 
+                        <div
+                            className="pin-info"
+                        >
                             <strong>
-                                Local selecionado
+                                {modo === "output"
+                                    ? "Local do item"
+                                    : "Local selecionado"
+                                }
                             </strong>
 
-                            <span>
-                                {pin.zonaNome}
-                            </span>
-
+                            <span>{pin.zonaNome}</span>
                         </div>
 
                     </div>
