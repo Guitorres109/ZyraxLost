@@ -42,6 +42,11 @@ function AppRoutes() {
                         element={<Home />}
                     />
 
+                    <Route
+                        path="/item/:tipo/:id"
+                        element={<ItemDetalhes />}
+                    />
+
                 </Route>
 
 
@@ -82,11 +87,6 @@ function AppRoutes() {
                         </PrivateRoute>
                     }
                 >
-
-                    <Route
-                        path="/item/:tipo/:id"
-                        element={<ItemDetalhes />}
-                    />
 
                     <Route
                         path="/retirada/:id"

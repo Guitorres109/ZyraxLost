@@ -164,7 +164,7 @@ ready
             res.sendFile(
                 path.join(
                     __dirname,
-                    "src/pages/api.html"
+                    "public/index.html"
                 )
             );
 
