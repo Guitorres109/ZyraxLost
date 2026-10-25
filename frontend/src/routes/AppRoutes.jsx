@@ -12,6 +12,7 @@ import Layout from "../components/layout/Layout";
 import MeuPerfil from "../pages/MeuPerfil";
 import Retirada from "../pages/Retirada";
 import PoliticaPrivacidade from "../pages/PoliticaPrivacidade";
+import RetiradaConcluida from "../components/RetiradaConcluida";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -111,6 +112,7 @@ function AppRoutes() {
                 </Route>
 
             </Routes>
+            <RetiradaConcluida />
         </BrowserRouter>
     );
 }

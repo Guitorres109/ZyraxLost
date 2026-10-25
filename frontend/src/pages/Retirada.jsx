@@ -1,7 +1,7 @@
-import { useEffect, useState,  useCallback } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useWebSocket } from "../hooks/useWebsocket.jsx";
 import { api } from "../services/api";
+import socket from "../services/socket";
 import "../style/pages/Retirada.css";
 
 export default function Retirada() {
@@ -14,36 +14,20 @@ export default function Retirada() {
     const [liberando, setLiberando] = useState(false);
     const [confirmado, setConfirmado] = useState(false);
     const [mensagemSucesso, setMensagemSucesso] = useState("");
+    const [usuario, setUsuario] = useState("")
 
     const [erro, setErro] = useState("");
 
-        const handleWebSocketMessage = useCallback((data) => {
-
-        console.log(
-            "📨 Evento recebido:",
-            data
-        );
-
-
-        if (data.type === "ITEM_RETIRADO") {
-
-            setMensagemSucesso(
-                data.message || "Item retirado com sucesso!"
-            );
-
-        }
-
-    }, []);
-
-
-    useWebSocket(
-        id,
-        handleWebSocketMessage
-    );
-
-    console.log(mensagemSucesso)
-
     useEffect(() => {
+        async function buscarUsuario() {
+            try {
+                const data = await api("GET", "/auth/me");
+                setUsuario(data);
+            } catch (error) {
+                console.error("Erro ao buscar usuário:", error);
+                setErro("Não foi possível carregar o usuário.");
+            }
+        }
         async function buscarItem() {
             try {
                 setLoading(true);
@@ -91,7 +75,45 @@ export default function Retirada() {
             setErro("ID do item não informado.");
             setLoading(false);
         }
+        buscarUsuario()
     }, [id]);
+
+    useEffect(() => {
+
+        if (!usuario?.id) return;
+
+        const registrarUsuario = () => {
+
+            console.log(
+                "Registrando usuário no Socket.IO:",
+                usuario.id
+            );
+
+            socket.emit(
+                "registrar_usuario",
+                usuario.id
+            );
+        };
+
+        // Caso o socket já esteja conectado
+        if (socket.connected) {
+            registrarUsuario();
+        }
+
+        // Caso ainda esteja conectando
+        socket.on(
+            "connect",
+            registrarUsuario
+        );
+
+        return () => {
+            socket.off(
+                "connect",
+                registrarUsuario
+            );
+        };
+
+    }, [usuario?.id]);
 
     async function confirmarRetirada() {
         try {
@@ -103,6 +125,11 @@ export default function Retirada() {
                 "GET",
                 `/itens-encontrados/retirar/token/${id}`
             );
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // Faz o efeito de rolagem suave
+            });
 
             setToken(dataToken.item_token);
             setConfirmado(true);

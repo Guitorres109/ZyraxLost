@@ -1,0 +1,202 @@
+
+.retirada-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            rgba(124, 92, 255, 0.10),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(0, 174, 255, 0.08),
+            transparent 25%
+        ),
+        var(--background-color, #0d0f14);
+
+    animation: retirada-descer 0.65s
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.retirada-concluida-content {
+    width: 100%;
+    max-width: 600px;
+    padding: 48px 28px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    box-sizing: border-box;
+}
+
+.retirada-check {
+    width: 110px;
+    height: 110px;
+    margin-bottom: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: #22c55e;
+    color: #fff;
+
+    font-size: 64px;
+    font-weight: 700;
+
+    box-shadow: 0 12px 40px rgba(34, 197, 94, 0.25);
+
+    animation: retirada-check-aparecer 0.5s 0.25s both;
+}
+
+.retirada-selo {
+    margin-bottom: 14px;
+
+    color: #2280c2;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.retirada-concluida-content h1 {
+    margin: 0 0 16px;
+
+    color: white;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.15;
+}
+
+.retirada-concluida-content p {
+    max-width: 430px;
+    margin: 0 0 32px;
+
+    color: var(--color-neutral-100);
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.retirada-progresso {
+    width: min(100%, 280px);
+    height: 5px;
+    margin-bottom: 16px;
+
+    overflow: hidden;
+    border-radius: 20px;
+    background: #dce7f0;
+}
+
+.retirada-progresso span {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    border-radius: inherit;
+    background: #2280c2;
+
+    transform-origin: left;
+    animation: retirada-contagem 5s linear both;
+}
+
+.retirada-concluida-content small {
+    margin-bottom: 28px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.retirada-concluida-content button {
+    min-width: 180px;
+    padding: 14px 30px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #2280c2;
+    color: #fff;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.9s ease;
+}
+
+.retirada-concluida-content button:hover {
+    background: #17669e;
+    transform: translateY(-2px);
+}
+
+@keyframes retirada-descer {
+    from {
+        transform: translateY(-100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes retirada-check-aparecer {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes retirada-contagem {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .retirada-concluida-content {
+        padding: 32px 12px;
+    }
+
+    .retirada-check {
+        width: 88px;
+        height: 88px;
+        font-size: 52px;
+    }
+
+    .retirada-concluida-content p {
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .retirada-overlay,
+    .retirada-check,
+    .retirada-progresso span {
+        animation-duration: 0.01ms;
+        animation-delay: 0ms;
+    }
+}

@@ -17,11 +17,44 @@ const filtro = require('../middlewares/filtro')
 const { limiter } = require('../utils/limiters');
 const turmas = require('../models/turma');
 const {obterLocalizacoes} = require('../services/localizacaoService.js')
-const { enviarParaUsuario } = require("../websocket/websocketServer.js");
 const authAdm = require('../middlewares/authAdm.js');
 const authAny = require('../middlewares/authAny.js');
 const createToken = require('../services/createToken.js');
+const { enviarParaUsuario } = require('../services/socketService.js');
 const router = express.Router();
+
+router.post("/webhooks/retirada-confirmada", async (req, res) => {
+    try {
+        const {
+            usuario_id,
+            item_devolvido_id,
+            mensagem
+        } = req.body;
+
+        if (!usuario_id) {
+            return res.status(400).json({
+                erro: "usuario_id não informado"
+            });
+        }
+
+        enviarParaUsuario(usuario_id, {
+            type: "RETIRADA_CONCLUIDA",
+            message: mensagem || "Retirada concluída!",
+            itemDevolvidoId: item_devolvido_id
+        });
+
+        return res.status(200).json({
+            sucesso: true
+        });
+
+    } catch (e) {
+        console.error("Erro no webhook:", e);
+
+        return res.status(500).json({
+            erro: "Erro ao processar webhook"
+        });
+    }
+});
 
 
 router.get("/similaridades", limiter, async (req, res) => {
@@ -829,6 +862,18 @@ router.post("/itens-devolvidos", authAny, limiter, filtro(["titulo", "descricao"
 
         observacao
 
+      });
+
+      await fetch("http://localhost:3000/api/webhooks/retirada-confirmada", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+              usuario_id: pessoaPerdeu.id,
+              item_devolvido_id: item.id,
+              mensagem: "Retirada concluída!"
+          })
       });
 
       const usuarioId = req.usuario.id;

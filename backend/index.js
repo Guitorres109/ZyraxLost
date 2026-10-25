@@ -2,12 +2,12 @@ import "dotenv/config";
 
 import express from "express";
 import http from "http";
-import { iniciarWebSocket } from "./src/websocket/websocketServer.js";
 import cors from "cors";
 import path from "path";
 import helmet from "helmet";
 import { fileURLToPath } from "url";
-import cookieParser from 'cookie-parser';
+import cookieParser from "cookie-parser";
+import { iniciarSocket } from "./src/services/socketService.js";
 
 import pinoHttp from "pino-http";
 import logger from "./src/utils/logger.js";
@@ -43,6 +43,8 @@ app.use(cookieParser());
 
 const PORT = process.env.PORT || 3000;
 
+const server = http.createServer(app);
+
 const FRONTEND_URL =
     process.env.FRONTEND_URL || "http://localhost:5173";
 
@@ -72,6 +74,8 @@ const allowedOrigins = [
     "http://192.168.15.123:5174",
     "http://192.168.56.1:5174"
 ];
+
+iniciarSocket(server, allowedOrigins);
 
 app.use(
     cors({
@@ -211,22 +215,13 @@ ready
             express.static(uploadsPath)
         );
 
-
-        // ==================================================
-        // INICIAR SERVIDOR HTTP
-        // ==================================================
-
-        const server = http.createServer(app);
-        iniciarWebSocket(server);
-
         server.listen(PORT, () => {
 
-            logger.info(
-                `Servidor HTTP + WebSocket iniciado na porta ${PORT}`
-            );
+        logger.info(
+            `Servidor HTTP + WebSocket iniciado na porta ${PORT}`
+        );
 
-        });
-
+    });
 
     })
     .catch((err) => {
