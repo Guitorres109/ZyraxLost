@@ -50,8 +50,7 @@ export default function RetiradaConcluida({ usuario }) {
                 <h1>Retirada concluída!</h1>
 
                 <p>
-                    O item foi retirado com sucesso!
-                    Obrigado por utilizar o ZyraxLost.
+                    Seu item perdido foi retirado com sucesso!
                 </p>
 
                 <div className="retirada-progresso">

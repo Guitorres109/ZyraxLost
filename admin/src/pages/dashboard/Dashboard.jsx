@@ -36,6 +36,7 @@ function Dashboard() {
 
     const [itens_perdidos, setItens_perdidos] = useState([]);
     const [itens_encontrados, setItens_encontrados] = useState([]);
+    const [itens_devolvidos, setItens_devolvidos] = useState([]);
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -85,6 +86,7 @@ useEffect(() => {
 
             setItens_encontrados(itens_encontradosData || []);
             setItens_perdidos(itens_perdidosData || []);
+            setItens_devolvidos(itens_devolvidosData || [])
 
             setStats({
                 itens_encontrados: itens_encontradosData?.length || 0,
@@ -148,6 +150,10 @@ useEffect(() => {
         ? itens_encontrados
         : [];
 
+    const devolvidosArray = Array.isArray(itens_devolvidos)
+        ? itens_devolvidos
+        : [];
+
     const resultado = meses.map((mes, index) => {
 
         const perdidos = perdidosArray.reduce((total, item) => {
@@ -182,15 +188,32 @@ useEffect(() => {
                 : total;
         }, 0);
 
+        const devolvidos = devolvidosArray.reduce((total, item) => {
+            const data = item?.data_devolucao;
+
+            if (!data) return total;
+
+            const partes = String(data).split("-");
+
+            if (partes.length !== 3) return total;
+
+            const mesItem = parseInt(partes[1], 10) - 1;
+
+            return mesItem === index
+                ? total + 1
+                : total;
+        }, 0);
+
         return {
             mes,
             perdidos,
-            encontrados
+            encontrados,
+            devolvidos
         };
     });
 
     return resultado;
-}, [itens_perdidos, itens_encontrados]);
+}, [itens_perdidos, itens_encontrados, itens_devolvidos]);
 
 
 
