@@ -43,12 +43,14 @@ export default function RetiradaConcluida({ usuario }) {
     return (
         <div className="retirada-overlay">
             <div className="retirada-concluida-content">
-                <div className="retirada-check">✓</div>
+                <div className="retirada-check">
+                  <i class="bi bi-shield-fill-check "></i>
+                </div>
 
                 <h1>Retirada concluída!</h1>
 
                 <p>
-                    O item foi retirado com sucesso.
+                    O item foi retirado com sucesso!
                     Obrigado por utilizar o ZyraxLost.
                 </p>
 

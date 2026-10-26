@@ -1188,14 +1188,9 @@
         padding-top: 72px;
     }
 
-    .user-infos{
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
     .perfil-adm {
-        top: 56px;
-        left: 44px;
+        top: 40px;
+        left: 40px;
     }
 
     .user-coins {
@@ -1267,5 +1262,15 @@
 
     .post-actions button {
         font-size: 18px;
+    }
+}
+
+@media (max-width: 340px) {
+    .user-infos .user-titulo {
+        flex: 1;
+        line-height: 1.7;
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }
