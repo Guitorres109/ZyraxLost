@@ -213,7 +213,7 @@ useEffect(() => {
 
             <div className="dashboard-grid">
 
-                <div className="dashboard-card">
+                <div className="dashboard-stat" id="stat-perdidos">
 
                     <h2>{stats.itens_perdidos}</h2>
 
@@ -225,7 +225,7 @@ useEffect(() => {
 
                 </div>
 
-                <div className="dashboard-card">
+                <div className="dashboard-stat" id="stat-encontrados">
 
                     <h2>{stats.itens_encontrados}</h2>
 
@@ -237,7 +237,7 @@ useEffect(() => {
 
                 </div>
 
-                <div className="dashboard-card">
+                <div className="dashboard-stat" id="stat-devolvidos">
 
                     <h2>{stats.itens_devolvidos}</h2>
 
