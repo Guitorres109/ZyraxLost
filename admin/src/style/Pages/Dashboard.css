@@ -58,7 +58,7 @@
     background:rgb(239, 68, 68);
 }
 
-#stat-perdidos .card-icon {
+#stat-perdidos .card-icon, #stat-perdidos .charts-icon {
     color: rgb(239, 68, 68);
 }
 
@@ -76,7 +76,7 @@
     background:rgb(16, 185, 129);
 }
 
-#stat-encontrados .card-icon {
+#stat-encontrados .card-icon, #stat-encontrados .charts-icon {
     color: rgb(16, 185, 129);
 }
 
@@ -217,8 +217,7 @@
     transition: all 0.5s ease;
 }
 
-.dashboard-table-header::before{
-
+#dashboard-table-header::before{
     content:"";
 
     position:absolute;
@@ -234,7 +233,6 @@
         var(--primary),
         var(--wine)
     );
-
 }
 
 .dashboard-table-header h3{
@@ -254,13 +252,11 @@
 =================================================== */
 
 .dashboard-lists{
-
     display:grid;
 
     grid-template-columns:repeat(auto-fit,minmax(450px,1fr));
 
     gap:22px;
-
 }
 
 .dashboard-table{

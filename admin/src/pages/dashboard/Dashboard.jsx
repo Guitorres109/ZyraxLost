@@ -32,11 +32,13 @@ function Dashboard() {
     const [stats, setStats] = useState({
         itens_perdidos: 0,
         itens_encontrados: 0,
+        itens_devolvidos: 0
     });
 
     const [itens_perdidos, setItens_perdidos] = useState([]);
     const [itens_encontrados, setItens_encontrados] = useState([]);
     const [itens_devolvidos, setItens_devolvidos] = useState([]);
+    console.log(itens_devolvidos)
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -119,7 +121,12 @@ useEffect(() => {
     const dadosPizza = useMemo(() => {
         const locais = {};
 
-        (itens_perdidos || []).forEach((item) => {
+        const perdidosArray = Array.isArray(itens_perdidos)
+            ? itens_perdidos
+            : [];
+
+        perdidosArray.forEach((item) => {
+
             const local = item?.local?.trim();
 
             if (!local) return;
@@ -133,87 +140,137 @@ useEffect(() => {
                 value
             }))
             .sort((a, b) => b.value - a.value);
+
     }, [itens_perdidos]);
 
+
     const dadosGrafico = useMemo(() => {
-    const meses = [
-        "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
-        "Jul", "Ago", "Set", "Out", "Nov", "Dez"
-    ];
 
-    // Garante que sempre teremos arrays
-    const perdidosArray = Array.isArray(itens_perdidos)
-        ? itens_perdidos
-        : [];
+        const meses = [
+            "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+            "Jul", "Ago", "Set", "Out", "Nov", "Dez"
+        ];
 
-    const encontradosArray = Array.isArray(itens_encontrados)
-        ? itens_encontrados
-        : [];
 
-    const devolvidosArray = Array.isArray(itens_devolvidos)
-        ? itens_devolvidos
-        : [];
+        const perdidosArray = Array.isArray(itens_perdidos)
+            ? itens_perdidos
+            : [];
 
-    const resultado = meses.map((mes, index) => {
+        const encontradosArray = Array.isArray(itens_encontrados)
+            ? itens_encontrados
+            : [];
 
-        const perdidos = perdidosArray.reduce((total, item) => {
-            const data = item?.data_perda;
+        const devolvidosArray = Array.isArray(itens_devolvidos)
+            ? itens_devolvidos
+            : [];
 
-            if (!data) return total;
 
-            const partes = String(data).split("-");
+        /*
+        * Descobre o ano atual dos dados.
+        * Caso não exista nenhum dado, usa o ano atual.
+        */
+        const todasAsDatas = [
+            ...perdidosArray.map((item) => item?.data_perda),
+            ...encontradosArray.map((item) => item?.data_encontro),
+            ...devolvidosArray.map((item) => item?.data_devolucao)
+        ].filter(Boolean);
 
-            if (partes.length !== 3) return total;
 
-            const mesItem = parseInt(partes[1], 10) - 1;
+        const anos = todasAsDatas
+            .map((data) => {
 
-            return mesItem === index
-                ? total + 1
-                : total;
-        }, 0);
+                const dataObj = new Date(data);
 
-        const encontrados = encontradosArray.reduce((total, item) => {
-            const data = item?.data_encontro;
+                return Number.isNaN(dataObj.getTime())
+                    ? null
+                    : dataObj.getFullYear();
 
-            if (!data) return total;
+            })
+            .filter((ano) => ano !== null);
 
-            const partes = String(data).split("-");
 
-            if (partes.length !== 3) return total;
+        const anoAtual = anos.length > 0
+            ? Math.max(...anos)
+            : new Date().getFullYear();
 
-            const mesItem = parseInt(partes[1], 10) - 1;
 
-            return mesItem === index
-                ? total + 1
-                : total;
-        }, 0);
+        /*
+        * Conta os registros de cada mês.
+        */
+        const contarPorMes = (array, campoData) => {
 
-        const devolvidos = devolvidosArray.reduce((total, item) => {
-            const data = item?.data_devolucao;
+            return array.reduce((total, item) => {
 
-            if (!data) return total;
+                const data = item?.[campoData];
 
-            const partes = String(data).split("-");
+                if (!data) {
+                    return total;
+                }
 
-            if (partes.length !== 3) return total;
 
-            const mesItem = parseInt(partes[1], 10) - 1;
+                const dataObj = new Date(data);
 
-            return mesItem === index
-                ? total + 1
-                : total;
-        }, 0);
+                if (Number.isNaN(dataObj.getTime())) {
+                    return total;
+                }
 
-        return {
-            mes,
-            perdidos,
-            encontrados,
-            devolvidos
+
+                const ano = dataObj.getFullYear();
+
+                const mes = dataObj.getMonth();
+
+
+                /*
+                * Só contabiliza registros do ano selecionado.
+                */
+                if (ano !== anoAtual) {
+                    return total;
+                }
+
+
+                total[mes] += 1;
+
+                return total;
+
+            }, Array(12).fill(0));
         };
-    });
 
-    return resultado;
-}, [itens_perdidos, itens_encontrados, itens_devolvidos]);
+
+        const perdidosPorMes = contarPorMes(
+            perdidosArray,
+            "data_perda"
+        );
+
+
+        const encontradosPorMes = contarPorMes(
+            encontradosArray,
+            "data_encontro"
+        );
+
+
+        const devolvidosPorMes = contarPorMes(
+            devolvidosArray,
+            "data_devolucao"
+        );
+
+
+        return meses.map((mes, index) => ({
+
+            mes,
+
+            perdidos: perdidosPorMes[index],
+
+            encontrados: encontradosPorMes[index],
+
+            devolvidos: devolvidosPorMes[index]
+
+        }));
+
+    }, [
+        itens_perdidos,
+        itens_encontrados,
+        itens_devolvidos
+    ]);
 
 
 
@@ -281,7 +338,7 @@ useEffect(() => {
                         usuario?.perfil === "Secretaria") && (
                         <div className="dashboard-charts">
                             <div className="dashboard-chart">
-                                <div className="dashboard-table-header">
+                                <div className="dashboard-table-header" id="dashboard-table-header">
                                     <h3>
                                         <i className="bi bi-geo-alt-fill charts-icon"></i>
                                         {" "}Locais onde mais se perdem itens
@@ -348,10 +405,10 @@ useEffect(() => {
                       {dadosPizza?.length > 0 && 
                         <div className="dashboard-chart">
 
-                            <div className="dashboard-table-header">
+                            <div className="dashboard-table-header" id="dashboard-table-header">
                                 <h3>
                                     <i className="bi bi-bar-chart-line charts-icon"></i>
-                                    Itens perdidos e encontrados por mês
+                                    Itens perdidos, encontrados e devolvidos por mês
                                 </h3>
                             </div>
 
@@ -366,6 +423,7 @@ useEffect(() => {
                                     }}
                                     barGap={5}
                                 >
+
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         stroke="#E5E7EB"
@@ -430,6 +488,14 @@ useEffect(() => {
                                         barSize={18}
                                     />
 
+                                    <Bar
+                                        dataKey="devolvidos"
+                                        name="Devolvidos"
+                                        fill="#00aeff"
+                                        radius={[5, 5, 0, 0]}
+                                        barSize={18}
+                                    />
+
                                 </BarChart>
                             </ResponsiveContainer>
 
@@ -442,7 +508,7 @@ useEffect(() => {
                 {(usuario?.perfil === 'Administrador' || usuario?.perfil === 'Usuario') && (
                 <div className="dashboard-table">
 
-                    <div className="dashboard-table-header">
+                    <div className="dashboard-table-header" id="stat-perdidos">
                         <h3><i className="bi bi-box-seam charts-icon"></i> Itens Perdidos</h3>
                     </div>
                     <table>
@@ -542,7 +608,7 @@ useEffect(() => {
                 {(usuario?.perfil === "Administrador") && (
                   <div className="dashboard-table">
 
-                      <div className="dashboard-table-header">
+                      <div className="dashboard-table-header" id="stat-encontrados">
                           <h3>
                               <i className="bi bi-box-seam-fill charts-icon"></i>
                               {" "}Itens Encontrados
