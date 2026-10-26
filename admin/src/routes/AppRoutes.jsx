@@ -19,6 +19,7 @@ import Similaridades from "../pages/similaridades/Similaridades";
 import Turmas from "../pages/turmas/Turmas";
 import NovaTurma from "../pages/turmas/novaTurma";
 import Locais from "../pages/locais/Locais";
+import ItensDevolvidos from "../pages/itens/ItensDevolvidos";
 
 function AppRoutes() {
   return (
@@ -70,6 +71,15 @@ function AppRoutes() {
             element={
               <RoleRoute roles={["Administrador"]}>
                 <ItensEncontrados />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="itens-devolvidos"
+            element={
+              <RoleRoute roles={["Administrador"]}>
+                <ItensDevolvidos />
               </RoleRoute>
             }
           />

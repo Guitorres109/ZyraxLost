@@ -1,0 +1,1014 @@
+/* ===================================================
+   ITENS DEVOLVIDOS
+=================================================== */
+
+.itens-devolvidos {
+    display: flex;
+    flex-direction: column;
+
+    gap: 28px;
+
+    width: 100%;
+    min-height: 100vh;
+
+    animation: itemFadeUp .4s ease;
+}
+
+
+/* ===================================================
+   CABEÇALHO
+=================================================== */
+
+.itens-devolvidos-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    padding: 28px 30px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+}
+
+.itens-devolvidos-header::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+}
+
+.itens-devolvidos-header-eyebrow {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--primary);
+
+    font-size: .78rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.itens-devolvidos-header h1 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.itens-devolvidos-header p {
+    margin: 8px 0 0;
+
+    max-width: 650px;
+
+    color: var(--text-muted);
+
+    font-size: .95rem;
+    line-height: 1.5;
+}
+
+
+/* ===================================================
+   CONTADOR
+=================================================== */
+
+.itens-devolvidos-header-count {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    flex-shrink: 0;
+
+    padding: 13px 17px;
+
+    background: var(--card-hover);
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    color: var(--primary);
+}
+
+.itens-devolvidos-header-count > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+
+    background: var(--card);
+
+    font-size: 1.25rem;
+}
+
+.itens-devolvidos-header-count div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1px;
+}
+
+.itens-devolvidos-header-count strong {
+    color: var(--text);
+
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.itens-devolvidos-header-count span {
+    color: var(--text-muted);
+
+    font-size: .75rem;
+}
+
+
+/* ===================================================
+   LISTA
+=================================================== */
+
+.devolucoes-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 22px;
+}
+
+
+/* ===================================================
+   CARD
+=================================================== */
+
+.devolucao-card {
+    position: relative;
+
+    overflow: hidden;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+
+    animation: itemFadeUp .45s ease both;
+}
+
+.devolucao-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--wine)
+    );
+
+    z-index: 3;
+}
+
+.devolucao-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 16px 35px rgba(15, 23, 42, .10);
+}
+
+
+/* ===================================================
+   HEADER DO CARD
+=================================================== */
+
+.devolucao-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 24px 26px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.devolucao-card-header > div:first-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.devolucao-card-header span {
+    color: var(--primary);
+
+    font-size: .72rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .07em;
+}
+
+.devolucao-card-header h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1.15rem;
+}
+
+
+/* ===================================================
+   BADGE
+=================================================== */
+
+.devolucao-badge {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex-shrink: 0;
+
+    padding: 10px 14px;
+
+    background: rgba(62, 213, 152, .10);
+
+    border: 1px solid rgba(62, 213, 152, .22);
+
+    border-radius: 12px;
+
+    color: #3ed598;
+}
+
+.devolucao-badge > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 50%;
+
+    background: rgba(62, 213, 152, .15);
+
+    font-size: .8rem;
+}
+
+.devolucao-badge div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+.devolucao-badge strong {
+    font-size: .82rem;
+}
+
+.devolucao-badge span {
+    color: #3ed598;
+
+    font-size: .7rem;
+
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+
+/* ===================================================
+   COMPARAÇÃO
+=================================================== */
+
+.devolucao-comparacao {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        65px
+        minmax(0, 1fr);
+
+    gap: 0;
+
+    align-items: stretch;
+
+    padding: 24px 26px;
+}
+
+
+/* ===================================================
+   ITEM
+=================================================== */
+
+.devolucao-item {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: var(--card-hover);
+
+    border: 1px solid var(--border);
+
+    border-radius: 17px;
+
+    transition:
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.devolucao-item:hover {
+    border-color: var(--primary);
+
+    box-shadow:
+        0 8px 20px rgba(15, 23, 42, .07);
+}
+
+
+/* ===================================================
+   HEADER DO ITEM
+=================================================== */
+
+.devolucao-item-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 17px 18px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.devolucao-item-header > div:first-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.devolucao-item-header span {
+    color: var(--primary);
+
+    font-size: .68rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: .07em;
+}
+
+.devolucao-item-header h3 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 1rem;
+
+    word-break: break-word;
+}
+
+.devolucao-item-id {
+    flex-shrink: 0;
+
+    padding: 5px 8px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 7px;
+
+    color: var(--text-muted);
+
+    font-size: .65rem;
+    font-weight: 700;
+}
+
+
+/* ===================================================
+   IMAGEM
+=================================================== */
+
+.devolucao-item-imagem {
+    position: relative;
+
+    width: 100%;
+    height: 210px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--card-hover),
+            var(--card)
+        );
+}
+
+.devolucao-item-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform .4s ease;
+}
+
+.devolucao-item:hover .devolucao-item-image {
+    transform: scale(1.05);
+}
+
+.devolucao-item-placeholder {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    color: var(--text-muted);
+
+    font-size: 2.8rem;
+}
+
+
+/* ===================================================
+   TIPO
+=================================================== */
+
+.devolucao-tipo {
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 7px 11px;
+
+    border: 1px solid rgba(255, 255, 255, .5);
+
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, .93);
+
+    color: var(--primary);
+
+    font-size: .7rem;
+    font-weight: 700;
+
+    box-shadow:
+        0 5px 15px rgba(15, 23, 42, .15);
+
+    backdrop-filter: blur(8px);
+}
+
+.devolucao-tipo-encontrado {
+    color: #3ed598;
+}
+
+
+/* ===================================================
+   CONTEÚDO DO ITEM
+=================================================== */
+
+.devolucao-item-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 11px;
+
+    flex: 1;
+
+    padding: 18px;
+}
+
+.devolucao-description {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .84rem;
+
+    line-height: 1.5;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+
+/* ===================================================
+   INFORMAÇÕES
+=================================================== */
+
+.devolucao-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1px;
+
+    margin-top: 2px;
+
+    overflow: hidden;
+
+    background: var(--border);
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+}
+
+.devolucao-info-row {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 9px;
+
+    padding: 11px 12px;
+
+    background: var(--card);
+}
+
+.devolucao-info-row > i {
+    width: 15px;
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    color: var(--primary);
+
+    text-align: center;
+
+    font-size: .78rem;
+}
+
+.devolucao-info-row div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.devolucao-info-row span {
+    color: var(--text-muted);
+
+    font-size: .67rem;
+}
+
+.devolucao-info-row strong {
+    color: var(--text);
+
+    font-size: .77rem;
+    font-weight: 600;
+
+    word-break: break-word;
+}
+
+
+/* ===================================================
+   PESSOA
+=================================================== */
+
+.devolucao-pessoa {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: auto;
+
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border);
+}
+
+.devolucao-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    color: var(--primary);
+}
+
+.devolucao-pessoa > div:last-child {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.devolucao-pessoa span {
+    color: var(--text-muted);
+
+    font-size: .67rem;
+}
+
+.devolucao-pessoa strong {
+    color: var(--text);
+
+    font-size: .8rem;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.devolucao-pessoa small {
+    color: var(--primary);
+
+    font-size: .7rem;
+}
+
+
+/* ===================================================
+   CONECTOR
+=================================================== */
+
+.devolucao-conector {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+}
+
+.devolucao-conector-line {
+    width: 1px;
+    height: 100%;
+
+    min-height: 25px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent,
+            var(--border),
+            transparent
+        );
+}
+
+.devolucao-conector-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--card);
+
+    border: 2px solid var(--primary);
+
+    color: var(--primary);
+
+    box-shadow:
+        0 5px 15px rgba(15, 23, 42, .08);
+
+    z-index: 2;
+}
+
+
+/* ===================================================
+   FOOTER
+=================================================== */
+
+.devolucao-footer {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1.5fr);
+
+    gap: 1px;
+
+    background: var(--border);
+
+    border-top: 1px solid var(--border);
+}
+
+.devolucao-footer-info,
+.devolucao-footer-observacao {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 17px 24px;
+
+    background: var(--card);
+}
+
+.devolucao-footer-info > i,
+.devolucao-footer-observacao > i {
+    color: var(--primary);
+
+    font-size: .9rem;
+}
+
+.devolucao-footer-info > div,
+.devolucao-footer-observacao > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.devolucao-footer-info span,
+.devolucao-footer-observacao span {
+    color: var(--text-muted);
+
+    font-size: .67rem;
+
+    text-transform: uppercase;
+
+    letter-spacing: .04em;
+}
+
+.devolucao-footer-info strong {
+    color: var(--text);
+
+    font-size: .8rem;
+}
+
+.devolucao-footer-observacao p {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: .78rem;
+
+    line-height: 1.4;
+}
+
+
+/* ===================================================
+   ESTADOS
+=================================================== */
+
+.itens-devolvidos-state {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 300px;
+
+    padding: 40px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, .05);
+}
+
+.itens-devolvidos-state > i {
+    margin-bottom: 16px;
+
+    color: var(--primary);
+
+    font-size: 2.8rem;
+}
+
+.itens-devolvidos-state h2 {
+    margin: 0 0 7px;
+
+    color: var(--text);
+
+    font-size: 1.15rem;
+}
+
+.itens-devolvidos-state p {
+    max-width: 500px;
+
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: .9rem;
+
+    line-height: 1.5;
+}
+
+.itens-devolvidos-error > i {
+    color: #dc2626;
+}
+
+.itens-devolvidos-state button {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 20px;
+
+    padding: 10px 16px;
+
+    background: var(--primary);
+
+    border: 0;
+    border-radius: 10px;
+
+    color: white;
+
+    font-size: .85rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s ease,
+        opacity .2s ease;
+}
+
+.itens-devolvidos-state button:hover {
+    transform: translateY(-2px);
+
+    opacity: .9;
+}
+
+
+/* ===================================================
+   ANIMAÇÃO
+=================================================== */
+
+@keyframes itemFadeUp {
+
+    from {
+        opacity: 0;
+
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+}
+
+
+/* ===================================================
+   RESPONSIVO
+=================================================== */
+
+@media (max-width: 900px) {
+
+    .devolucao-comparacao {
+        grid-template-columns: 1fr;
+
+        gap: 15px;
+    }
+
+    .devolucao-conector {
+        flex-direction: row;
+
+        height: 45px;
+    }
+
+    .devolucao-conector-line {
+        width: 100%;
+        height: 1px;
+
+        min-height: 0;
+    }
+
+    .devolucao-footer {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .itens-devolvidos-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 24px 20px;
+    }
+
+    .itens-devolvidos-header-count {
+        width: 100%;
+    }
+
+    .devolucao-card-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 20px;
+    }
+
+    .devolucao-badge {
+        width: 100%;
+
+        justify-content: center;
+    }
+
+    .devolucao-comparacao {
+        padding: 18px;
+    }
+
+    .devolucao-item-imagem {
+        height: 220px;
+    }
+
+    .devolucao-footer-info,
+    .devolucao-footer-observacao {
+        padding: 16px 18px;
+    }
+}

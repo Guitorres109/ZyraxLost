@@ -848,6 +848,20 @@ router.post("/itens-devolvidos", authAny, limiter, filtro(["titulo", "descricao"
       // Cria devolução
       // =========================
 
+      console.log({
+        item_perdido_id: item_Perdido.id,
+
+        item_encontrado_id: item_encontrado_id,
+
+        pessoa_retirou_username,
+
+        pessoa_perdeu_username: item_Perdido.pessoa_perdeu.username,
+
+        pessoa_encontrou_id: pessoaEncontrou.id,
+
+        observacao
+      })
+
       const item = await itemDevolvido.create({
 
         item_perdido_id: item_Perdido.id,

@@ -56,6 +56,7 @@ function Sidebar() {
             <>
               <div className="sidebar-section-title"><i class="bi bi-gear-fill"></i> Gerenciamento</div>
               <NavLink to="/retirada"><i class="bi bi-shield-fill-check"></i> Retirada de Itens</NavLink>                       
+              <NavLink to="/itens-devolvidos"><i class="bi bi-clock-fill"></i> Histórico de Retirada</NavLink>                       
             </>
           )}
           

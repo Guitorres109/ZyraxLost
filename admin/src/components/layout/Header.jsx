@@ -84,6 +84,14 @@ function Header() {
         },
 
         {
+            path: "/itens-devolvidos",
+            icon: "bi bi-clock-fill",
+            title: "Itens Devolvidos",
+            subtitle:
+                "Visualize o histórico de itens devolvidos.",
+        },
+
+        {
             path: "/similaridades",
             icon: "bi bi-stars",
             title: "Similaridades",

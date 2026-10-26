@@ -268,6 +268,8 @@ export default function Retirada() {
                 );
             }
 
+            tokenFinal = tokenFinal.toUpperCase()
+
             setToken(tokenFinal);
 
             /*

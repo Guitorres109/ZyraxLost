@@ -9,14 +9,14 @@ const { updateStatusLocalizacao } = require('../services/localizacaoService');
 // =====================
 async function formatar(row) {
   if (!row) return null;
-  const item_perdido = await itemPerdido.findById(row.item_perdido_id)
-  const item_encontrado = await itemEncontrado.findById(row.item_encontrado_id)
+  const item_perdido = await itemPerdido.findDevolvido(row.item_perdido_id)
+  const item_encontrado = await itemEncontrado.findDevolvido(row.item_encontrado_id)
 
   return {
     _id: row.id,
     id: row.id,
-    item_perdido_id: item_perdido,
-    item_encontrado_id: item_encontrado,
+    item_perdido: item_perdido,
+    item_encontrado: item_encontrado,
     pessoa_perdeu: row.pessoa_perdeu,
     pessoa_encontrou: row.pessoa_encontrou,
     data_devolucao: row.data_devolucao,

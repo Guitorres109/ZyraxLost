@@ -60,6 +60,17 @@ const itemEncontrado = {
     return formatar(row);
   },
 
+  async findDevolvido(id) {
+    await ready;
+
+    const row = get(
+      'SELECT * FROM itens_encontrados WHERE id = ?',
+      [id]
+    );
+
+    return formatar(row);
+  },
+
   async findByName(name) {
     await ready;
 

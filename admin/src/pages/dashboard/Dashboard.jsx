@@ -74,10 +74,11 @@ useEffect(() => {
         try {
             setCarregando(true);
 
-            const [itens_encontradosData, itens_perdidosData] =
+            const [itens_encontradosData, itens_perdidosData, itens_devolvidosData] =
                 await Promise.all([
                   api("GET", "/itens-encontrados"),
                   api("GET", "/itens-perdidos"),
+                  api("GET", "/itens-devolvidos")
                 ]);
 
             if (!ativo) return;
@@ -88,6 +89,7 @@ useEffect(() => {
             setStats({
                 itens_encontrados: itens_encontradosData?.length || 0,
                 itens_perdidos: itens_perdidosData?.length || 0,
+                itens_devolvidos: itens_devolvidosData?.length || 0
             });
 
         } catch (error) {
@@ -232,6 +234,18 @@ useEffect(() => {
                     </span>
 
                     <i className="bi bi-box-seam-fill card-icon"></i>
+
+                </div>
+
+                <div className="dashboard-card">
+
+                    <h2>{stats.itens_devolvidos}</h2>
+
+                    <span className="dashboard-label">
+                        Itens Devolvidos
+                    </span>
+
+                    <i className="bi bi-shield-fill-check card-icon"></i>
 
                 </div>
 
