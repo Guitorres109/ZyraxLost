@@ -315,7 +315,7 @@ export default function Turmas() {
         return (
             <div className="turma-users-list">
 
-                {usuariosDaTurma.map(
+                {usuariosDaTurma.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map(
                     (usuario, index) => {
 
                         const id =
