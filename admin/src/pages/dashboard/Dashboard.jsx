@@ -38,7 +38,6 @@ function Dashboard() {
     const [itens_perdidos, setItens_perdidos] = useState([]);
     const [itens_encontrados, setItens_encontrados] = useState([]);
     const [itens_devolvidos, setItens_devolvidos] = useState([]);
-    console.log(itens_devolvidos)
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {

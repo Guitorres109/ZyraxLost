@@ -1,7 +1,6 @@
 .painel-controle {
     width: 100%;
     min-height: 100%;
-    padding: 30px;
     box-sizing: border-box;
     animation: itemFadeUp .4s ease;
 }
@@ -787,8 +786,6 @@
     .backup-content {
         align-items: flex-start;
         flex-direction: column;
-
-        padding: 20px;
     }
 
     .backup-info {
@@ -823,10 +820,6 @@
 ========================= */
 
 @media (max-width: 768px) {
-
-    .painel-controle {
-        padding: 15px;
-    }
 
     .painel-header {
         align-items: flex-start;

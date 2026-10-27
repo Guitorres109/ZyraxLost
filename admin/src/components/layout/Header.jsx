@@ -53,7 +53,7 @@ function Header() {
             icon: "bi bi-person-circle",
             title: "Usuários",
             subtitle:
-                "Gerencie os usuários e os níveis de acesso ao sistema.",
+                "Gerencie e visualize os usuários do sistema",
         },
 
         {
@@ -72,7 +72,7 @@ function Header() {
             icon: "bi bi-box-seam",
             title: "Itens Perdidos",
             subtitle:
-                "Gerencie e visualize os itens perdidos pelos usuarios do sistema.",
+                "Visualize os itens perdidos pelos usuarios do sistema.",
         },
 
         {
@@ -80,7 +80,7 @@ function Header() {
             icon: "bi bi-box-seam-fill",
             title: "Itens Encontrados",
             subtitle:
-                "Gerencie e visualize os itens encontrados pelos usuarios do sistema.",
+                "Visualize os itens encontrados pelos usuarios do sistema.",
         },
 
         {
@@ -122,7 +122,7 @@ function Header() {
             icon: "bi bi-geo-alt-fill",
             title: "Locais",
             subtitle:
-                "Visualize o mapa da escola e edite os locais",
+                "Visualize a localização dos itens pela escola",
         },
 
         {

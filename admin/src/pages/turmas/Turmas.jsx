@@ -374,15 +374,16 @@ export default function Turmas() {
 
                     </div>
 
-                    <div className="turma-count">
-
-                        <i className="bi bi-people-fill"></i>
-
-                        <span>
-                            {usuariosDaTurma.length}
-                        </span>
-
+                    <div className="turma-actions">
+                        <div className="turma-count">
+                            <i className="bi bi-people-fill"></i>
+                            <span>
+                                {usuariosDaTurma.length}
+                            </span>
+                        </div>
+                        <button className="turma-delete"><i class="bi bi-trash3-fill"></i></button>
                     </div>
+
 
                 </div>
 

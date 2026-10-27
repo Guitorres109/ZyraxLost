@@ -10,7 +10,6 @@
     display: flex;
     justify-content: center;
 
-    padding: 35px 25px 60px;
 
     color: var(--text);
     animation: itemFadeUp .4s ease;

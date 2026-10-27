@@ -629,7 +629,7 @@ aside nav a.active i {
     .menu-toggle {
         position: fixed;
 
-        top: 14px;
+        top: 25px;
         left: 14px;
 
         z-index: 1003;
