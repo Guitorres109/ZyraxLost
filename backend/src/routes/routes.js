@@ -251,6 +251,24 @@ router.put('/usuarios/:id', limiter, authAny, filtro(["nome", "email", "turma"])
   }
 });
 
+router.patch('/usuarios/:id/turma', authAdm, limiter, async (req, res ) => {
+  try{
+    const usuario = await Usuario.findById(req.params.id)
+    const turma = await turmas.findById(req.body.turma_id)
+    if(!usuario) return res.status(404).json(`Não existe nenhum usuário com Id ${req.params.id}`)
+    const info = await Usuario.updateTurma(req.params.id, req.body)
+    if (info === null) {
+      res.status(400).json(`O usuário ${usuario.nome} já esta inscrito em ${turma.nome}`)
+    } else {
+      res.status(200).json(info)
+    }
+  } catch(e) {
+    console.error(e)
+    logError(`${req.usuario.nome} tentou atualizar os dados da turma do usuario com id ${req.params.id}`)
+    res.status(500).json({ erro: "Ocorreu um erro ao atualizar a turma do usuario" });
+  }
+})
+
 router.delete(
   "/usuarios/:id",
   limiter,
@@ -1020,6 +1038,55 @@ router.post("/turmas", limiter, authAny, async (req, res) => {
     res.status(500).json({ erro: "Erro ao criar nova turma" });
   }
 })
+
+router.delete("/turmas/:id", authAdm, limiter, async (req, res) => {
+  try {
+    const turmaId = Number(req.params.id);
+
+    // Busca a turma
+    const turma = await turmas.findById(turmaId);
+
+    if (!turma) {
+      return res.status(404).json({
+        erro: "Turma não encontrada"
+      });
+    }
+
+    // Busca todos os usuários
+    const usuarios = await Usuario.findAll(false);
+
+    // Verifica se existe algum usuário pertencente à turma
+    const usuariosNaTurma = usuarios.filter(usuario => {
+      return Number(usuario.turma?.id) === turmaId;
+    });
+
+    // Não permite excluir turma que possui usuários
+    if (usuariosNaTurma.length > 0) {
+      return res.status(400).json({
+        erro: "Não é possível excluir uma turma com usuários",
+        mensagem: `A turma "${turma.nome}" possui ${usuariosNaTurma.length} usuário(s) vinculado(s).`
+      });
+    }
+
+    // Exclui a turma
+    await turmas.delete(turmaId, req.usuario.id);
+
+    logWarn(`${req.usuario.nome} excluiu a turma ${turma.nome}`);
+
+    res.json({
+      mensagem: "Turma deletada com sucesso"
+    });
+
+  } catch (e) {
+    console.error(e);
+
+    logError(`Erro ao deletar turma`);
+
+    res.status(500).json({
+      erro: "Erro ao deletar turma"
+    });
+  }
+});
 
 router.get("/localizacoes", limiter, async (req, res) => {
   try{

@@ -1,12 +1,13 @@
 const { ready, query, run, get } = require('../database/sqlite');
 const bcrypt = require('bcryptjs');
-const { response } = require('express');
+const { response, json } = require('express');
 const fs = require('fs');
 const path = require('path');
 const titulos = require('../json/titulos.json');
 const Sessao = require('./sessao');
 const turma = require("./turma")
-const sessao = require("./sessao")
+const sessao = require("./sessao");
+const turmas = require('./turma');
 
 async function getTurmaId(turma_id) {
   if (!turma_id) return null;
@@ -486,6 +487,15 @@ async definirTitulo(usuarioId) {
 
       return await this.findById(id);
     },
+
+
+  async updateTurma(id, {turma_id}) {
+    await ready;
+    const usuario = await this.findById(id)
+    if (turma_id == usuario.turma.id) return null
+    run(`UPDATE usuarios SET turma_id = ? WHERE id = ?`, [ turma_id, id ]);
+    return await this.findById(id);
+  },
 
   //Deletar usuarios
   async delete(id) {
