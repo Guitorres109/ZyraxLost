@@ -7,7 +7,7 @@ import {
   getUsuarios,
   deleteUsuario,
   createUsuario,
-  updateUsuario,
+  updateUsuarioTurma,
 } from "../../services/usuariosService";
 
 import Modal from "../../components/ui/Modal";
@@ -21,6 +21,11 @@ const initialForm = {
   perfil: "Usuário",
   senha: "",
   ativo: 1,
+};
+
+const initialFormEdit = {
+  id: null,
+  turma: "",
 };
 
 /* =========================================================
@@ -96,8 +101,10 @@ function Usuarios() {
   const [loadingUsuarios, setLoadingUsuarios] = useState(true);
 
   const [busca, setBusca] = useState("");
+  const [editando, setEditando] = useState("")
 
   const [form, setForm] = useState(initialForm);
+  const [formEdit, setFormEdit] = useState(initialFormEdit);
 
   const [usuarioLogado, setUsuarioLogado] = useState(null);
 
@@ -176,8 +183,14 @@ function Usuarios() {
   ===================================================== */
 
   function novoUsuario() {
+    setEditando(false);
+
     setForm({
       ...initialForm,
+    });
+
+    setFormEdit({
+      ...initialFormEdit,
     });
 
     setOpenModal(true);
@@ -194,25 +207,19 @@ function Usuarios() {
       addToast({
         type: "error",
         title: "Erro",
-        message: "Este usuário não possui um ID válido para edição.",
+        message: "Este usuário não possui um ID válido.",
       });
 
       return;
     }
 
-    setForm({
+    setFormEdit({
       id,
-
-      nome: usuario.nome || "",
-
-      email: usuario.email || "",
-
-      senha: "",
-
-      perfil: usuario.perfil || "Usuário",
-
-      ativo: isAtivo(usuario.ativo) ? 1 : 0,
+      turma: usuario.turma?.id ?? usuario.turma?._id ?? "",
     });
+
+    // MUITO IMPORTANTE
+    setEditando(true);
 
     setOpenModal(true);
   }
@@ -231,6 +238,10 @@ function Usuarios() {
     setForm({
       ...initialForm,
     });
+
+    setFormEdit({
+      ...initialFormEdit,
+    });
   }
 
   /* =====================================================
@@ -246,11 +257,20 @@ function Usuarios() {
     }));
   }
 
+  function handleChangeEdit(e) {
+    const { name, value } = e.target;
+
+    setFormEdit((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
+
   /* =====================================================
      SALVAR USUÁRIO
   ===================================================== */
 
-  async function handleSubmit(e) {
+  async function handleCreate(e) {
     e.preventDefault();
 
     if (loading) {
@@ -261,25 +281,11 @@ function Usuarios() {
     const email = form.email.trim();
     const senha = form.senha.trim();
 
-    const editando =
-      form.id !== null &&
-      form.id !== undefined;
-
-    if (!nome || !email) {
+    if (!nome || !email || !senha || !form.turma) {
       addToast({
         type: "error",
         title: "Atenção",
-        message: "Preencha nome e email.",
-      });
-
-      return;
-    }
-
-    if (!editando && !senha) {
-      addToast({
-        type: "error",
-        title: "Atenção",
-        message: "A senha é obrigatória para criar um usuário.",
+        message: "Preencha todos os campos obrigatórios.",
       });
 
       return;
@@ -288,61 +294,29 @@ function Usuarios() {
     setLoading(true);
 
     try {
-      const payload = {
+      await createUsuario({
         nome,
         email,
+        username: form.username,
+        senha,
+        turma: form.turma,
         perfil: form.perfil || "Usuário",
         ativo: form.ativo,
-      };
-
-      /*
-       * Só envia senha quando preenchida.
-       */
-
-      if (senha) {
-        payload.senha = senha;
-      }
-
-      /* =================================================
-         EDITAR
-      ================================================= */
-
-      if (editando) {
-        await updateUsuario(form.id, payload);
-
-        addToast({
-          type: "success",
-          title: "Usuário atualizado",
-          message: "As informações foram atualizadas com sucesso.",
-        });
-      }
-
-      /* =================================================
-         CRIAR
-      ================================================= */
-
-      else {
-        await createUsuario({
-          ...payload,
-          senha,
-        });
-
-        addToast({
-          type: "success",
-          title: "Usuário criado",
-          message: "O novo usuário foi criado com sucesso.",
-        });
-      }
-
-      setOpenModal(false);
-
-      setForm({
-        ...initialForm,
       });
 
+      addToast({
+        type: "success",
+        title: "Usuário criado",
+        message: "O novo usuário foi criado com sucesso.",
+      });
+
+      setOpenModal(false);
+      setForm({ ...initialForm });
+
       await load();
+
     } catch (err) {
-      console.error("Erro ao salvar usuário:", err);
+      console.error("Erro ao criar usuário:", err);
 
       addToast({
         type: "error",
@@ -351,8 +325,76 @@ function Usuarios() {
           err?.response?.data?.erro ||
           err?.response?.data?.message ||
           err?.message ||
-          "Não foi possível salvar o usuário.",
+          "Não foi possível criar o usuário.",
       });
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleEdit(e) {
+    e.preventDefault();
+
+    if (loading) {
+      return;
+    }
+
+    if (!formEdit.id) {
+      addToast({
+        type: "error",
+        title: "Erro",
+        message: "Usuário inválido para edição.",
+      });
+
+      return;
+    }
+
+    if (!formEdit.turma) {
+      addToast({
+        type: "error",
+        title: "Atenção",
+        message: "Selecione uma turma.",
+      });
+
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await updateUsuarioTurma(
+        formEdit.id,
+        formEdit.turma
+      );
+
+      addToast({
+        type: "success",
+        title: "Turma atualizada",
+        message: "A turma do usuário foi atualizada com sucesso.",
+      });
+
+      setOpenModal(false);
+
+      setFormEdit({
+        ...initialFormEdit,
+      });
+
+      await load();
+
+    } catch (err) {
+      console.error("Erro ao atualizar turma:", err);
+
+      addToast({
+        type: "error",
+        title: "Erro",
+        message:
+          err?.response?.data?.erro ||
+          err?.response?.data?.message ||
+          err?.message ||
+          "Não foi possível atualizar a turma.",
+      });
+
     } finally {
       setLoading(false);
     }
@@ -563,6 +605,7 @@ function Usuarios() {
                   <th>Nome</th>
                   <th>Email</th>
                   <th>Perfil</th>
+                  <th>Turma</th>
                   <th>Status</th>
                   <th>Ações</th>
                 </tr>
@@ -643,6 +686,12 @@ function Usuarios() {
                           <PerfilBadge
                             perfil={usuario.perfil}
                           />
+                        </td>
+
+                        <td>
+                          <span className="td-value">
+                            {usuario.turma.nome || "-"}
+                          </span>
                         </td>
 
                         {/* STATUS */}
@@ -732,10 +781,6 @@ function Usuarios() {
      RENDER
   ===================================================== */
 
-  const editando =
-    form.id !== null &&
-    form.id !== undefined;
-
   return (
     <div className="usuarios-page">
       {/* =================================================
@@ -800,124 +845,143 @@ function Usuarios() {
 
       <Modal
         open={openModal}
-        title={
-          editando
-            ? "Editar Usuário"
-            : "Novo Usuário"
-        }
+        title={editando ? "Editar turma do usuário" : "Novo usuário"}
         onClose={fecharModal}
-        onSubmit={handleSubmit}
-        submitText={
-          editando
-            ? "Atualizar usuário"
-            : "Criar usuário"
-        }
+        onSubmit={editando ? handleEdit : handleCreate}
+        submitText={editando ? "Atualizar turma" : "Criar usuário"}
         loading={loading}
       >
-        {/* NOME */}
+        {!editando && (
+        <>
+          <div className="form-group">
+            <label htmlFor="usuario-nome">
+              Nome
+            </label>
 
-        <div className="form-group">
-          <label htmlFor="usuario-nome">
-            Nome
-          </label>
+            <input
+              id="usuario-nome"
+              type="text"
+              name="nome"
+              value={form.nome}
+              onChange={handleChange}
+              placeholder="Nome completo"
+              autoComplete="name"
+              required
+            />
+          </div>
 
-          <input
-            id="usuario-nome"
-            type="text"
-            name="nome"
-            value={form.nome}
-            onChange={handleChange}
-            placeholder="Nome completo"
-            autoComplete="name"
-            required
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="usuario-email">
+              Email
+            </label>
 
-        {/* EMAIL */}
+            <input
+              id="usuario-email"
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="usuario@email.com"
+              autoComplete="email"
+              required
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="usuario-email">
-            Email
-          </label>
+          <div className="form-group">
+            <label htmlFor="usuario-username">
+              Nome de usuário
+            </label>
 
-          <input
-            id="usuario-email"
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="usuario@email.com"
-            autoComplete="email"
-            required
-          />
-        </div>
+            <input
+              id="usuario-username"
+              type="text"
+              name="username"
+              value={form.username}
+              onChange={handleChange}
+              placeholder="Nome de usuário"
+              autoComplete="username"
+              required
+            />
+          </div>
 
-        {/* SENHA */}
+          <div className="form-group">
+            <label htmlFor="usuario-senha">
+              Senha
+            </label>
 
-        <div className="form-group">
-          <label htmlFor="usuario-senha">
-            Senha
-          </label>
+            <input
+              id="usuario-senha"
+              type="password"
+              name="senha"
+              value={form.senha}
+              onChange={handleChange}
+              placeholder="Digite uma senha"
+              autoComplete="new-password"
+              required
+            />
+          </div>
 
-          <input
-            id="usuario-senha"
-            type="password"
-            name="senha"
-            value={form.senha}
-            onChange={handleChange}
-            placeholder={
-              editando
-                ? "Deixe vazio para manter a atual"
-                : "Digite uma senha"
-            }
-            autoComplete="new-password"
-            required={!editando}
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="usuario-perfil">
+              Perfil
+            </label>
 
-        {/* PERFIL */}
+            <select
+              id="usuario-perfil"
+              name="perfil"
+              value={form.perfil}
+              onChange={handleChange}
+            >
+              <option value="Usuário">
+                Usuário
+              </option>
 
-        <div className="form-group">
-          <label htmlFor="usuario-perfil">
-            Perfil
-          </label>
-
-          <select
-            id="usuario-perfil"
-            name="perfil"
-            value={form.perfil}
-            onChange={handleChange}
-          >
-            <option value="Usuário">
-              Usuário
-            </option>
-
-            <option value="Administrador">
-              Administrador
-            </option>
-          </select>
-        </div>
+              <option value="Administrador">
+                Administrador
+              </option>
+            </select>
+          </div>
+        </>
+      )}
 
         {/* STATUS */}
 
         {editando && (
           <div className="form-group">
-            <label htmlFor="usuario-ativo">
-              Status
+            <label htmlFor="usuario-turma">
+              Turma
             </label>
 
             <select
-              id="usuario-ativo"
-              name="ativo"
-              value={form.ativo}
-              onChange={handleChange}
+              id="usuario-turma"
+              name="turma"
+              value={formEdit.turma}
+              onChange={handleChangeEdit}
+              required
             >
-              <option value={1}>
-                Ativo
+              <option value="">
+                Selecione uma turma
               </option>
 
-              <option value={0}>
-                Inativo
+              {/* suas turmas */}
+              <option value="1">
+                DSI2 SESI
+              </option>
+
+              <option value="2">
+                Turma A
+              </option>
+
+              <option value="3">
+                Turma B
+              </option>
+
+              <option value="4">
+                DSI1 SESI
+              </option>
+
+              <option value="5">
+                DSI1 SESI
               </option>
             </select>
           </div>

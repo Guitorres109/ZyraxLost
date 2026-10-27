@@ -261,6 +261,7 @@ router.patch('/usuarios/:id/turma', authAdm, limiter, async (req, res ) => {
       res.status(400).json(`O usuário ${usuario.nome} já esta inscrito em ${turma.nome}`)
     } else {
       res.status(200).json(info)
+      logInfo(`${req.usuario.nome} moveu o usuário ${usuario.nome} para a turma ${turma.nome}`)
     }
   } catch(e) {
     console.error(e)
