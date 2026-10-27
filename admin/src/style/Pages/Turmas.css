@@ -323,6 +323,13 @@
     border-radius: 10px;
     color: #ef4444;
     cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.turma-delete:hover {
+    background-color: #ef4444 ;
+    color: white;
 }
 
 /* =========================================================

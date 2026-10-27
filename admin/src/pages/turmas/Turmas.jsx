@@ -237,6 +237,60 @@ export default function Turmas() {
        LISTA DE USUÁRIOS
     ===================================================== */
 
+     /* =====================================================
+         EXCLUIR
+      ===================================================== */
+
+      async function deleteTurma(id) {
+        const res = api("DELETE", `/turmas/${id}`)
+
+        return res;
+    }
+    
+      async function handleDelete(id) {
+        if (id === null || id === undefined) {
+          addToast({
+            type: "error",
+            title: "Erro",
+            message: "Este usuário não possui um ID válido para exclusão.",
+          });
+    
+          return;
+        }
+    
+        const confirmar = window.confirm(
+          "Deseja realmente excluir esta Turma?"
+        );
+    
+        if (!confirmar) {
+          return;
+        }
+    
+        try {
+          await deleteTurma(id);
+    
+          addToast({
+            type: "success",
+            title: "Turma excluída",
+            message: "A turma foi removida com sucesso.",
+          });
+    
+          await loadDados()
+        } catch (err) {
+          console.error("Erro ao excluir turma:", err);
+    
+          addToast({
+            type: "error",
+            title: "Erro",
+            message:
+              err?.response?.data?.erro ||
+              err?.response?.data?.message ||
+              err?.message ||
+              "Não foi possível excluir o usuário.",
+          });
+        }
+      }
+
     function ListaUsuarios({ turma }) {
 
         const usuariosDaTurma =
@@ -381,7 +435,7 @@ export default function Turmas() {
                                 {usuariosDaTurma.length}
                             </span>
                         </div>
-                        <button className="turma-delete"><i class="bi bi-trash3-fill"></i></button>
+                        <button onClick={() => handleDelete(turma.id) } className="turma-delete"><i class="bi bi-trash3-fill"></i></button>
                     </div>
 
 
