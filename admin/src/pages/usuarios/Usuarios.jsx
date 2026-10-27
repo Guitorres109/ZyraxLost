@@ -8,6 +8,7 @@ import {
   deleteUsuario,
   createUsuario,
   updateUsuarioTurma,
+  getTurmas,
 } from "../../services/usuariosService";
 
 import Modal from "../../components/ui/Modal";
@@ -93,6 +94,7 @@ function getUsuarioId(usuario) {
 
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([]);
+  const [turmas, setTurmas] = useState([])
 
   const [openModal, setOpenModal] = useState(false);
 
@@ -125,8 +127,10 @@ function Usuarios() {
       setLoadingUsuarios(true);
 
       const data = await getUsuarios();
+      const turmasData = await getTurmas()
 
       setUsuarios(Array.isArray(data) ? data : []);
+      setTurmas(Array.isArray(turmasData) ? turmasData : [])
     } catch (err) {
       console.error("Erro ao carregar usuários:", err);
 
@@ -963,26 +967,14 @@ function Usuarios() {
                 Selecione uma turma
               </option>
 
-              {/* suas turmas */}
-              <option value="1">
-                DSI2 SESI
-              </option>
-
-              <option value="2">
-                Turma A
-              </option>
-
-              <option value="3">
-                Turma B
-              </option>
-
-              <option value="4">
-                DSI1 SESI
-              </option>
-
-              <option value="5">
-                DSI1 SESI
-              </option>
+              {turmas.map((turma) => (
+                <option
+                  key={turma.id ?? turma._id}
+                  value={turma.id ?? turma._id}
+                >
+                  {turma.nome}
+                </option>
+              ))}
             </select>
           </div>
         )}

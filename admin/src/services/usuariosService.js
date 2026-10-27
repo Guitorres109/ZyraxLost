@@ -5,6 +5,11 @@ export async function getUsuarios() {
   return res;
 }
 
+export async function getTurmas() {
+  const res = await api("GET", "/turmas");
+  return res;
+}
+
 export async function getUsuarioById(id) {
   const res = await api("GET", `/usuarios/${id}`);
   return res;
