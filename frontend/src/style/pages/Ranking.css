@@ -76,6 +76,14 @@
     font-size: 1.25rem;
 }
 
+.stat-icon-people {
+    color: #a995ff;
+}
+
+.stat-icon-coin {
+    color: #e6b840;
+}
+
 .ranking-stat div {
     display: flex;
     flex-direction: column;
@@ -554,7 +562,7 @@
 
 @media (max-width: 700px) {
     .ranking-header {
-        padding: 55px 20px 42px;
+        padding: 85px 20px 42px;
     }
 
     .ranking-header h1 {
@@ -667,7 +675,7 @@
 
 @media (max-width: 420px) {
     .ranking-header {
-        padding: 45px 16px 35px;
+        padding: 65px 16px 35px;
     }
 
     .ranking-header h1 {

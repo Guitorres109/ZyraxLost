@@ -80,6 +80,10 @@
     color: rgb(16, 185, 129);
 }
 
+#stat-coins .card-icon, #stat-coins .charts-icon {
+    color: #e6b840;
+}
+
 #stat-devolvidos::before {
     content:"";
 
@@ -92,6 +96,20 @@
     height:5px;
 
     background:var(--secondary);
+}
+
+#stat-coins::before {
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:5px;
+
+    background:#e6b840;
 }
 
 #stat-devolvidos .card-icon {

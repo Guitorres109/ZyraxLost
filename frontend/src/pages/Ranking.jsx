@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import "../style/pages/Ranking.css";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 
 export default function Ranking() {
     const [usuarios, setUsuarios] = useState([]);
@@ -81,12 +82,14 @@ export default function Ranking() {
     return (
         <main className="ranking-page">
             {/* HEADER */}
+            <Helmet>
+                <title>
+                    Zyrax Lost | Ranking
+                </title>
+            </Helmet>
             <header className="ranking-header">
                 <div className="ranking-header-content">
-
-                    <h1>
-                        Ranking de Coins
-                    </h1>
+                    <h1><span><i class="stat-icon-coin bi bi-coin"></i></span> Ranking de Coins</h1>
 
                     <p>
                         Descubra quem está no topo da comunidade!
@@ -97,18 +100,18 @@ export default function Ranking() {
                     <div className="ranking-header-stats">
                         <div className="ranking-stat">
                             <span className="ranking-stat-icon">
-                                👥
+                                <i class="stat-icon-people bi bi-people-fill"></i>
                             </span>
 
                             <div>
                                 <strong>{usuarios.length}</strong>
-                                <span>Participantes</span>
+                                <span>Usuários</span>
                             </div>
                         </div>
 
                         <div className="ranking-stat">
                             <span className="ranking-stat-icon">
-                                🪙
+                                <span><i class="stat-icon-coin bi bi-coin"></i></span>
                             </span>
 
                             <div>
@@ -139,11 +142,6 @@ export default function Ranking() {
                             de coins acumulados.
                         </p>
                     </div>
-
-                    <span className="ranking-live-badge">
-                        <span />
-                        Ranking
-                    </span>
                 </div>
 
                 {carregando ? (
@@ -166,7 +164,7 @@ export default function Ranking() {
                 ) : usuarios.length === 0 ? (
                     <div className="ranking-feedback">
                         <span>🪙</span>
-                        <h3>Nenhum participante encontrado</h3>
+                        <h3>Nenhum usuário encontrado</h3>
                         <p>
                             Ainda não há usuários para exibir no ranking.
                         </p>
@@ -211,7 +209,7 @@ export default function Ranking() {
                         {/* LISTA COMPLETA */}
                         <div className="ranking-list-card">
                             <div className="ranking-list-header">
-                                <h3>Todos os participantes</h3>
+                                <h3>Todos os usuários</h3>
 
                                 <span>
                                     {usuarios.length}{" "}
@@ -273,7 +271,7 @@ export default function Ranking() {
                                 ))}
                             </div>
 
-                            <footer className="ranking-footer">
+                            {/* <footer className="ranking-footer">
                                 <span className="ranking-footer-icon">
                                     💡
                                 </span>
@@ -285,7 +283,7 @@ export default function Ranking() {
                                         posições melhores no ranking.
                                     </p>
                                 </div>
-                            </footer>
+                            </footer> */}
                         </div>
                     </>
                 )}

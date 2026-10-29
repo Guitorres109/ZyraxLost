@@ -32,12 +32,14 @@ function Dashboard() {
     const [stats, setStats] = useState({
         itens_perdidos: 0,
         itens_encontrados: 0,
-        itens_devolvidos: 0
+        itens_devolvidos: 0,
+        usuario_coins: null
     });
 
     const [itens_perdidos, setItens_perdidos] = useState([]);
     const [itens_encontrados, setItens_encontrados] = useState([]);
     const [itens_devolvidos, setItens_devolvidos] = useState([]);
+    const [ranking, setRanking] = useState([]);
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -76,11 +78,12 @@ useEffect(() => {
         try {
             setCarregando(true);
 
-            const [itens_encontradosData, itens_perdidosData, itens_devolvidosData] =
+            const [itens_encontradosData, itens_perdidosData, itens_devolvidosData, rankingData] =
                 await Promise.all([
                   api("GET", "/itens-encontrados"),
                   api("GET", "/itens-perdidos"),
-                  api("GET", "/itens-devolvidos")
+                  api("GET", "/itens-devolvidos"),
+                  api("GET", "/usuarios/social/coins/ranking")
                 ]);
 
             if (!ativo) return;
@@ -88,11 +91,20 @@ useEffect(() => {
             setItens_encontrados(itens_encontradosData || []);
             setItens_perdidos(itens_perdidosData || []);
             setItens_devolvidos(itens_devolvidosData || [])
+            setRanking(rankingData)
+            const usuario_com_mais_coins = Array.isArray(rankingData) && rankingData.length > 0
+                ? rankingData.reduce((maior, usuario) =>
+                    Number(usuario.coins ?? 0) > Number(maior.coins ?? 0)
+                        ? usuario
+                        : maior
+                )
+                : null;
 
             setStats({
                 itens_encontrados: itens_encontradosData?.length || 0,
                 itens_perdidos: itens_perdidosData?.length || 0,
-                itens_devolvidos: itens_devolvidosData?.length || 0
+                itens_devolvidos: itens_devolvidosData?.length || 0,
+                usuario_coins: usuario_com_mais_coins
             });
 
         } catch (error) {
@@ -327,6 +339,19 @@ useEffect(() => {
                     <i className="bi bi-shield-fill-check card-icon"></i>
 
                 </div>
+
+                {/* <div className="dashboard-stat" id="stat-coins">
+                    <div>
+                        <h2>{stats.usuario_coins.nome}</h2>
+                    </div>
+
+                    <span className="dashboard-label">
+                        Usuário com mais Coins
+                    </span>
+
+                    <i class="bi bi-coin card-icon"></i>
+
+                </div> */}
 
             </div>
 

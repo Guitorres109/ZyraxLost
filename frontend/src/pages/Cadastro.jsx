@@ -82,7 +82,7 @@ function Cadastro() {
 
         const nomeLimpo = nome.trim();
         const emailLimpo = email.trim();
-        const usernameLimpo = username.trim();
+        const usernameLimpo = username.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
         if (
             !nomeLimpo ||
