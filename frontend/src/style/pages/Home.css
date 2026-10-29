@@ -372,6 +372,19 @@
     transition: all 0.2s ease;
 }
 
+.filter.ranking {
+    border-color: #f5c542;
+    color: #f5c542 ;
+}
+
+.filter.ranking:hover {
+    background: #f5c54283;
+}
+
+.filter.ranking:hover .coins  {
+    color: white;
+}
+
 .filter:hover,
 .category:hover {
     color: white;

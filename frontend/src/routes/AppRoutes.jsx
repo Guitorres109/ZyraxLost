@@ -13,6 +13,7 @@ import MeuPerfil from "../pages/MeuPerfil";
 import Retirada from "../pages/Retirada";
 import PoliticaPrivacidade from "../pages/PoliticaPrivacidade";
 import RetiradaConcluida from "../components/RetiradaConcluida";
+import Ranking from "../pages/Ranking";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -72,6 +73,12 @@ function AppRoutes() {
                     <Route
                         path="/:username"
                         element={<Perfil />}
+                    />
+
+                    {/* Ranking de Coins */}
+                    <Route
+                        path="/ranking"
+                        element={<Ranking />}
                     />
 
                 </Route>

@@ -377,6 +377,7 @@ function Home() {
                                 <i className="bi bi-check-circle"></i>
                                 Encontrados
                             </button>
+                            <Link to={"/ranking"} className="Link filter ranking"><i class="coins bi bi-coin"></i> Ranking de Coins</Link>
                         </div>
 
                         <div className="category-filters">

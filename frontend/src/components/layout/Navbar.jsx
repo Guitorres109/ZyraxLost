@@ -265,7 +265,7 @@ function Navbar() {
                             </Link>
 
 
-                            <div className="user-coins">
+                            <Link to={"/ranking"} className="Link user-coins">
 
                                 <i className="bi bi-coin"></i>
 
@@ -273,7 +273,7 @@ function Navbar() {
                                     {infos?.coins ?? 0}
                                 </span>
 
-                            </div>
+                            </Link>
 
 
                             <button

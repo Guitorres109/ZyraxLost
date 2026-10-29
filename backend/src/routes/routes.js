@@ -185,6 +185,24 @@ router.get('/usuarios/social/:username', limiter, async (req, res) => {
     }
 });
 
+router.get("/usuarios/social/coins/ranking", async (req, res) => {
+    try {
+        const usuarios = await Usuario.findAll();
+
+        const ranking = [...usuarios].sort(
+            (a, b) => (Number(b.coins) || 0) - (Number(a.coins) || 0)
+        );
+
+        return res.status(200).json(ranking);
+    } catch (error) {
+        console.error("Erro ao buscar ranking de usuários:", error);
+
+        return res.status(500).json({
+            erro: "Erro ao buscar o ranking de usuários."
+        });
+    }
+});
+
 router.post("/usuarios", limiter, filtro(["nome", "email", "turma"]), async (req, res) => {
   try {
     const { nome, email, username, senha, turma} = req.body;

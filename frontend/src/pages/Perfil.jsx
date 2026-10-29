@@ -739,7 +739,7 @@ function Perfil() {
                                 <h1>
                                     {obterNomeUsuario()}
                                 </h1>
-                                {usuario.perfil === "Administrador" && <i class="bi bi-gear-fill"></i>}
+                                {usuario.perfil === "Administrador" && <i title={`${usuario.nome} é um Administrador do sistema`} class="bi bi-gear-fill"></i>}
                             </div>
 
                             <div className="container-infos">
@@ -751,7 +751,7 @@ function Perfil() {
                                 )}
 
                                 {usuario?.turma && (
-                                    <p className="perfil-turma">
+                                    <p className="perfil-turma" title={`${usuario.nome} é da turma ${usuario.turma.nome}`}>
                                         {usuario.turma.nome}
                                     </p>
                                 )}
@@ -759,16 +759,18 @@ function Perfil() {
                                 {usuario?.coins !==
                                     undefined &&
                                     usuario?.coins !==
-                                        null && (
-                                        <p className="coins">
-                                            <i className="bi bi-coin" />
-                                            {usuario.coins}
-                                        </p>
-                                    )}
+                                        null && (<>
+                                        <Link to={"/ranking"} className="Link">
+                                            <p className="coins" title={`${usuario.nome} possui ${usuario.coins} coins`}>
+                                                <i className="bi bi-coin" />
+                                                {usuario.coins}
+                                            </p>
+                                        </Link>
+                                    </>)}
                             </div>
 
                             {usuario?.titulo && (
-                                <p className="user-titulo">
+                                <p className="user-titulo" title={`O titulo de ${usuario.nome} é "${usuario.titulo}"`}>
                                     {usuario.titulo}
                                 </p>
                             )}
