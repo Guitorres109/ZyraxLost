@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation, matchPath } from "react-router-dom";
 
 import obterInfos from "../../services/obterInfos.js";
 import { api } from "../../services/api.js";
@@ -72,6 +72,28 @@ function Navbar() {
             );
         };
     }, []);
+
+    const location = useLocation();
+
+    const routes = [
+        {
+            path: "/",
+            Link: "reload",
+        },
+    ];
+
+    const route = routes.find((r) =>
+        matchPath(
+            {
+                path: r.path,
+                end: true,
+            },
+            location.pathname
+        )
+    );
+
+    // Verificação segura
+    const isReload = route?.Link === "reload";
 
     /*
      * ==================================================
@@ -173,18 +195,31 @@ function Navbar() {
 
                 {/* LOGO */}
 
-                <Link
-                    to="/"
-                    className="navbar-brand"
-                >
-                    <img
-                        src="/Zyrax-Lost-Logo-icon.svg"
-                        alt="Zyrax Lost Logo"
-                        title="Zyrax Lost"
-                        width="30"
-                        height="24"
-                    />
-                </Link>
+                {isReload ? (
+                    <button
+                        type="button"
+                        className="navbar-brand"
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    >
+                        <img
+                            src="/Zyrax-Lost-Logo-icon.svg"
+                            alt="Zyrax Lost Logo"
+                            title="Zyrax Lost"
+                            width="30"
+                            height="24"
+                        />
+                    </button>
+                ) : (
+                    <Link to="/" className="navbar-brand">
+                        <img
+                            src="/Zyrax-Lost-Logo-icon.svg"
+                            alt="Zyrax Lost Logo"
+                            title="Zyrax Lost"
+                            width="30"
+                            height="24"
+                        />
+                    </Link>
+                )}
 
 
                 {/* USUÁRIO */}
