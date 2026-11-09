@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Helmet } from "react-helmet-async"
+import slugify from "../utils/slugify"
 import { api } from "../services/api"
 import "../style/pages/PublicarItem.css"
 import Mapa from "../components/Mapa"
@@ -140,7 +141,7 @@ function PublicarItem() {
                 return
             }
 
-            navigate(`/item/${tipo}/${resultado.id}`)
+            navigate(`/item/${tipo}/${slugify(resultado.titulo)}`)
         } catch (err) {
             console.error(err)
 

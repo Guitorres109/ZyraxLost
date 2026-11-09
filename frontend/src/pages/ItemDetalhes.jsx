@@ -7,11 +7,12 @@ import { Link } from "react-router-dom";
 import Mapa from "../components/Mapa";
 
 function ItemDetalhes() {
-  const { tipo, id } = useParams();
+  const { tipo, nome } = useParams();
   const navigate = useNavigate();
   // const itemParams = searchParams.get("q")
 
   const [item, setItem] = useState(null);
+  const [id, setId] = useState(null)
   const [similaridade, setSimilaridade] = useState(null);
   const [localizacao, setLocalizacao] = useState(null)
 
@@ -53,8 +54,8 @@ function ItemDetalhes() {
       try {
         const endpoint =
           tipo === "encontrado"
-            ? `/itens-encontrados/id/${id}`
-            : `/itens-perdidos/id/${id}`;
+            ? `/itens-encontrados/${nome}`
+            : `/itens-perdidos/${nome}`;
 
         // Busca o item e as similaridades simultaneamente
         const [data, similaridadesData] = await Promise.all([
@@ -78,6 +79,8 @@ function ItemDetalhes() {
 
           data: isFound ? data.data_encontro : data.data_perda,
         };
+
+        setId(data.id)
 
         setItem(itemFormatado);
 
@@ -128,7 +131,7 @@ function ItemDetalhes() {
 
     carregarItem();
     carregarLocalizacao(id)
-  }, [id, tipo]);
+  }, [nome, tipo, id]);
 
   const formatarData = (data) => {
     if (!data) return "Data não informada";
