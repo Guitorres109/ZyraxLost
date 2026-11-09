@@ -484,20 +484,22 @@ function PostCard({ item }) {
         : null
 
     const formatarData = (data) => {
-        if (!data) return "Data não informada"
+        if (!data) return "Data não informada";
 
-        const date = new Date(data)
+        const [ano, mes, dia] = data.split("-").map(Number);
+
+        const date = new Date(ano, mes - 1, dia);
 
         if (Number.isNaN(date.getTime())) {
-            return data
+        return data;
         }
 
         return date.toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-        })
-    }
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        });
+    };
 
     const primeiraLetra = item.pessoa?.nome ? item.pessoa.nome.charAt(0).toUpperCase() : "?";
 
@@ -658,7 +660,11 @@ function PostCard({ item }) {
                 </Link>
 
                 <time className="post-created">
-                    Publicado em {formatarData(item.createdAt)}
+                    Publicado em {new Date(item.createdAt.replace(" ", "T")).toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </time>
             </div>
         </article>

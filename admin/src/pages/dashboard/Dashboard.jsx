@@ -17,6 +17,7 @@ import {
     YAxis,
     Bar
 } from "recharts";
+import Mapa from "../../components/ui/Mapa";
 
 const COLORS = [
     "#6366F1",
@@ -698,6 +699,20 @@ useEffect(() => {
                               )}
                           </tbody>
                       </table>
+
+                  </div>
+              )}
+                {(usuario?.perfil === "Administrador") && (
+                  <div className="dashboard-table">
+
+                      <div className="dashboard-table-header" id="dashboard-table-header">
+                          <h3>
+                              <i className="bi bi-geo-alt-fill charts-icon"></i>
+                              {" "}Locais dos Itens
+                          </h3>
+                      </div>
+
+                      <Mapa/>
 
                   </div>
               )}

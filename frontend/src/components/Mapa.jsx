@@ -438,13 +438,26 @@ export default function Mapa({
                         }}
                     >
 
-                        <i className="pin-icon bi bi-box2-fill" id={
-                            modo === "output"
-                                ? pin.areaItem === "Perdidos"
-                                ? `item-perdido`
-                                : `item-encontrado`
-                                : undefined
-                            }></i>
+                        <i
+                            className={`pin-icon bi ${
+                                modo !== "output"
+                                    ? "bi-box2-fill"
+                                    : pin.areaItem === "Perdidos"
+                                        ? "bi-box2-fill"
+                                        : pin.areaItem === "Encontrados"
+                                            ? "bi-box-seam-fill"
+                                            : "bi-question-circle-fill"
+                            }`}
+                            id={
+                                modo === "output"
+                                    ? pin.areaItem === "Perdidos"
+                                        ? "item-perdido"
+                                        : pin.areaItem === "Encontrados"
+                                            ? "item-encontrado"
+                                            : "item-neutro"
+                                    : undefined
+                            }
+                        />
 
 
                         <div

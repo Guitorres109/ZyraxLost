@@ -133,7 +133,9 @@ function ItemDetalhes() {
   const formatarData = (data) => {
     if (!data) return "Data não informada";
 
-    const date = new Date(data);
+    const [ano, mes, dia] = data.split("-").map(Number);
+
+    const date = new Date(ano, mes - 1, dia);
 
     if (Number.isNaN(date.getTime())) {
       return data;
@@ -398,7 +400,11 @@ function ItemDetalhes() {
               </button>
               <div>
                 <time className="post-created">
-                  Publicado em {formatarData(item.createdAt)}
+                  Publicado em {new Date(item.createdAt.replace(" ", "T")).toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </time>
               </div>
             </div>

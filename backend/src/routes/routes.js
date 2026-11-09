@@ -12,7 +12,7 @@ const Similaridade = require('../services/similaridadeService');
 const Sessao = require("../models/sessao")
 const backup = require('../services/backupService');
 const { upload, deleteImage, setUploadFolder } = require("../middlewares/upload");
-const { unslugify } = require('../utils/slugify');
+const { slugify, unslugify } = require('../utils/slugify');
 const filtro = require('../middlewares/filtro')
 const { limiter } = require('../utils/limiters');
 const turmas = require('../models/turma');
@@ -403,20 +403,38 @@ router.get('/itens-perdidos/id/:id', async (req, res) => {
 })
 
 router.get('/itens-perdidos/:nome', limiter, async (req, res) => {
-  try{
-    const item = await itemPerdido.findByName(unslugify(req.params.nome));
+  try {
+    const slug = req.params.nome;
+
+    const itens = await itemPerdido.findAll();
+
+    const item = itens.find(
+      (item) => slugify(item.titulo) === slug
+    );
+
     if (!item) {
-      return res.status(404).json({ erro: 'Item não encontrado' });
+      return res.status(404).json({
+        erro: 'Item não encontrado'
+      });
     }
-    res.json(item);
-  } catch(e){ 
-    logError(`Erro ao fornecer dados de itens perdidos`)
-    console.error(e)
-    res.status(500).json({ erro: "erro ao buscar item" });}
-})
+
+    return res.json(item);
+
+  } catch (e) {
+    console.error(e);
+    logError("Erro ao fornecer itens encontrados");
+
+    return res.status(500).json({
+      erro: "Erro ao buscar item"
+    });
+  }
+});
 
 router.post("/itens-perdidos", limiter, authAny, setUploadFolder("itens-perdidos"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
+    const data = new Date();
+    const dataBody = new Date(`${req.body.data_perda}T00:00:00`);
+    if (isNaN(dataBody.getTime()) || dataBody > data) return res.status(400).json({ erro: "Adicione uma data válida" });
     if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_perdeu_id = req.usuario.id
     const item = await itemPerdido.create({
@@ -517,17 +535,32 @@ router.get('/itens-encontrados/id/:id', async (req, res) => {
 })
 
 router.get('/itens-encontrados/:nome', limiter, async (req, res) => {
-  try{
-    const item = await itemEncontrado.findByName(unslugify(req.params.nome));
+  try {
+    const slug = req.params.nome;
+
+    const itens = await itemEncontrado.findAll();
+
+    const item = itens.find(
+      (item) => slugify(item.titulo) === slug
+    );
+
     if (!item) {
-      return res.status(404).json({ erro: 'Item não encontrado' });
+      return res.status(404).json({
+        erro: 'Item não encontrado'
+      });
     }
-    res.json(item);
-  } catch(e){
-    console.error(e)
-    logError(`Erro ao fornecer itens encontrados`)
-    res.status(500).json({ erro: "Erro ao buscar item" });}
-})
+
+    return res.json(item);
+
+  } catch (e) {
+    console.error(e);
+    logError("Erro ao fornecer itens encontrados");
+
+    return res.status(500).json({
+      erro: "Erro ao buscar item"
+    });
+  }
+});
 
 router.get('/itens-encontrados/retirar/qrcode/:id', authAny, async (req, res) => {
   try {
@@ -656,6 +689,9 @@ router.post("/itens-encontrados/token/gerar/:id", async (req, res) => {
 })
 router.post("/itens-encontrados", limiter, authAny, setUploadFolder("itens-encontrados"), upload.single("foto"), filtro(["titulo","descricao","local"]), async (req, res) => {
   try {
+    const data = new Date();
+    const dataBody = new Date(`${req.body.data_encontro}T00:00:00`);
+    if (isNaN(dataBody.getTime()) || dataBody > data) return res.status(400).json({ erro: "Adicione uma data válida" });
     if (!req.file) return res.status(400).json({ erro: "A imagem do item é obrigatória"});
     req.body.pessoa_encontrou_id = req.usuario.id
     // if (req.body.pessoa_encontrou_id !== req.usuario.id) {

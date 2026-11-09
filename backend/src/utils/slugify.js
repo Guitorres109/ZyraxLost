@@ -1,4 +1,6 @@
-export default function slugify(title) {
+export function slugify(title) {
+  if (typeof title !== "string") return "";
+
   return title
     .toLowerCase()
     .normalize("NFD")
