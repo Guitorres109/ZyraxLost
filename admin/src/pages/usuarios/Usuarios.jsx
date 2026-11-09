@@ -102,6 +102,7 @@ function Usuarios() {
   const [editandoTurma, setEditandoTurma] = useState("")
 
   const [formPerfil, setFormPerfil] = useState(initialFormPerfil);
+
   const [formEdit, setFormEdit] = useState(initialFormEdit);
 
   const [usuarioLogado, setUsuarioLogado] = useState(null);
@@ -223,6 +224,7 @@ function Usuarios() {
 
     setOpenModal(true);
   }
+
   function editarPerfilUsuario(usuario) {
     const id = getUsuarioId(usuario);
 
@@ -236,14 +238,19 @@ function Usuarios() {
       return;
     }
 
+    const perfil = normalizarPerfil(usuario.perfil);
+
     setFormPerfil({
       id,
-      perfil: usuario.perfil,
+      perfil:
+        perfil === "administrador"
+          ? "Administrador"
+          : perfil === "usuario"
+          ? "Usuário"
+          : "",
     });
 
-    // MUITO IMPORTANTE
     setEditandoTurma(false);
-
     setOpenModal(true);
   }
 
@@ -271,12 +278,10 @@ function Usuarios() {
      ALTERAR FORMULÁRIO
   ===================================================== */
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-
+  function handleChangePerfil(e) {
     setFormPerfil((prev) => ({
       ...prev,
-      [name]: name === "ativo" ? Number(value) : value,
+      perfil: e.target.value,
     }));
   }
 
@@ -397,14 +402,14 @@ function Usuarios() {
 
       addToast({
         type: "success",
-        title: "Turma atualizada",
+        title: "Perfil de usuário atualizado",
         message: "A turma do usuário foi atualizada com sucesso.",
       });
 
       setOpenModal(false);
 
       setFormPerfil({
-        ...initialFormEdit,
+        ...initialFormPerfil,
       });
 
       await load();
@@ -741,7 +746,7 @@ function Usuarios() {
                                 }
                                 title={
                                   possuiId
-                                    ? "Editar usuário"
+                                    ? "Editar perfil de Acesso do usuário"
                                     : "Usuário sem ID"
                                 }
                                 aria-label={`Editar ${
@@ -894,7 +899,7 @@ function Usuarios() {
         title={editandoTurma ? "Editar turma do usuário" : "Editar perfil de acesso do usuário"}
         onClose={fecharModal}
         onSubmit={editandoTurma ? handleEdit : handleEditPerfil}
-        submitText={editandoTurma ? "Atualizar turma" : "Criar usuário"}
+        submitText={editandoTurma ? "Atualizar turma" : "Atualizar Perfil"}
         loading={loading}
       >
         {!editandoTurma && (
@@ -904,18 +909,20 @@ function Usuarios() {
             </label>
 
             <select
-              id="usuario-turma"
-              name="turma"
+              id="usuario-perfil"
+              name="perfil"
               value={formPerfil.perfil}
-              onChange={handleChangeEdit}
+              onChange={handleChangePerfil}
               required
             >
               <option value="">
                 Selecione um perfil de acesso
               </option>
+
               <option value="Usuário">
                 Usuário
               </option>
+
               <option value="Administrador">
                 Administrador
               </option>

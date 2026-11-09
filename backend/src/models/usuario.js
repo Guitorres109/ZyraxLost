@@ -501,7 +501,12 @@ async definirTitulo(usuarioId) {
     await ready;
     const usuario = await this.findById(id)
     if (perfil == usuario.perfil) return null
-    run(`UPDATE usuarios SET perfil = ? WHERE id = ?`, [ perfil, id ]);
+    if (perfil === "Administrador") {
+      run(`UPDATE usuarios SET perfil = 'Administrador' WHERE id = ?`, [ id ]);
+    }
+    else if (perfil === "Usuário") {
+      run(`UPDATE usuarios SET perfil = 'Usuário' WHERE id = ?`, [ id ]);
+    }
     return await this.findById(id);
   },
 

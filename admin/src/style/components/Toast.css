@@ -8,7 +8,9 @@
     top: 25px;
     right: 25px;
 
-    z-index: 9999;
+    z-index: 999999;
+
+    isolation: isolate;
 
     display: flex;
     flex-direction: column;
@@ -69,10 +71,7 @@
         toastIn 0.35s
         cubic-bezier(0.22, 1, 0.36, 1);
 
-    transition:
-        border-color var(--transition-fast),
-        box-shadow var(--transition-fast),
-        transform var(--transition-fast);
+    transition: all ease 0.5s
 }
 
 .toast:hover {
@@ -480,6 +479,38 @@
 
     .toast-content p {
         font-size: 0.72rem;
+    }
+}
+
+/* =========================================================
+   SAÍDA
+========================================================= */
+
+.toast-exit {
+    pointer-events: none;
+
+    animation: toastOut 0.35s
+        cubic-bezier(0.55, 0, 1, 0.45)
+        forwards !important;
+}
+
+@keyframes toastOut {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+    }
+
+    60% {
+        opacity: 0.5;
+        transform: translateX(25px) scale(0.97);
+        filter: blur(1px);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(100px) scale(0.92);
+        filter: blur(4px);
     }
 }
 

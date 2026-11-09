@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+
+import { useEffect, useState, useRef } from "react";
 import "../../style/components/Toast.css";
 
 function Toast({
@@ -9,24 +10,46 @@ function Toast({
   duration = 4000,
   onClose,
 }) {
+  const [saindo, setSaindo] = useState(false);
+  const timerRef = useRef(null);
+  const fechadoRef = useRef(false);
+
+  const tempoSaida = 350;
+
+  function fecharToast() {
+    if (fechadoRef.current) return;
+
+    fechadoRef.current = true;
+    setSaindo(true);
+
+    timerRef.current = setTimeout(() => {
+      onClose(id);
+    }, tempoSaida);
+  }
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      onClose(id);
+      fecharToast();
     }, duration);
 
-    return () => clearTimeout(timer);
-  }, [id, duration, onClose]);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timerRef.current);
+    };
+  }, [id, duration]);
 
   const icons = {
-    success: "✓",
-    error: "✕",
-    warning: "!",
-    info: "i",
+    success: "bi bi-check-circle-fill",
+    error: "bi bi-exclamation-triangle-fill",
+    warning: "bi bi-exclamation-circle-fill",
+    info: "bi bi-info-circle-fill",
   };
 
   return (
-    <div className={`toast toast-${type}`}>
-      <div className="toast-icon">{icons[type]}</div>
+    <div className={`toast toast-${type} ${saindo ? "toast-exit" : ""}`}>
+      <div className="toast-icon">
+        <i className={icons[type] || icons.info}></i>
+      </div>
 
       <div className="toast-content">
         {title && <h4>{title}</h4>}
@@ -35,7 +58,8 @@ function Toast({
 
       <button
         className="toast-close"
-        onClick={() => onClose(id)}
+        onClick={fecharToast}
+        aria-label="Fechar notificação"
       >
         ×
       </button>
@@ -45,7 +69,7 @@ function Toast({
         style={{ animationDuration: `${duration}ms` }}
       />
     </div>
-  );
+  )
 }
 
 export default Toast;

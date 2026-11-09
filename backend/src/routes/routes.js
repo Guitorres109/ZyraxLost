@@ -276,7 +276,7 @@ router.patch('/usuarios/:id/turma', authAdm, limiter, async (req, res ) => {
     if(!usuario) return res.status(404).json(`Não existe nenhum usuário com Id ${req.params.id}`)
     const info = await Usuario.updateTurma(req.params.id, req.body)
     if (info === null) {
-      res.status(400).json(`O usuário ${usuario.nome} já esta inscrito em ${turma.nome}`)
+      res.status(400).json({erro: `O usuário ${usuario.nome} já esta inscrito em ${turma.nome}`})
     } else {
       res.status(200).json(info)
       logInfo(`${req.usuario.nome} moveu o usuário ${usuario.nome} para a turma ${turma.nome}`)
@@ -290,9 +290,11 @@ router.patch('/usuarios/:id/turma', authAdm, limiter, async (req, res ) => {
 
 router.patch('/usuarios/:id/perfil/autorization', authAdm, limiter, async (req, res ) => {
   try{
+    if (req.usuario.id == req.params.id) return res.status(400).json({erro: "Você não pode editar o seu próprio perfil de acesso"})
     if (!["Administrador", "Usuário"].includes(req.body.perfil)) return res.status(400).json({ erro: "Dados inválidos."});
     const usuario = await Usuario.findById(req.params.id)
     if(!usuario) return res.status(404).json(`Não existe nenhum usuário com Id ${req.params.id}`)
+    console.log(req.params.id, req.body)
     const info = await Usuario.updatePerfil(req.params.id, req.body)
     res.status(200).json(info)
     logInfo(`${req.usuario.nome} alterou as permissões do usuário ${usuario.nome}`)

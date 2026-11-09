@@ -936,18 +936,26 @@
     }
 
     .usuarios-card tbody td:nth-child(1)::before {
+        content: "#        ";
+        color: var(--primary);
+    }
+    .usuarios-card tbody td:nth-child(2)::before {
         content: "Nome";
     }
 
-    .usuarios-card tbody td:nth-child(2)::before {
+    .usuarios-card tbody td:nth-child(3)::before {
         content: "Email";
     }
 
-    .usuarios-card tbody td:nth-child(3)::before {
+    .usuarios-card tbody td:nth-child(4)::before {
         content: "Perfil";
     }
 
-    .usuarios-card tbody td:nth-child(4)::before {
+    .usuarios-card tbody td:nth-child(5)::before {
+        content: "Turma";
+    }
+
+    .usuarios-card tbody td:nth-child(6)::before {
         content: "Status";
     }
 
