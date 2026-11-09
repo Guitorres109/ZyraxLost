@@ -288,6 +288,21 @@ router.patch('/usuarios/:id/turma', authAdm, limiter, async (req, res ) => {
   }
 })
 
+router.patch('/usuarios/:id/perfil/autorization', authAdm, limiter, async (req, res ) => {
+  try{
+    if (!["Administrador", "Usuário"].includes(req.body.perfil)) return res.status(400).json({ erro: "Dados inválidos."});
+    const usuario = await Usuario.findById(req.params.id)
+    if(!usuario) return res.status(404).json(`Não existe nenhum usuário com Id ${req.params.id}`)
+    const info = await Usuario.updatePerfil(req.params.id, req.body)
+    res.status(200).json(info)
+    logInfo(`${req.usuario.nome} alterou as permissões do usuário ${usuario.nome}`)
+  } catch(e) {
+    console.error(e)
+    logError(`${req.usuario.nome} tentou atualizar os dados da turma do usuario com id ${req.params.id}`)
+    res.status(500).json({ erro: "Ocorreu um erro ao atualizar a turma do usuario" });
+  }
+})
+
 router.delete(
   "/usuarios/:id",
   limiter,

@@ -497,6 +497,14 @@ async definirTitulo(usuarioId) {
     return await this.findById(id);
   },
 
+  async updatePerfil(id, {perfil}) {
+    await ready;
+    const usuario = await this.findById(id)
+    if (perfil == usuario.perfil) return null
+    run(`UPDATE usuarios SET perfil = ? WHERE id = ?`, [ perfil, id ]);
+    return await this.findById(id);
+  },
+
   //Deletar usuarios
   async delete(id) {
     await ready;

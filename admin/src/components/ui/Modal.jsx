@@ -1,4 +1,5 @@
 import '../../style/components/Modal.css';
+import Overlay from './Overlay';
 
 function Modal({
   open,
@@ -14,7 +15,7 @@ function Modal({
   if (!open) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <Overlay onClick={onClose}>
       <div
         className="modal-container"
         style={{ maxWidth: width }}
@@ -23,13 +24,13 @@ function Modal({
         <div className="modal-header">
           <h2>{title}</h2>
 
-          <button
+          {/* <button
             className="modal-close"
             onClick={onClose}
             type="button"
           >
             ✕
-          </button>
+          </button> */}
         </div>
 
         <form onSubmit={onSubmit}>
@@ -56,7 +57,7 @@ function Modal({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 }
 

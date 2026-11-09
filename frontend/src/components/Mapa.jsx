@@ -441,11 +441,11 @@ export default function Mapa({
                         <i
                             className={`pin-icon bi ${
                                 modo !== "output"
-                                    ? "bi-box2-fill"
+                                    ? "bi bi-box-seam-fill"
                                     : pin.areaItem === "Perdidos"
-                                        ? "bi-box2-fill"
+                                        ? "bi bi-exclamation-circle-fill"
                                         : pin.areaItem === "Encontrados"
-                                            ? "bi-box-seam-fill"
+                                            ? "bi bi-check-circle-fill"
                                             : "bi-question-circle-fill"
                             }`}
                             id={
