@@ -46,6 +46,7 @@ async function formatarUsuario(row, social = false) {
     username: row.username,
     turma: turmaUser,
     perfil: row.perfil,
+    ativo: row.ativo === 1,
     coins: row.coins,
     titulo: row.titulo,
     foto: row.foto
@@ -60,7 +61,7 @@ async findAll(social = false) {
   await ready;
 
   const rows = query(`
-    SELECT * FROM usuarios ORDER BY created_at DESC WHERE ativo = 1
+    SELECT * FROM usuarios ORDER BY created_at DESC
   `);
 
   return Promise.all(
@@ -82,7 +83,7 @@ async findByName(name) {
   await ready;
 
   return get(
-    'SELECT * FROM usuarios WHERE nome = ? AND ativo = 1',
+    'SELECT * FROM usuarios WHERE nome = ?',
     [name.toLowerCase().trim()]
   );
 },
@@ -107,7 +108,7 @@ async findByUsername(username, social = false) {
         created_at,
         updated_at
     FROM usuarios
-    WHERE username = ? AND ativo = 1
+    WHERE username = ?
     LIMIT 1
     `,
     [username.toLowerCase()]
@@ -141,7 +142,7 @@ async findById(id, social = false) {
         created_at,
         updated_at
     FROM usuarios
-    WHERE id = ? AND ativo = 1
+    WHERE id = ?
     `,
     [id]
   );

@@ -418,6 +418,15 @@ router.get('/itens-perdidos', limiter, async (req, res) => {
     res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
 })
 
+router.get('/itens-perdidos/analytics', limiter, async (req, res) => {
+  try{
+    res.json(await itemPerdido.findAllAnalytics())
+  } catch(e){
+    logError(`Erro ao fornecer dados de itens perdidos`)
+    console.error(e)
+    res.status(500).json({ erro: "Erro ao buscar itens perdidos" });}
+})
+
 router.get('/itens-perdidos/id/:id', async (req, res) => {
   try{
     const item = await itemPerdido.findById(req.params.id);
@@ -543,6 +552,16 @@ router.delete("/itens-perdidos/:id", limiter, authAny, async (req, res) => {
 router.get('/itens-encontrados', limiter, async (req, res) => {
   try{
     res.json(await itemEncontrado.findAll())
+  } catch(e){
+    console.error(e)
+    logError(`Erro ao fornecer itens encontrados`)
+    res.status(500).json({ erro: "Erro ao buscar itens encontrados" });
+  }
+})
+
+router.get('/itens-encontrados/analytics', limiter, async (req, res) => {
+  try{
+    res.json(await itemEncontrado.findAllAnalytics())
   } catch(e){
     console.error(e)
     logError(`Erro ao fornecer itens encontrados`)

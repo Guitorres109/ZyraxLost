@@ -16,6 +16,7 @@ function Perfil() {
      * =========================
      */
     const [usuario, setUsuario] = useState(null);
+    console.log(usuario)
 
     /*
      * =========================
@@ -845,7 +846,11 @@ function Perfil() {
                 <div className="perfil-container">
 
                     {/* CABEÇALHO */}
-                    <section className="perfil-card">
+                    <section
+                    className={`perfil-card ${
+                        usuario.ativo === false ? "user-banido" : ""
+                    }`}
+                    >
 
                         <div className="perfil-info">
                             <div className="perfil-info-nome">
@@ -885,6 +890,11 @@ function Perfil() {
                             {usuario?.titulo && (
                                 <p className="user-titulo" title={`O titulo de ${usuario.nome} é "${usuario.titulo}"`}>
                                     {usuario.titulo}
+                                </p>
+                            )}
+                            {usuario?.ativo === false && (
+                                <p className="user-banido-text" >
+                                    <i class="bi bi-exclamation-circle-fill"/> Este Usuário foi Banido
                                 </p>
                             )}
                         </div>

@@ -38,7 +38,9 @@ function Dashboard() {
     });
 
     const [itens_perdidos, setItens_perdidos] = useState([]);
+    const [itens_perdidos_analytics, setItens_perdidos_analytics] = useState([])
     const [itens_encontrados, setItens_encontrados] = useState([]);
+    const [itens_encontrados_analytics, setItens_encontrados_analytics] = useState([]);
     const [itens_devolvidos, setItens_devolvidos] = useState([]);
     const [ranking, setRanking] = useState([]);
     const [carregando, setCarregando] = useState(true);
@@ -79,12 +81,14 @@ useEffect(() => {
         try {
             setCarregando(true);
 
-            const [itens_encontradosData, itens_perdidosData, itens_devolvidosData, rankingData] =
+            const [itens_encontradosData, itens_perdidosData, itens_devolvidosData, rankingData, perdidosAnalytics, encontradosAnalytics] =
                 await Promise.all([
                   api("GET", "/itens-encontrados"),
                   api("GET", "/itens-perdidos"),
                   api("GET", "/itens-devolvidos"),
-                  api("GET", "/usuarios/social/coins/ranking")
+                  api("GET", "/usuarios/social/coins/ranking"),
+                  api("GET", "/itens-perdidos/analytics"),
+                  api("GET", "/itens-encontrados/analytics"),
                 ]);
 
             if (!ativo) return;
@@ -92,6 +96,8 @@ useEffect(() => {
             setItens_encontrados(itens_encontradosData || []);
             setItens_perdidos(itens_perdidosData || []);
             setItens_devolvidos(itens_devolvidosData || [])
+            setItens_encontrados_analytics(encontradosAnalytics || [])
+            setItens_perdidos_analytics(perdidosAnalytics || [])
             setRanking(rankingData)
             const usuario_com_mais_coins = Array.isArray(rankingData) && rankingData.length > 0
                 ? rankingData.reduce((maior, usuario) =>
@@ -133,8 +139,8 @@ useEffect(() => {
     const dadosPizza = useMemo(() => {
         const locais = {};
 
-        const perdidosArray = Array.isArray(itens_perdidos)
-            ? itens_perdidos
+        const perdidosArray = Array.isArray(itens_perdidos_analytics)
+            ? itens_perdidos_analytics
             : [];
 
         perdidosArray.forEach((item) => {
@@ -164,12 +170,12 @@ useEffect(() => {
         ];
 
 
-        const perdidosArray = Array.isArray(itens_perdidos)
-            ? itens_perdidos
+        const perdidosArray = Array.isArray(itens_perdidos_analytics)
+            ? itens_perdidos_analytics
             : [];
 
-        const encontradosArray = Array.isArray(itens_encontrados)
-            ? itens_encontrados
+        const encontradosArray = Array.isArray(itens_encontrados_analytics)
+            ? itens_encontrados_analytics
             : [];
 
         const devolvidosArray = Array.isArray(itens_devolvidos)

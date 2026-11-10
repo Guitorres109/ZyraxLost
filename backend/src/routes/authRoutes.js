@@ -66,7 +66,7 @@ authRoute.post('/login', loginLimiter, async (req, res) => {
       );
 
       return res.status(400).json({
-        erro: 'Este usuário está inativo'
+        erro: 'Este usuário foi Banido'
       });
     }
 
@@ -200,7 +200,7 @@ authRoute.post('/login/adm', loginLimiter, async (req, res) => {
       );
 
       return res.status(400).json({
-        erro: 'Este usuário está inativo'
+        erro: 'Este usuário foi banido'
       });
     }
 

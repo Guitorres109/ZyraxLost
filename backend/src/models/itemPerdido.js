@@ -45,6 +45,16 @@ const itemPerdido = {
     return Promise.all(rows.map(formatar));
   },
 
+  async findAllAnalytics() {
+      await ready;
+  
+      const rows = query(
+        'SELECT * FROM itens_perdidos'
+      );
+  
+      return Promise.all(rows.map(formatar));
+    },
+
 
   // ---------------------
   // BUSCAR POR ID
