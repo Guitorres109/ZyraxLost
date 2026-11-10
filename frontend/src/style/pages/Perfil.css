@@ -341,7 +341,7 @@
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 
-    animation: perfilPostAppear 0.35s ease both;
+    animation: perfilPostAppear 0.35s ease;
 }
 
 .perfil-post:hover {
@@ -437,27 +437,139 @@
    STATUS
 ========================= */
 
-.perfil-status {
-    position: absolute;
 
-    top: 10px;
-    left: 10px;
+/* =========================================
+   STATUS DOS POSTS
+========================================= */
+
+.perfil-post-image {
+    position: relative;
+    isolation: isolate;
+}
+
+.perfil-status-container {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    z-index: 5;
+    pointer-events: none;
+}
+
+.perfil-status {
+    position: static !important;
 
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
 
-    padding: 6px 9px;
+    gap: 6px;
 
-    border-radius: 999px;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
 
-    color: white;
+    padding: 7px 11px;
 
-    font-size: 9px;
+    border-radius: 50px;
+
+    color: #fff;
+
+    font-size: 11px;
     font-weight: 800;
+    line-height: 1.2;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
 
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
+
+.perfil-status i {
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.perfil-lost-status {
+    background: rgba(190, 40, 68, 0.88);
+    border: 1px solid rgba(255, 100, 124, 0.3);
+}
+
+.perfil-found-status {
+    background: rgba(20, 135, 91, 0.88);
+    border: 1px solid rgba(62, 213, 152, 0.3);
+}
+
+.perfil-returned-status {
+    background: rgba(124, 92, 255, 0.92);
+    border: 1px solid rgba(160, 140, 255, 0.4);
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 700px) {
+    .perfil-status-container {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 6px;
+    }
+
+    .perfil-status {
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+}
+
+/* =========================================
+   CELULARES
+========================================= */
+
+@media (max-width: 480px) {
+    .perfil-status-container {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 5px;
+    }
+
+    .perfil-status {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    .perfil-status i {
+        font-size: 10px;
+    }
+}
+
+/* =========================================
+   TELAS MUITO PEQUENAS
+========================================= */
+
+@media (max-width: 350px) {
+    .perfil-status-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .perfil-status {
+        max-width: 100%;
+        font-size: 9px;
+    }
+}
+
 
 .perfil-lost-status {
     background: rgba(190, 40, 68, 0.78);
@@ -2201,8 +2313,15 @@
     background: var(--color-primary-500);
     color: #fff;
 }
+#perfil-post-devolvido {
+    opacity: 0.7;
+}
 
-.perfil-post-devolvido {
+.perfil-returned-status {
+    opacity: 1;
+}
+
+.perfil-info-devolvido {
     color: #16834a;
     font-weight: 600;
 }
@@ -2211,6 +2330,8 @@
     margin-right: 5px;
     color: #16834a;
 }
+
+
 
 
 /* =========================================================

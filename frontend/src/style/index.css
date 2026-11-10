@@ -65,7 +65,7 @@
   --color-danger-text: var(--color-accent-800);
 
   /* Superfícies (modo claro) */
-  --surface-0: #FFFFFF;
+  --surface-0: var(--color-neutral-900);
   --surface-1: var(--color-neutral-50);
   --surface-2: var(--color-neutral-100);
   --backdrop-nav: rgba(13, 15, 18, 0.65);

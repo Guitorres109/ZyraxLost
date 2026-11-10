@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import slugify from "../utils/slugify"
 
 import { API_URL } from "../services/api";
 import "../style/pages/Perfil.css";
@@ -1192,7 +1193,7 @@ function Perfil() {
 
                                 const abrirItem = () => {
                                     navigate(
-                                        `/item/${item.tipo}/${item.id}`
+                                        `/item/${item.tipo}/${slugify(item.titulo)}`
                                     );
                                 };
 
@@ -1200,10 +1201,8 @@ function Perfil() {
                                     <article
                                         className="perfil-post"
                                         key={`${item.tipo}-${itemId}`}
-                                        onClick={
-                                            abrirItem
-                                        }
-                                        id={``}
+                                        onClick={!item.devolvido ? abrirItem : undefined}
+                                        id={item.devolvido && `perfil-post-devolvido`}
                                         role="button"
                                         tabIndex={0}
                                         onKeyDown={(e) => {
@@ -1248,31 +1247,36 @@ function Perfil() {
                                                 </div>
                                             )}
 
-                                            <span
-                                                className={`perfil-status ${
-                                                    item.devolvido
-                                                        ? "perfil-returned-status"
-                                                        : perdido
-                                                            ? "perfil-lost-status"
-                                                            : "perfil-found-status"
-                                                }`}
-                                            >
-                                                <i
-                                                    className={
+                                            
+                                            <div className="perfil-status-container">
+                                                <span
+                                                    className={`perfil-status ${
                                                         item.devolvido
-                                                            ? "bi bi-check-circle-fill"
+                                                            ? "perfil-returned-status"
                                                             : perdido
-                                                                ? "bi bi-exclamation-circle-fill"
-                                                                : "bi bi-check-circle-fill"
-                                                    }
-                                                />
+                                                                ? "perfil-lost-status"
+                                                                : "perfil-found-status"
+                                                    }`}
+                                                >
+                                                    <i
+                                                        className={
+                                                            item.devolvido
+                                                                ? "bi bi-check-circle-fill"
+                                                                : perdido
+                                                                    ? "bi bi-exclamation-circle-fill"
+                                                                    : "bi bi-check-circle-fill"
+                                                        }
+                                                    />
 
-                                                {item.devolvido
-                                                    ? "Devolvido"
-                                                    : perdido
-                                                        ? "Perdido"
-                                                        : "Encontrado"}
-                                            </span>
+                                                    {item.devolvido
+                                                        ? "Devolvido"
+                                                        : perdido
+                                                            ? "Perdido"
+                                                            : "Encontrado"
+                                                    }
+                                                </span>
+                                            </div>
+
                                         </div>
 
                                         {/* CONTEÚDO */}
@@ -1286,7 +1290,7 @@ function Perfil() {
                                                 </span>
 
                                                 {/* EXCLUIR ITEM */}
-                                                {ehProprioPerfil && (
+                                                {ehProprioPerfil && !item.devolvido && (
                                                     <button
                                                         type="button"
                                                         className="perfil-delete-button"
@@ -1339,7 +1343,7 @@ function Perfil() {
                                                 </span>
 
                                                 {item.devolvido && (
-                                                    <span className="perfil-post-devolvido">
+                                                    <span className="perfil-info-devolvido">
                                                         <i className="bi bi-check-circle-fill"></i>
                                                         Devolvido em{" "}
                                                         {new Date(item.data_devolucao).toLocaleDateString("pt-BR")}

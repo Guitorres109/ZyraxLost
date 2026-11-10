@@ -5,6 +5,7 @@ import { api, API_URL } from "../services/api";
 import "../style/pages/ItemDetalhes.css";
 import { Link } from "react-router-dom";
 import Mapa from "../components/Mapa";
+import slugify from "../utils/slugify";
 
 function ItemDetalhes() {
   const { tipo, nome } = useParams();
@@ -318,7 +319,7 @@ function ItemDetalhes() {
                             ========================= */}
 
               {similaridade && (
-                <Link className="Link" to={`/item/${isFound ? "perdido" : "encontrado"}/${similaridade.item.id}`}>
+                <Link className="Link" to={`/item/${isFound ? "perdido" : "encontrado"}/${slugify(similaridade.item.titulo)}`}>
                   <div className="similarity-suggestion">
                     <div className="similarity-icon">
                       <i className="bi bi-stars"></i>
