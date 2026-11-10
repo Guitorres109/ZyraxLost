@@ -84,10 +84,10 @@ export default function Retirada() {
 
         const registrarUsuario = () => {
 
-            console.log(
-                "Registrando usuário no Socket.IO:",
-                usuario.id
-            );
+            // console.log(
+            //     "Registrando usuário no Socket.IO:",
+            //     usuario.id
+            // );
 
             socket.emit(
                 "registrar_usuario",

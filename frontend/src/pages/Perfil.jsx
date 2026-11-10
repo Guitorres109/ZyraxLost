@@ -16,7 +16,6 @@ function Perfil() {
      * =========================
      */
     const [usuario, setUsuario] = useState(null);
-    console.log(usuario)
 
     /*
      * =========================

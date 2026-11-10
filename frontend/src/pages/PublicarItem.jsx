@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Helmet } from "react-helmet-async"
 import slugify from "../utils/slugify"
@@ -42,24 +42,86 @@ function PublicarItem() {
         "Outros",
     ]
 
-    function handleFotoChange(e) {
-        const arquivo = e.target.files?.[0]
+    /* =========================================================
+    ADICIONAR FOTO
+    ========================================================= */
 
-        if (!arquivo) {
-            setFoto(null)
-            setFotoPreview(null)
+    function adicionarFoto(arquivo) {
+        if (!arquivo) return
+
+        if (!arquivo.type.startsWith("image/")) {
+            setErro("Selecione ou cole um arquivo de imagem válido.")
             return
         }
+
+        setErro("")
 
         setFoto(arquivo)
         setFotoPreview(URL.createObjectURL(arquivo))
     }
 
+    /* =========================================================
+    SELECIONAR FOTO PELO INPUT
+    ========================================================= */
+
+    function handleFotoChange(e) {
+        const arquivo = e.target.files?.[0]
+
+        if (arquivo) {
+            adicionarFoto(arquivo)
+        }
+
+        // Permite selecionar novamente o mesmo arquivo
+        e.target.value = ""
+    }
+
+    /* =========================================================
+    COLAR FOTO COM CTRL + V
+    ========================================================= */
+
+    function handlePaste(e) {
+        const items = e.clipboardData?.items
+
+        if (!items) return
+
+        const imagem = Array.from(items).find((item) =>
+            item.type.startsWith("image/")
+        )
+
+        if (!imagem) return
+
+        const arquivo = imagem.getAsFile()
+
+        if (!arquivo) return
+
+        e.preventDefault()
+
+        adicionarFoto(arquivo)
+    }
+
+    /* =========================================================
+    REMOVER FOTO
+    ========================================================= */
+
     function removerFoto(e) {
         e.preventDefault()
+        e.stopPropagation()
+
         setFoto(null)
         setFotoPreview(null)
     }
+
+    /* =========================================================
+    LIBERAR URL DA IMAGEM
+    ========================================================= */
+
+    useEffect(() => {
+        if (!fotoPreview) return
+
+        return () => {
+            URL.revokeObjectURL(fotoPreview)
+        }
+    }, [fotoPreview])
 
     function alterarTipo(novoTipo) {
         setTipo(novoTipo)
@@ -168,7 +230,10 @@ function PublicarItem() {
             </Helmet>
 
 
-            <main className="publicar-item">
+            <main
+                className="publicar-item"
+                onPaste={handlePaste}
+            >
                 <div className="publicar-container">
 
                     <div className="publicar-header">
@@ -215,37 +280,50 @@ function PublicarItem() {
                     <form className="publicar-card" onSubmit={handleSubmit}>
 
                         <label className="foto-upload" htmlFor="foto-input">
-                            {fotoPreview ? (
-                                <div className="foto-preview">
-                                    <img
-                                        src={fotoPreview}
-                                        alt="Pré-visualização"
-                                    />
 
-                                    <button
-                                        type="button"
-                                        className="foto-remove"
-                                        onClick={removerFoto}
-                                    >
-                                        <i className="bi bi-x-lg"></i>
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="foto-placeholder">
-                                    <i className="bi bi-camera-fill"></i>
-                                    <span>Adicione uma imagem do Item</span>
-                                    <small>PNG ou JPG</small>
-                                </div>
-                            )}
+                        {fotoPreview ? (
+                            <div className="foto-preview">
 
-                            <input
-                                id="foto-input"
-                                type="file"
-                                accept="image/*"
-                                onChange={handleFotoChange}
-                                hidden
-                            />
-                        </label>
+                                <img
+                                    src={fotoPreview}
+                                    alt="Pré-visualização do item"
+                                />
+
+                                <button
+                                    type="button"
+                                    className="foto-remove"
+                                    onClick={removerFoto}
+                                    title="Remover imagem"
+                                >
+                                    <i className="bi bi-x-lg"></i>
+                                </button>
+
+                            </div>
+                        ) : (
+                            <div className="foto-placeholder">
+
+                                <i className="bi bi-camera-fill"></i>
+
+                                <span>Adicione uma imagem do item</span>
+
+                                <small>
+                                    Clique para selecionar ou use Ctrl + V para colar
+                                </small>
+
+                                <small>PNG, JPG ou outras imagens</small>
+
+                            </div>
+                        )}
+
+                        <input
+                            id="foto-input"
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFotoChange}
+                            hidden
+                        />
+
+                    </label>
 
                         <div className="publicar-fields">
 
