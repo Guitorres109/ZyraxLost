@@ -1261,7 +1261,7 @@ function Perfil() {
                                                     <i
                                                         className={
                                                             item.devolvido
-                                                                ? "bi bi-check-circle-fill"
+                                                                ? "bi bi-shield-fill-check"
                                                                 : perdido
                                                                     ? "bi bi-exclamation-circle-fill"
                                                                     : "bi bi-check-circle-fill"

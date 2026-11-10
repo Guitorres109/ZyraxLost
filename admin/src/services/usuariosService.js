@@ -42,14 +42,13 @@ export async function updateUsuarioTurma(id, turma_id) {
   return res;
 }
 
-export async function updateUsuarioPerfil(id, perfil) {
-  const res = await api(
-    "PATCH",
-    `/usuarios/${id}/perfil/autorization`,
-    { perfil }
+export async function updateUsuarioPerfil(id, dados) {
+  const response = await api("PATCH",
+    `/usuarios/${id}`,
+    dados
   );
 
-  return res;
+  return response;
 }
 
 export async function deleteUsuario(id) {

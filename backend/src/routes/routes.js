@@ -259,11 +259,19 @@ router.put('/usuarios/:id', limiter, authAny, filtro(["nome", "email", "turma"])
       senha,
     });
 
+    Sessao.excluirDoUsuario(req.params.id)
+
     res.json(u);
     logInfo(`${req.usuario.nome} atualizou seus próprios dados`)
 
   } catch (e) {
     console.error(e)
+    if (e.message?.includes("E-mail já cadastrado")) {
+      return res.status(400).json({ erro: "Este email já está sendo utilizado" });
+    }
+    if (e.message?.includes("Username já cadastrado")) {
+      return res.status(400).json({ erro: "Este nome de usuario já está sendo utilizado" });
+    }
     logError(`${req.usuario.nome} tentou atualizar seus próprios dados`)
     res.status(500).json({ erro: "Ocorreu um erro ao atualizar seu usuário" });
   }

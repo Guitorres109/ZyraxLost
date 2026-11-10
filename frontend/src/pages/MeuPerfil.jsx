@@ -97,8 +97,15 @@ export default function MeuPerfil() {
 
                 setNome(data.nome || "");
                 setEmail(data.email || "");
-                setTurma(data.turma.nome || "");
-                setUsernameUpdate(data.username || "")
+                setUsernameUpdate(data.username || "");
+
+                // A turma deve corresponder ao ID usado nas options.
+                setTurma(
+                    data.turma?.id ??
+                    data.turma?._id ??
+                    data.turma ??
+                    ""
+                );
             } catch (error) {
                 console.error(
                     "Erro ao carregar usuário:",
@@ -164,7 +171,7 @@ export default function MeuPerfil() {
         return () => {
             ativo = false;
         };
-    }, []);
+    }, [username]);
 
     /*
      * =========================
@@ -280,7 +287,7 @@ export default function MeuPerfil() {
             setSucesso(
                 "Seus dados foram atualizados com sucesso."
             );
-            navigate(`/${usuario.username}`)
+            navigate(`/`)
         } catch (error) {
             console.error(
                 "Erro ao atualizar perfil:",
@@ -294,20 +301,6 @@ export default function MeuPerfil() {
         } finally {
             setSalvando(false);
         }
-    }
-
-    /*
-     * =========================
-     * INICIAL
-     * =========================
-     */
-
-    function obterInicial() {
-        return (
-            usuario?.nome
-                ?.charAt(0)
-                ?.toUpperCase() || "U"
-        );
     }
 
     /*
@@ -449,24 +442,22 @@ export default function MeuPerfil() {
                         <div className="meu-perfil-user">
 
                             <div className="meu-perfil-avatar">
-                                {obterInicial()}
+                                {nome.trim().charAt(0).toUpperCase() || "U"}
                             </div>
 
                             <div className="meu-perfil-user-info">
 
                                 <span>
-                                    Seu perfil
+                                Seu perfil
                                 </span>
 
                                 <h2>
-                                    {usuario?.nome || "Usuário"}
+                                {nome.trim() || "Seu nome"}
                                 </h2>
 
-                                {usuario?.username && (
-                                    <p>
-                                        @{usuario.username}
-                                    </p>
-                                )}
+                                <p>
+                                @{usernameUpdate.trim() || "seu-usuario"}
+                                </p>
 
                             </div>
 
@@ -624,26 +615,32 @@ export default function MeuPerfil() {
 
                             <div className="meu-perfil-field">
 
-                                <label htmlFor="meu-perfil-turma">
-                                    Nome de usuário
+                                <label htmlFor="meu-perfil-username">
+                                Nome de usuário
                                 </label>
 
                                 <div className="meu-perfil-input-wrapper">
 
-                                    <i className="fa-solid fa-graduation-cap"></i>
+                                <i className="bi bi-at"></i>
 
-                                    <input
-                                        id="meu-perfil-username"
-                                        type="text"
-                                        value={usuario?.username || "não informado"}
-                                        onChange={(e) =>
-                                            setUsernameUpdate(e.target.value)
-                                        }
-                                        disabled={salvando}
-                                        placeholder="Seu Nome de Usuario"
-                                    />
+                                <input
+                                id="meu-perfil-username"
+                                type="text"
+                                value={usernameUpdate}
+                                onChange={(e) =>
+                                setUsernameUpdate(e.target.value)
+                                }
+                                autoComplete="username"
+                                disabled={salvando}
+                                required
+                                placeholder="Seu nome de usuário"
+                                />
 
                                 </div>
+
+                                <small className="meu-perfil-field-hint">
+                                Esse nome será utilizado no endereço do seu perfil.
+                                </small>
 
                             </div>
 

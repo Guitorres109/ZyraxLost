@@ -2314,7 +2314,7 @@
     color: #fff;
 }
 #perfil-post-devolvido {
-    opacity: 0.7;
+    opacity: 0.6;
 }
 
 .perfil-returned-status {
@@ -2329,6 +2329,77 @@
 .perfil-post-devolvido i {
     margin-right: 5px;
     color: #16834a;
+}
+
+/* =========================================
+INPUTS DO MEU PERFIL
+========================================= */
+
+.meu-perfil-input-wrapper {
+position: relative;
+width: 100%;
+min-width: 0;
+}
+
+.meu-perfil-input-wrapper input,
+.meu-perfil-input-wrapper select {
+width: 100%;
+min-width: 0;
+box-sizing: border-box;
+padding-left: 42px;
+padding-right: 14px;
+}
+
+.meu-perfil-input-wrapper > i {
+position: absolute;
+left: 14px;
+top: 50%;
+transform: translateY(-50%);
+z-index: 2;
+pointer-events: none;
+}
+
+/* Texto auxiliar do username */
+
+.meu-perfil-field-hint {
+display: block;
+margin-top: 7px;
+color: rgba(255, 255, 255, 0.35);
+font-size: 10px;
+line-height: 1.5;
+}
+
+/* Preview da identidade */
+
+.meu-perfil-user-info {
+min-width: 0;
+flex: 1;
+}
+
+.meu-perfil-user-info h2 {
+overflow-wrap: anywhere;
+}
+
+.meu-perfil-user-info p {
+overflow-wrap: anywhere;
+}
+
+/* Responsividade */
+
+@media (max-width: 480px) {
+.meu-perfil-user {
+gap: 13px;
+padding: 18px;
+}
+
+.meu-perfil-user-info h2 {
+font-size: 18px;
+white-space: normal;
+}
+
+.meu-perfil-user-info p {
+font-size: 11px;
+}
 }
 
 

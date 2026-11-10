@@ -274,7 +274,7 @@ function Home() {
                             <img id="logo-hero" src="/Zyrax-Lost-Logo-2.png" alt="" />
 
                             <p>
-                                {`${saudacao} Bem-vindo ao Zyrax Lost! Encontre e devolva itens perdidos com facilidade.`}
+                                {`${saudacao} Bem-vindo(a) ao Zyrax Lost! Encontre e devolva itens perdidos com facilidade.`}
                             </p>
 
                              {!usuarioLogado && (

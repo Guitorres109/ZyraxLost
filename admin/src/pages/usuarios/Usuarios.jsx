@@ -18,6 +18,7 @@ import "../../style/Pages/Usuarios.css";
 const initialFormPerfil = {
   id: null,
   perfil: "",
+  ativo: 1,
 };
 
 const initialFormEdit = {
@@ -248,6 +249,7 @@ function Usuarios() {
           : perfil === "usuario"
           ? "Usuário"
           : "",
+      ativo: isAtivo(usuario.ativo) ? 1 : 0,
     });
 
     setEditandoTurma(false);
@@ -368,9 +370,7 @@ function Usuarios() {
   async function handleEditPerfil(e) {
     e.preventDefault();
 
-    if (loading) {
-      return;
-    }
+    if (loading) return;
 
     if (!formPerfil.id) {
       addToast({
@@ -386,7 +386,7 @@ function Usuarios() {
       addToast({
         type: "error",
         title: "Atenção",
-        message: "Selecione uma turma.",
+        message: "Selecione um perfil de acesso.",
       });
 
       return;
@@ -395,15 +395,17 @@ function Usuarios() {
     setLoading(true);
 
     try {
-      await updateUsuarioPerfil(
-        formPerfil.id,
-        formPerfil.perfil
-      );
+      await updateUsuarioPerfil(formPerfil.id, {
+        perfil: formPerfil.perfil,
+        ativo: formPerfil.ativo,
+      });
 
       addToast({
         type: "success",
-        title: "Perfil de usuário atualizado",
-        message: "A turma do usuário foi atualizada com sucesso.",
+        title: "Usuário atualizado",
+        message: formPerfil.ativo === 0
+          ? "O usuário foi banido com sucesso."
+          : "O perfil de acesso foi atualizado com sucesso.",
       });
 
       setOpenModal(false);
@@ -415,7 +417,7 @@ function Usuarios() {
       await load();
 
     } catch (err) {
-      console.error("Erro ao atualizar o perfil de usuário:", err);
+      console.error("Erro ao atualizar usuário:", err);
 
       addToast({
         type: "error",
@@ -423,8 +425,7 @@ function Usuarios() {
         message:
           err?.response?.data?.erro ||
           err?.response?.data?.message ||
-          err?.message ||
-          "Não foi possível atualizar a turma.",
+          "Não foi possível atualizar o usuário.",
       });
 
     } finally {
@@ -765,7 +766,7 @@ function Usuarios() {
                                 }
                                 title={
                                   possuiId
-                                    ? "Editar usuário"
+                                    ? "Editar turma do usuário"
                                     : "Usuário sem ID"
                                 }
                                 aria-label={`Editar ${
@@ -773,7 +774,7 @@ function Usuarios() {
                                 }`}
                                 disabled={!possuiId}
                               >
-                                <i className="bi bi-pencil-fill"></i>
+                                <i className="bi bi-people-fill"></i>
                               </button>
 
                             <button
@@ -903,31 +904,59 @@ function Usuarios() {
         loading={loading}
       >
         {!editandoTurma && (
-          <div className="form-group">
-            <label htmlFor="usuario-turma">
-              Perfil de acesso
-            </label>
+          <>
+            <div className="form-group">
+              <label htmlFor="usuario-perfil">
+                Perfil de acesso
+              </label>
 
-            <select
-              id="usuario-perfil"
-              name="perfil"
-              value={formPerfil.perfil}
-              onChange={handleChangePerfil}
-              required
-            >
-              <option value="">
-                Selecione um perfil de acesso
-              </option>
+              <select
+                id="usuario-perfil"
+                name="perfil"
+                value={formPerfil.perfil}
+                onChange={handleChangePerfil}
+                required
+              >
+                <option value="">
+                  Selecione um perfil de acesso
+                </option>
 
-              <option value="Usuário">
-                Usuário
-              </option>
+                <option value="Usuário">
+                  Usuário
+                </option>
 
-              <option value="Administrador">
-                Administrador
-              </option>
-            </select>
-          </div>
+                <option value="Administrador">
+                  Administrador
+                </option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <button
+                type="button"
+                className="btn-banir-usuario"
+                disabled={loading || formPerfil.ativo === 0}
+                onClick={() => {
+                  const confirmar = window.confirm(
+                    "Deseja realmente banir este usuário?"
+                  );
+
+                  if (confirmar) {
+                    setFormPerfil((prev) => ({
+                      ...prev,
+                      ativo: 0,
+                    }));
+                  }
+                }}
+              >
+                <i className="bi bi-person-fill-slash"></i>
+
+                {formPerfil.ativo === 0
+                  ? "Usuário marcado como banido"
+                  : "Banir usuário"}
+              </button>
+            </div>
+          </>
         )}
 
         {editandoTurma && (
