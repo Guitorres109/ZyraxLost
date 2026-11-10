@@ -60,7 +60,7 @@ async findAll(social = false) {
   await ready;
 
   const rows = query(`
-    SELECT * FROM usuarios ORDER BY created_at DESC
+    SELECT * FROM usuarios ORDER BY created_at DESC WHERE ativo = 1
   `);
 
   return Promise.all(
@@ -82,7 +82,7 @@ async findByName(name) {
   await ready;
 
   return get(
-    'SELECT * FROM usuarios WHERE nome = ?',
+    'SELECT * FROM usuarios WHERE nome = ? AND ativo = 1',
     [name.toLowerCase().trim()]
   );
 },
@@ -107,7 +107,7 @@ async findByUsername(username, social = false) {
         created_at,
         updated_at
     FROM usuarios
-    WHERE username = ?
+    WHERE username = ? AND ativo = 1
     LIMIT 1
     `,
     [username.toLowerCase()]
@@ -141,7 +141,7 @@ async findById(id, social = false) {
         created_at,
         updated_at
     FROM usuarios
-    WHERE id = ?
+    WHERE id = ? AND ativo = 1
     `,
     [id]
   );
@@ -507,6 +507,15 @@ async definirTitulo(usuarioId) {
     else if (perfil === "Usuário") {
       run(`UPDATE usuarios SET perfil = 'Usuário' WHERE id = ?`, [ id ]);
     }
+    return await this.findById(id);
+  },
+
+  async banirUsuario(id) {
+    await ready;
+    const usuario = await this.findById(id)
+    if (!usuario) throw new Error("Usuário não encontrado")
+    run(`UPDATE usuarios SET ativo = '0' WHERE id = ?`, [ id ]);
+    
     return await this.findById(id);
   },
 

@@ -44,7 +44,7 @@ export async function updateUsuarioTurma(id, turma_id) {
 
 export async function updateUsuarioPerfil(id, dados) {
   const response = await api("PATCH",
-    `/usuarios/${id}`,
+    `/usuarios/${id}/perfil/autorization`,
     dados
   );
 
