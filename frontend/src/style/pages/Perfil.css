@@ -2197,6 +2197,21 @@
         0 5px 12px rgba(124, 92, 255, 0.18);
 }
 
+.perfil-returned-status {
+    background: var(--color-primary-500);
+    color: #fff;
+}
+
+.perfil-post-devolvido {
+    color: #16834a;
+    font-weight: 600;
+}
+
+.perfil-post-devolvido i {
+    margin-right: 5px;
+    color: #16834a;
+}
+
 
 /* =========================================================
    RESPONSIVO

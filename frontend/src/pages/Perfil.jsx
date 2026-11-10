@@ -30,6 +30,7 @@ function Perfil() {
      */
     const [itensPerdidos, setItensPerdidos] = useState([]);
     const [itensEncontrados, setItensEncontrados] = useState([]);
+    const [itensDevolvidos, setItensDevolvidos] = useState([])
 
     /*
      * =========================
@@ -158,6 +159,7 @@ function Perfil() {
                     usuarioResponse,
                     perdidosResponse,
                     encontradosResponse,
+                    devolvidosResponse,
                     similaresResponse,
                 ] = await Promise.all([
                     fetch(
@@ -175,6 +177,10 @@ function Perfil() {
                     ),
 
                     fetch(
+                        `${API_URL}/itens-devolvidos`
+                    ),
+
+                    fetch(
                         `${API_URL}/similaridades`
                     ),
                 ]);
@@ -187,6 +193,9 @@ function Perfil() {
 
                 const encontradosData =
                     await encontradosResponse.json();
+
+                const devolvidosData =
+                    await devolvidosResponse.json();
 
                 const similaresData =
                     await similaresResponse.json();
@@ -224,6 +233,13 @@ function Perfil() {
                     );
                 }
 
+                if (!devolvidosResponse.ok) {
+                    throw new Error(
+                        encontradosData.erro ||
+                            "Não foi possível carregar os itens encontrados."
+                    );
+                }
+
                 if (!ativo) {
                     return;
                 }
@@ -243,6 +259,12 @@ function Perfil() {
                     encontradosData
                 )
                     ? encontradosData
+                    : [];
+
+                const devolvidos = Array.isArray(
+                    devolvidosData
+                )
+                    ? devolvidosData
                     : [];
 
                 /*
@@ -298,6 +320,63 @@ function Perfil() {
                             "encontrado"
                         )
                     );
+
+                const meusItensDevolvidos = devolvidos
+                    .filter((devolucao) => {
+                        const itemPerdido = devolucao.item_perdido;
+                        const itemEncontrado = devolucao.item_encontrado;
+
+                        const usernamePerdeu =
+                            itemPerdido?.pessoa_perdeu?.username;
+
+                        const usernameEncontrou =
+                            itemEncontrado?.pessoa_encontrou?.username;
+
+                        return (
+                            usernamePerdeu?.trim().toLowerCase() === usernameNormalizado ||
+                            usernameEncontrou?.trim().toLowerCase() === usernameNormalizado
+                        );
+                    })
+                    .flatMap((devolucao) => {
+                        const itensDevolvidos = [];
+
+                        const itemPerdido = devolucao.item_perdido;
+                        const itemEncontrado = devolucao.item_encontrado;
+
+                        // Se o usuário perdeu o item, adiciona à lista.
+                        if (
+                            itemPerdido?.pessoa_perdeu?.username
+                                ?.trim()
+                                .toLowerCase() === usernameNormalizado
+                        ) {
+                            itensDevolvidos.push({
+                                ...itemPerdido,
+                                tipo: "perdido",
+                                devolvido: true,
+                                data_devolucao: devolucao.data_devolucao,
+                                observacao: devolucao.observacao,
+                                id_devolucao: devolucao.id,
+                            });
+                        }
+
+                        // Se o usuário encontrou o item, adiciona à lista.
+                        if (
+                            itemEncontrado?.pessoa_encontrou?.username
+                                ?.trim()
+                                .toLowerCase() === usernameNormalizado
+                        ) {
+                            itensDevolvidos.push({
+                                ...itemEncontrado,
+                                tipo: "encontrado",
+                                devolvido: true,
+                                data_devolucao: devolucao.data_devolucao,
+                                observacao: devolucao.observacao,
+                                id_devolucao: devolucao.id,
+                            });
+                        }
+
+                        return itensDevolvidos;
+                    });
 
                 /*
                 * =========================
@@ -363,6 +442,8 @@ function Perfil() {
                     meusItensEncontrados
                 );
 
+                setItensDevolvidos(meusItensDevolvidos);
+
                 
             } catch (error) {
                 console.error(
@@ -397,41 +478,72 @@ function Perfil() {
      * JUNTAR PUBLICAÇÕES
      * =========================
      */
-    const itens = useMemo(() => {
-        const perdidos =
-            itensPerdidos.map((item) => ({
-                ...item,
-                tipo: "perdido",
-            }));
+    /*
+ * =========================
+ * JUNTAR PUBLICAÇÕES
+ * =========================
+ */
 
-        const encontrados =
-            itensEncontrados.map((item) => ({
-                ...item,
-                tipo: "encontrado",
-            }));
+    const itens = useMemo(() => {
+        const perdidos = itensPerdidos.map((item) => ({
+            ...item,
+            tipo: "perdido",
+        }));
+
+        const encontrados = itensEncontrados.map((item) => ({
+            ...item,
+            tipo: "encontrado",
+        }));
+
+        const devolvidos = itensDevolvidos;
+
+        // Evita duplicações.
+        const idsExistentes = new Set(
+            [...perdidos, ...encontrados].map(
+                (item) => `${item.tipo}-${obterId(item)}`
+            )
+        );
+
+        const devolvidosUnicos = devolvidos.filter((item) => {
+            const chave = `${item.tipo}-${obterId(item)}`;
+
+            if (idsExistentes.has(chave)) {
+                return false;
+            }
+
+            idsExistentes.add(chave);
+            return true;
+        });
 
         return [
             ...perdidos,
             ...encontrados,
+            ...devolvidosUnicos,
         ].sort((a, b) => {
-            const dataA =
-                a.createdAt ||
-                a.created_at ||
-                0;
+            // Itens devolvidos sempre ficam por último.
+            if (a.devolvido && !b.devolvido) {
+                return 1;
+            }
 
-            const dataB =
-                b.createdAt ||
-                b.created_at ||
-                0;
+            if (!a.devolvido && b.devolvido) {
+                return -1;
+            }
 
-            return (
-                new Date(dataB) -
-                new Date(dataA)
-            );
+            // Dentro de cada grupo, ordena do mais recente ao mais antigo.
+            const dataA = new Date(
+                a.createdAt || a.created_at || 0
+            ).getTime();
+
+            const dataB = new Date(
+                b.createdAt || b.created_at || 0
+            ).getTime();
+
+            return dataB - dataA;
         });
     }, [
         itensPerdidos,
         itensEncontrados,
+        itensDevolvidos,
     ]);
 
     /*
@@ -1059,7 +1171,6 @@ function Perfil() {
                         </div>
                     ) : (
                         <div className="perfil-posts">
-
                             {itens.map((item) => {
                                 const foto =
                                     obterFotoItem(item);
@@ -1092,6 +1203,7 @@ function Perfil() {
                                         onClick={
                                             abrirItem
                                         }
+                                        id={``}
                                         role="button"
                                         tabIndex={0}
                                         onKeyDown={(e) => {
@@ -1138,22 +1250,28 @@ function Perfil() {
 
                                             <span
                                                 className={`perfil-status ${
-                                                    perdido
-                                                        ? "perfil-lost-status"
-                                                        : "perfil-found-status"
+                                                    item.devolvido
+                                                        ? "perfil-returned-status"
+                                                        : perdido
+                                                            ? "perfil-lost-status"
+                                                            : "perfil-found-status"
                                                 }`}
                                             >
                                                 <i
                                                     className={
-                                                        perdido
-                                                            ? "bi bi-exclamation-circle-fill"
-                                                            : "bi bi-check-circle-fill"
+                                                        item.devolvido
+                                                            ? "bi bi-check-circle-fill"
+                                                            : perdido
+                                                                ? "bi bi-exclamation-circle-fill"
+                                                                : "bi bi-check-circle-fill"
                                                     }
                                                 />
 
-                                                {perdido
-                                                    ? "Perdido"
-                                                    : "Encontrado"}
+                                                {item.devolvido
+                                                    ? "Devolvido"
+                                                    : perdido
+                                                        ? "Perdido"
+                                                        : "Encontrado"}
                                             </span>
                                         </div>
 
@@ -1219,6 +1337,14 @@ function Perfil() {
                                                         item
                                                     )}
                                                 </span>
+
+                                                {item.devolvido && (
+                                                    <span className="perfil-post-devolvido">
+                                                        <i className="bi bi-check-circle-fill"></i>
+                                                        Devolvido em{" "}
+                                                        {new Date(item.data_devolucao).toLocaleDateString("pt-BR")}
+                                                    </span>
+                                                )}
 
                                             </div>
                                         </div>

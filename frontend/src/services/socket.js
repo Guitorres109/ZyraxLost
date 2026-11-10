@@ -1,10 +1,11 @@
 import { io } from "socket.io-client";
+export const IP_Server = import.meta.env.VITE_IP_SERVER;
 
-const socket = io("http://localhost:3000", {
+const socket = io(`http://${IP_Server}:3000`, {
     withCredentials: true
 });
 
-socket.on("connect", () => {
+socket.on("connect", () => {      
     // console.log(
     //     "SOCKET CONECTADO:",
     //     socket.id
