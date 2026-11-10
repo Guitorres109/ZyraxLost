@@ -583,7 +583,7 @@ function Usuarios() {
           ativoBoolean ? "ativo" : "inativo"
         }`}
       >
-        {ativoBoolean ? "Ativo" : "Inativo"}
+        {ativoBoolean ? "Ativo" : "Banido"}
       </span>
     );
   }
