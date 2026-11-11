@@ -912,7 +912,9 @@ export default function Retirada() {
                                         Selecione a pessoa que retirou o item
                                     </option>
 
-                                    {Usuarios.map((usuario) => (
+                                    {Usuarios
+                                    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+                                    .map((usuario) => (
                                         <option
                                             key={usuario.username}
                                             value={usuario.username}
