@@ -301,16 +301,16 @@ function Home() {
 
                                     <div className="similaridades-notification-content">
                                         <h2>
-                                            Encontramos possíveis correspondências
+                                            Possíveis correspondências encontradas
                                         </h2>
 
                                         <p>
-                                            Encontramos{" "}
+                                            {" "}
                                             <strong>{quantidadeSimilaridades}</strong>{" "}
                                             {quantidadeSimilaridades === 1
-                                                ? "item semelhante"
-                                                : "itens semelhantes"}{" "}
-                                            às suas publicações de itens perdidos.
+                                                ? "item semelhante foi encontrado"
+                                                : "itens semelhantes foram encontrados"}{" "}
+                                            com base em suas publicações de itens perdidos.
                                         </p>
 
                                         <span className="similaridades-ver-mais">Ver Mais <i className="bi bi-arrow-right"></i></span>
@@ -605,7 +605,7 @@ function PostCard({ item }) {
                                 </div>
 
                                 <p>
-                                    Encontramos um item que pode ser o mesmo:
+                                    Item similar encontrado
                                 </p>
 
                                 <strong className="similarity-title">

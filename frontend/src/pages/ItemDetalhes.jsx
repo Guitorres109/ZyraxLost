@@ -332,7 +332,7 @@ function ItemDetalhes() {
                         <span>{Number(similaridade.percentual).toFixed(0)}%</span>
                       </div>
 
-                      <p>Encontramos um item que pode ser o mesmo:</p>
+                      <p>Item similar encontrado</p>
 
                       <strong className="similarity-title">
                         {similaridade.item?.titulo || "Item semelhante"}

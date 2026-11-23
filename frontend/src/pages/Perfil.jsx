@@ -953,16 +953,16 @@ function Perfil() {
 
                                 <div>
                                     <h2>
-                                        Encontramos possíveis correspondências
+                                        Possíveis correspondências encontradas
                                     </h2>
 
                                     <p>
-                                        Encontramos{" "}
+                                        {" "}
                                         <strong>{itensSimilares.length}</strong>{" "}
                                         {itensSimilares.length === 1
-                                            ? "item semelhante"
-                                            : "itens semelhantes"}{" "}
-                                        às suas publicações de itens perdidos.
+                                            ? "item semelhante foi encontrado"
+                                            : "itens semelhantes foram encontrados"}{" "}
+                                        com base em suas publicações de itens perdidos.
                                     </p>
 
                                 </div>

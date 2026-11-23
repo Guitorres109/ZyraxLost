@@ -290,16 +290,16 @@ async definirTitulo(usuarioId) {
     if (coins >= 0) {
         tipo = "Achados";
 
-        if (coins >= 1000) nivel = 1;
-        else if (coins >= 900) nivel = 2;
-        else if (coins >= 800) nivel = 3;
-        else if (coins >= 700) nivel = 4;
-        else if (coins >= 600) nivel = 5;
-        else if (coins >= 500) nivel = 6;
-        else if (coins >= 400) nivel = 7;
-        else if (coins >= 300) nivel = 8;
-        else if (coins >= 200) nivel = 9;
-        else nivel = 100;
+        if (coins >= 100) nivel = 1;
+        else if (coins >= 90) nivel = 2;
+        else if (coins >= 80) nivel = 3;
+        else if (coins >= 70) nivel = 4;
+        else if (coins >= 60) nivel = 5;
+        else if (coins >= 50) nivel = 6;
+        else if (coins >= 40) nivel = 7;
+        else if (coins >= 30) nivel = 8;
+        else if (coins >= 20) nivel = 9;
+        else nivel = 10;
 
     /*
      * COINS NEGATIVOS
@@ -310,16 +310,16 @@ async definirTitulo(usuarioId) {
 
         const perdidos = Math.abs(coins);
 
-        if (perdidos >= 1000) nivel = 10;
-        else if (perdidos >= 900) nivel = 9;
-        else if (perdidos >= 800) nivel = 8;
-        else if (perdidos >= 700) nivel = 7;
-        else if (perdidos >= 600) nivel = 6;
-        else if (perdidos >= 500) nivel = 5;
-        else if (perdidos >= 400) nivel = 4;
-        else if (perdidos >= 300) nivel = 3;
-        else if (perdidos >= 200) nivel = 2;
-        else nivel = 10           ;
+        if (perdidos >= 100) nivel = 10;
+        else if (perdidos >= 90) nivel = 9;
+        else if (perdidos >= 80) nivel = 8;
+        else if (perdidos >= 70) nivel = 7;
+        else if (perdidos >= 60) nivel = 6;
+        else if (perdidos >= 50) nivel = 5;
+        else if (perdidos >= 40) nivel = 4;
+        else if (perdidos >= 30) nivel = 3;
+        else if (perdidos >= 20) nivel = 2;
+        else nivel = 1;
     }
 
     const titulo = titulos[tipo]?.[nivel];
