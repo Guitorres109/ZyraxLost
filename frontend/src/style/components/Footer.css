@@ -109,6 +109,174 @@ footer {
 }
 
 
+/* =========================================
+   ABOUT PROJECT
+========================================= */
+
+.about-project {
+    width: 100%;
+    padding: 30px;
+}
+
+/* HEADER */
+
+.about-project-header {
+    max-width: 800px;
+    margin-bottom: 32px;
+}
+
+.about-project-header h2 {
+    color: #202b38;
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin: 0 0 15px;
+}
+
+.about-project-header p {
+    color: #697786;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+/* DEVELOPMENT GROUPS */
+
+.development-by {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.development-group {
+    padding: 22px;
+    border-radius: 15px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.development-group-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.development-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(34, 128, 194, 0.11);
+    font-size: 20px;
+}
+
+.bi-lightbulb-fill{
+    color: rgb(248, 212, 94);
+}
+
+.bi-laptop {
+    color: rgb(34, 128, 194);
+}
+
+.development-group-header h3 {
+    color: white;
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0 0 4px;
+    text-align: left;
+}
+
+.development-group-header p {
+    color: #8a97a5;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* MEMBERS */
+
+.development-group ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.development-group li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 20px;
+    border-radius: 9px;
+    color: whitesmoke;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.bi-github{
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+}
+
+.bi-linkedin{
+    color: rgb(0, 119, 181);
+    font-size: 16px;
+}
+
+.development-group li:hover {
+    transform: translateX(5px);}
+
+/* FOOTER */
+
+.about-project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 25px;
+    padding-top: 20px;
+    color: #96a2ae;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .about-project {
+        padding: 20px;
+    }
+
+    .about-project-header h2 {
+        font-size: 22px;
+    }
+
+    .development-by {
+        grid-template-columns: 1fr;
+    }
+
+    .about-project-footer {
+        flex-wrap: wrap;
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .development-group,
+    .development-group li {
+        transition: none;
+    }
+}
+
+
+
 /* ==========================================
    RESPONSIVIDADE
 ========================================== */
